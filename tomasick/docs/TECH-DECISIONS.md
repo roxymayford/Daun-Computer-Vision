@@ -81,7 +81,7 @@
 | | |
 |---|---|
 | Konteks | Proyek tugas, dibagikan langsung (bukan Play Store) |
-| Keputusan | `flutter build apk --release` (universal, tanpa `--split-per-abi`), minSdk 24, batas ≤ 80 MB. Build dan signing dijalankan di GitHub Actions (ADR-11); keystore disimpan di GitHub Actions Secrets |
+| Keputusan | `flutter build apk --release` (universal, tanpa `--split-per-abi`), `applicationId = id.citradigital.tomasick`, `minSdk = 24`, batas ≤ 80 MB. Build dan signing dijalankan di GitHub Actions (ADR-11); keystore release persisten disimpan di GitHub Actions Secrets dan `versionCode` dinaikkan otomatis per build (`--build-number=${{ github.run_number }}`) agar APK baru dapat langsung menimpa instalasi sebelumnya (in-place update) |
 | Konsekuensi | APK lebih besar dari split; ukuran dan signing diverifikasi dari artifact GitHub Actions |
 
 ## ADR-09 — Lokalisasi
@@ -114,6 +114,7 @@ Versi dikunci saat scaffold M1 dan dicatat di sini dari `pubspec.lock` (aturan: 
 | Package | Fungsi | Versi |
 |---|---|---|
 | Flutter SDK (stable) | Framework | `3.50.1` (Dart `3.14.0`) |
+| `material_ui` | Material widgets (bawaan template Flutter 3.50.1; menggantikan `flutter/material.dart` yang deprecated) | `1.12.0` (`^1.1.0`) |
 | `ultralytics_yolo` | Kamera + inference | TBD (M1) |
 | `flutter_riverpod` | State | TBD (M1) |
 | `go_router` | Navigasi | TBD (M1) |
@@ -128,7 +129,7 @@ Versi dikunci saat scaffold M1 dan dicatat di sini dari `pubspec.lock` (aturan: 
 | `uuid` | Nama file | TBD |
 | `logging` | Log | TBD |
 | `flutter_localizations`, `intl` | l10n | TBD |
-| `flutter_lints` / `very_good_analysis` | Lint | `flutter_lints` (default) |
+| `flutter_lints` / `very_good_analysis` | Lint | `flutter_lints` `6.0.0` (`^6.0.0`) |
 | `mocktail` | Mock di test | TBD |
 
 Menambah dependency di luar tabel ini perlu persetujuan.

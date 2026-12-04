@@ -23,14 +23,14 @@ flowchart LR
 
 | Task | Isi | FR/NFR | Bergantung |
 |---|---|---|---|
-| [ ] T1.1 | `flutter create` (org & package id), minSdk 24, `flutter_lints`, struktur folder ARCHITECTURE §2, catat versi Flutter di TECH-DECISIONS | NFR-04 | — |
+| [x] T1.1 | `flutter create` (org & package id), minSdk 24, `flutter_lints`, struktur folder ARCHITECTURE §2, catat versi Flutter di TECH-DECISIONS | NFR-04 | — |
 | [ ] T1.2 | Salin `best.tflite` + `labels.txt` dari `../ml/models/flutter/` ke `assets/models/`; buat `assets/config/app_config.json` + `AppConfig` loader + TC-23 | NFR-10 | T1.1 |
 | [ ] T1.3 | Tambah `ultralytics_yolo`; task verifikasi model: cetak shape input/output & skala koordinat, jawab ML-INTEGRATION OQ-1/OQ-2 | — | T1.2 |
 | [ ] T1.4 | go_router shell 3 tab (placeholder Riwayat/Ensiklopedia) + l10n ARB dasar + TC-01 | FR-01, FR-23, NFR-06 | T1.1 |
 | [ ] T1.5 | Izin kamera + state SCR-08 (pengaturan) | FR-22, NFR-02 | T1.4 |
 | [ ] T1.6 | SCR-02: `YOLOView` live + kotak + label Indonesia + confidence (TC-02) | FR-02 | T1.3, T1.5 |
 | [ ] T1.7 | FPS cap 10 + `ScanLifecycleController` stop/start (TC-03, TC-04) | FR-03, NFR-11 | T1.6 |
-| [ ] T1.8 | Hapus izin `INTERNET` dari manifest release; buat workflow GitHub Actions `../.github/workflows/build-apk.yml` di root monorepo (`working-directory: tomasick`; analyze, test, build APK universal, upload artifact) dan pastikan build pertama lulus di Actions | NFR-01 | T1.1 |
+| [~] T1.8 | Hapus izin `INTERNET` dari manifest release; buat workflow GitHub Actions `../.github/workflows/build-apk.yml` di root monorepo (`working-directory: tomasick`; analyze, test, build APK universal, upload artifact) dan pastikan build pertama lulus di Actions | NFR-01 | T1.1 |
 
 DoD M1: scan live di Poco M5, kotak stabil, berhenti saat pindah tab; TC-01..04, TC-23 lulus.
 

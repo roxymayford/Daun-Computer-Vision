@@ -1,0 +1,18 @@
+# Datasets & temporary runtime artifacts
+dataset/
+tomato-*/
+runs/
+exports/
+*.cache
+
+# Credentials & secrets
+github.txt
+.env
+*.pem
+*.key
+
+# Python / Jupyter / OS
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store

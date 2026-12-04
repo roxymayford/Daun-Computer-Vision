@@ -1,0 +1,97 @@
+{
+  "E0": {
+    "id": "E0",
+    "run_name": "E0_s_640",
+    "model": "yolo26s",
+    "imgsz": 640,
+    "note": "baseline",
+    "size_mb": 19.39,
+    "map50": 0.9966,
+    "map50_95": 0.8768,
+    "precision": 0.9625,
+    "recall": 0.9602,
+    "weakest_cls": "late_blight (0.797)",
+    "per_class": {
+      "bacterial_spot": 0.9094,
+      "early_blight": 0.9072,
+      "healthy": 0.936,
+      "late_blight": 0.7971,
+      "leaf_mold": 0.8082,
+      "mosaic_virus": 0.8946,
+      "septoria_spot": 0.8694,
+      "spotted_spider_mites": 0.8938,
+      "target_spot": 0.9097,
+      "yellow_leaf_curl": 0.8431
+    },
+    "speed_ms": {
+      "preprocess": 1.02,
+      "inference": 10.53,
+      "loss": 0.0,
+      "postprocess": 0.84
+    }
+  },
+  "E3": {
+    "id": "E3",
+    "run_name": "E3_n_640",
+    "model": "yolo26n",
+    "imgsz": 640,
+    "note": "kandidat mobile",
+    "size_mb": 5.21,
+    "map50": 0.986,
+    "map50_95": 0.8765,
+    "precision": 0.9473,
+    "recall": 0.9414,
+    "weakest_cls": "late_blight (0.757)",
+    "per_class": {
+      "bacterial_spot": 0.9128,
+      "early_blight": 0.8915,
+      "healthy": 0.9424,
+      "late_blight": 0.7569,
+      "leaf_mold": 0.8367,
+      "mosaic_virus": 0.8868,
+      "septoria_spot": 0.8557,
+      "spotted_spider_mites": 0.9166,
+      "target_spot": 0.9053,
+      "yellow_leaf_curl": 0.8603
+    },
+    "speed_ms": {
+      "preprocess": 2.26,
+      "inference": 4.61,
+      "loss": 0.0,
+      "postprocess": 2.29
+    },
+    "batch_used": 16
+  },
+  "E1": {
+    "id": "E1",
+    "run_name": "E1_s_800",
+    "model": "yolo26s",
+    "imgsz": 800,
+    "note": "resolusi naik",
+    "size_mb": 19.42,
+    "map50": 0.9961,
+    "map50_95": 0.894,
+    "precision": 0.9566,
+    "recall": 0.9703,
+    "weakest_cls": "leaf_mold (0.821)",
+    "per_class": {
+      "bacterial_spot": 0.9437,
+      "early_blight": 0.9222,
+      "healthy": 0.9391,
+      "late_blight": 0.8535,
+      "leaf_mold": 0.8208,
+      "mosaic_virus": 0.8964,
+      "septoria_spot": 0.889,
+      "spotted_spider_mites": 0.915,
+      "target_spot": 0.9043,
+      "yellow_leaf_curl": 0.8554
+    },
+    "speed_ms": {
+      "preprocess": 2.58,
+      "inference": 16.03,
+      "loss": 0.0,
+      "postprocess": 1.53
+    },
+    "batch_used": 16
+  }
+}

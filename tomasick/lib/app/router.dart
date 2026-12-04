@@ -1,0 +1,167 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/theme/app_colors.dart';
+import '../core/widgets/floating_bottom_nav.dart';
+import '../features/disease_info/presentation/encyclopedia_placeholder_screen.dart';
+import '../features/history/presentation/history_placeholder_screen.dart';
+import '../features/scan/presentation/scan_screen.dart';
+
+/// Route paths defined in `TECH-DECISIONS.md` ADR-06.
+abstract final class AppRoutes {
+  /// Onboarding flow (`SCR-01`, wired in M3).
+  static const String onboarding = '/onboarding';
+
+  /// Default live camera scan tab (`SCR-02`).
+  static const String scan = '/scan';
+
+  /// Local scan history tab (`SCR-06`).
+  static const String history = '/history';
+
+  /// Disease encyclopedia tab (`SCR-09`).
+  static const String diseases = '/diseases';
+}
+
+/// Tracks the currently active shell branch (`0=Riwayat, 1=Scan, 2=Ensiklopedia`).
+class ActiveNavBranchNotifier extends Notifier<int> {
+  @override
+  int build() => 1;
+
+  /// Updates the active branch index.
+  void setBranch(int index) {
+    if (state != index) {
+      state = index;
+    }
+  }
+}
+
+/// Active navigation shell branch provider (`ARCHITECTURE.md` §6).
+final activeNavBranchProvider = NotifierProvider<ActiveNavBranchNotifier, int>(
+  ActiveNavBranchNotifier.new,
+);
+
+/// Whether onboarding has been completed (`true` until `SCR-01` lands in M3).
+final onboardingDoneProvider = Provider<bool>((ref) => true);
+
+/// Builder for the `/scan` route so `SCR-02` can be overridden cleanly in tests.
+final scanScreenBuilderProvider = Provider<WidgetBuilder>(
+  (ref) =>
+      (_) => const ScanScreen(),
+);
+
+/// Application `GoRouter` with 3-tab `StatefulShellRoute.indexedStack` (ADR-06).
+final routerProvider = Provider<GoRouter>((ref) {
+  final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
+    debugLabel: 'root',
+  );
+
+  return GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: AppRoutes.scan,
+    routes: <RouteBase>[
+      StatefulShellRoute.indexedStack(
+        builder:
+            (
+              BuildContext context,
+              GoRouterState state,
+              StatefulNavigationShell navigationShell,
+            ) {
+              return _AppShellScaffold(navigationShell: navigationShell);
+            },
+        branches: <StatefulShellBranch>[
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.history,
+                builder: (BuildContext context, GoRouterState state) {
+                  return Consumer(
+                    builder:
+                        (BuildContext context, WidgetRef ref, Widget? child) {
+                          return HistoryPlaceholderScreen(
+                            onGoToScan: () {
+                              ref
+                                  .read(activeNavBranchProvider.notifier)
+                                  .setBranch(1);
+                              StatefulNavigationShell.of(context).goBranch(1);
+                            },
+                          );
+                        },
+                  );
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.scan,
+                builder: (BuildContext context, GoRouterState state) {
+                  return Consumer(
+                    builder:
+                        (BuildContext context, WidgetRef ref, Widget? child) {
+                          return ref.watch(scanScreenBuilderProvider)(context);
+                        },
+                  );
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.diseases,
+                builder: (BuildContext context, GoRouterState state) {
+                  return const EncyclopediaPlaceholderScreen();
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+});
+
+class _AppShellScaffold extends ConsumerWidget {
+  const _AppShellScaffold({required this.navigationShell});
+
+  final StatefulNavigationShell navigationShell;
+
+  void _onSelectBranch(WidgetRef ref, int index) {
+    ref.read(activeNavBranchProvider.notifier).setBranch(index);
+    navigationShell.goBranch(
+      index,
+      initialLocation: index == navigationShell.currentIndex,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final int currentIndex = navigationShell.currentIndex;
+    if (ref.read(activeNavBranchProvider) != currentIndex) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.read(activeNavBranchProvider.notifier).setBranch(currentIndex);
+      });
+    }
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          navigationShell,
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: FloatingBottomNav(
+              currentIndex: currentIndex,
+              onSelectBranch: (int index) => _onSelectBranch(ref, index),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

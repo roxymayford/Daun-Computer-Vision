@@ -118,6 +118,6 @@ Delegate: GPU dulu, fallback CPU (XNNPACK) bila GPU gagal/lebih lambat. Pilihan 
 
 | # | Pertanyaan | Status / Rencana |
 |---|---|---|
-| 1 | Layout input (NCHW vs NHWC) dan skala koordinat output | Terjawab sebagian: input NCHW `(1, 3, 640, 640)` sudah terkonfirmasi dari log export `litert_torch`; skala koordinat output hanya perlu dicek di T1.3 bila fallback custom dipakai (jalur plugin tidak terpengaruh) |
-| 2 | Pembatasan FPS live di plugin | Rekomendasi: pakai pengaturan FPS bawaan plugin jika tersedia; jika tidak, throttle dengan timestamp di sisi Dart (maks. 10 FPS) — diverifikasi di T1.3/T1.7 |
+| 1 | Layout input (NCHW vs NHWC) dan skala koordinat output | **Terjawab (T1.3):** terverifikasi di `ultralytics_yolo 0.8.1` (`LiteRtModel.kt`, `ObjectDetector.kt`, `Predictor.kt`). Input model NCHW `(1, 3, 640, 640)` (`args_0`) dan output end2end `(1, 300, 6)` (`output_0`) otomatis dikenali plugin (`inputUsesNchw = true`, `postprocessEndToEnd` tanpa NMS). `best.tflite` memuat `metadata.json` (`imgsz=[640,640]`, `end2end=true`, `names{0..9}`), dan plugin mengekspos `boundingBox` (piksel frame asli) serta `normalizedBox` (`0.0..1.0` relatif frame tegak). |
+| 2 | Pembatasan FPS live di plugin | **Terjawab (T1.3):** terverifikasi di `YOLOStreamingConfig` (`ultralytics_yolo 0.8.1`) mendukung `maxFPS: 10` dan `inferenceFrequency: 10` secara native (`YOLOView.kt` throttling nanodetik), serta dipadukan dengan `FpsThrottler` di sisi Dart (`10 FPS`) sebagai batas keras. |
 | 3 | Delegate tercepat di Poco M5 (GPU vs CPU) untuk w8a32 | Rekomendasi: default delegate GPU, fallback otomatis ke CPU (XNNPACK) bila gagal atau lebih lambat; diverifikasi saat TC-P7 di Poco M5 |

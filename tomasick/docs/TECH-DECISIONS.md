@@ -115,21 +115,21 @@ Versi dikunci saat scaffold M1 dan dicatat di sini dari `pubspec.lock` (aturan: 
 |---|---|---|
 | Flutter SDK (stable) | Framework | `3.50.1` (Dart `3.14.0`) |
 | `material_ui` | Material widgets (bawaan template Flutter 3.50.1; menggantikan `flutter/material.dart` yang deprecated) | `1.12.0` (`^1.1.0`) |
-| `ultralytics_yolo` | Kamera + inference | TBD (M1) |
-| `flutter_riverpod` | State | TBD (M1) |
-| `go_router` | Navigasi | TBD (M1) |
+| `ultralytics_yolo` | Kamera + inference | `0.8.1` (`^0.8.1`) |
+| `flutter_riverpod` | State | `3.5.0` (`^3.5.0`) |
+| `go_router` | Navigasi | `18.1.5` (`^18.1.5`) |
 | `drift`, `drift_flutter`, `drift_dev`, `build_runner` | DB | TBD (M2/M4) |
-| `path_provider` | Direktori app | TBD |
+| `path_provider` | Direktori app | `2.1.6` (transitif via `ultralytics_yolo`) |
 | `image` | Kompres & thumbnail | TBD |
 | `image_picker` | Galeri | TBD |
-| `shared_preferences` | Flag onboarding | TBD |
-| `permission_handler` | Izin kamera & buka pengaturan | TBD |
+| `shared_preferences` | Flag onboarding | `2.5.6` (`^2.5.6`) |
+| `permission_handler` | Izin kamera & buka pengaturan | `13.0.2` (`^13.0.2`) |
 | `archive` | Buat ZIP | TBD |
 | `share_plus` | Share sheet | TBD |
-| `uuid` | Nama file | TBD |
-| `logging` | Log | TBD |
-| `flutter_localizations`, `intl` | l10n | TBD |
+| `uuid` | Nama file | `4.6.0` (transitif via `ultralytics_yolo`) |
+| `logging` | Log | `1.3.0` (`^1.3.0`) |
+| `flutter_localizations`, `intl` | l10n | SDK + `intl` `0.20.3` |
 | `flutter_lints` / `very_good_analysis` | Lint | `flutter_lints` `6.0.0` (`^6.0.0`) |
-| `mocktail` | Mock di test | TBD |
+| `mocktail` | Mock di test | `1.0.5` (`^1.0.5`) |
 
 Menambah dependency di luar tabel ini perlu persetujuan.

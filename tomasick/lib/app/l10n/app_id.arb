@@ -1,0 +1,60 @@
+{
+  "@@locale": "id",
+  "appTitle": "tomasick",
+  "navHistory": "Riwayat",
+  "navScan": "Scan",
+  "navEncyclopedia": "Ensiklopedia",
+  "navScanSemantic": "Buka layar pemindai daun tomat",
+
+  "classBacterialSpot": "Bercak bakteri",
+  "classEarlyBlight": "Bercak kering (early blight)",
+  "classHealthy": "Sehat",
+  "classLateBlight": "Hawar daun (late blight)",
+  "classLeafMold": "Kapang daun",
+  "classMosaicVirus": "Virus mosaik",
+  "classSeptoriaSpot": "Bercak septoria",
+  "classSpottedSpiderMites": "Tungau laba-laba",
+  "classTargetSpot": "Bercak target",
+  "classYellowLeafCurl": "Keriting daun kuning (TYLCV)",
+
+  "scanGuidePrompt": "Arahkan ke satu daun tomat, lebih dekat",
+  "scanTipsButton": "Tips foto",
+  "scanTorchOn": "Matikan senter",
+  "scanTorchOff": "Nyalakan senter",
+  "scanGalleryButton": "Galeri",
+  "scanCaptureButton": "Ambil foto",
+  "scanLoadingCamera": "Menyiapkan kamera dan model...",
+  "scanModelLoadError": "Model deteksi gagal dimuat. Tutup lalu buka ulang aplikasi.",
+  "scanCameraError": "Kamera tidak dapat dibuka atau sedang dipakai aplikasi lain.",
+  "scanRetryButton": "Coba lagi",
+  "scanStatusHealthy": "Daun tampak sehat",
+  "scanStatusDisease": "Terindikasi penyakit",
+  "scanStatusUncertain": "Kurang yakin, coba lebih dekat",
+  "scanFeatureNextMilestone": "Analisis foto diam akan aktif setelah tahap berikutnya selesai.",
+  "scanTipsPreviewMessage": "Pastikan satu daun tomat masuk penuh ke bingkai dengan cahaya cukup dan tangan stabil.",
+  "scanDetectionLabel": "{className} {percent}%",
+  "@scanDetectionLabel": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+
+  "permissionDeniedTitle": "Izinkan kamera untuk memindai daun",
+  "permissionDeniedBody": "Kamera dipakai langsung di ponsel untuk memeriksa daun tomat tanpa koneksi internet. Anda masih bisa memilih foto dari galeri.",
+  "permissionAllowCameraButton": "Izinkan kamera",
+  "permissionOpenSettingsButton": "Buka pengaturan",
+  "permissionPickGalleryButton": "Pilih dari galeri",
+
+  "historyPlaceholderTitle": "Riwayat scan",
+  "historyPlaceholderBody": "Foto hasil pemeriksaan yang tersimpan di ponsel akan tampil di halaman ini.",
+  "historyGoToScanButton": "Mulai scan daun",
+
+  "encyclopediaPlaceholderTitle": "Ensiklopedia penyakit",
+  "encyclopediaPlaceholderBody": "Panduan gejala dan penanganan 10 kondisi daun tomat akan tampil di sini.",
+  "encyclopediaClassesHeader": "Kelas yang dikenali model"
+}

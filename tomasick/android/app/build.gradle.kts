@@ -55,6 +55,10 @@ android {
             }
         }
     }
+
+    androidResources {
+        noCompress += "tflite"
+    }
 }
 
 kotlin {

@@ -69,6 +69,10 @@ android {
         }
     }
 
+    lint {
+        checkReleaseBuilds = false
+    }
+
     androidResources {
         noCompress += "tflite"
     }

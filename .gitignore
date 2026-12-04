@@ -16,3 +16,18 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .DS_Store
+
+# Flutter / Dart / Android (tomasick)
+tomasick/build/
+tomasick/.dart_tool/
+tomasick/.flutter-plugins
+tomasick/.flutter-plugins-dependencies
+tomasick/.packages
+tomasick/.pub-cache/
+tomasick/.pub/
+tomasick/android/.gradle/
+tomasick/android/local.properties
+tomasick/android/key.properties
+*.jks
+*.keystore
+*.p12

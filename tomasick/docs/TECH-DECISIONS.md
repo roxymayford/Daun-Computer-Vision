@@ -1,0 +1,134 @@
+# TECH-DECISIONS — tomasick
+
+| Header | Isi |
+|---|---|
+| Tujuan | Catatan keputusan teknis (ADR) |
+| Status | final |
+| Versi | 1.0 (2026-12-05) |
+| Dirujuk | `PRD.md`, `USER-FLOWS.md`, `ARCHITECTURE.md`, `ML-INTEGRATION.md`, `DATA-MODEL.md` |
+
+## ADR-01 — State management: Riverpod
+
+| | |
+|---|---|
+| Konteks | Perlu state async (model, kamera, DB), lifecycle scan, dan mudah di-test |
+| Opsi | Riverpod; Bloc/Cubit; Provider |
+| Keputusan | **Riverpod** (`flutter_riverpod`, `Notifier`/`AsyncNotifier`) |
+| Konsekuensi | Dependency injection lewat provider (repository bisa di-override di test); tim harus konsisten memakai satu gaya (tanpa codegen di MVP agar sederhana) |
+
+## ADR-02 — Database lokal: drift
+
+| | |
+|---|---|
+| Konteks | Riwayat + detections + feedback, relasi, filter, migrasi |
+| Opsi | drift; sqflite; Isar/Hive |
+| Keputusan | **drift** (SQLite), background isolate |
+| Konsekuensi | Butuh `build_runner` untuk codegen; migrasi terstruktur + test skema (DATA-MODEL §6) |
+
+## ADR-03 — Kamera: bawaan plugin `ultralytics_yolo`
+
+| | |
+|---|---|
+| Konteks | Live detection butuh kamera + inference dengan latensi rendah |
+| Opsi | Kamera bawaan `YOLOView` (CameraX native); `camera` package + inference terpisah |
+| Keputusan | **`YOLOView`** untuk live; capture still lewat API plugin (atau `camera`/`image_picker` jika plugin tidak menyediakan still resolusi penuh — diputuskan di M1) |
+| Konsekuensi | Frame tidak melewati Dart (cepat), tapi kontrol frame terbatas pada API plugin |
+
+## ADR-04 — Runtime inference: `ultralytics_yolo` (LiteRT)
+
+| | |
+|---|---|
+| Konteks | Model YOLO26n `.tflite` end2end `(1,300,6)` dengan metadata tertanam |
+| Opsi | Plugin resmi `ultralytics_yolo`; `tflite_flutter` custom |
+| Keputusan | **`ultralytics_yolo`**: `YOLOView` (live) + `YOLO.predict` (foto diam). `tflite_flutter` hanya fallback bila uji parity (ML-INTEGRATION §9) atau target performa gagal |
+| Konsekuensi | Lisensi AGPL-3.0 (diterima untuk tugas, dicantumkan di SCR-11); preprocessing/letterbox/delegate ditangani plugin; detail tensor tetap diverifikasi di M1 |
+
+## ADR-05 — Strategi isolate
+
+| | |
+|---|---|
+| Konteks | NFR-07: UI tidak boleh jank |
+| Keputusan | Inference di thread native plugin; kompres foto/thumbnail/ZIP via `Isolate.run`; drift `createInBackground`; logika ringkasan di main isolate |
+| Konsekuensi | Data yang dikirim ke isolate harus bisa dikirim (bytes/path), bukan objek UI |
+
+## ADR-06 — Navigasi: go_router dengan shell 3 tab
+
+| | |
+|---|---|
+| Konteks | FR-23: tab Scan, Riwayat, Ensiklopedia; layar detail di atas tab |
+| Keputusan | **go_router** `StatefulShellRoute.indexedStack`; route awal `/scan`; `/onboarding` lewat redirect bila `onboarding_done=false` |
+| Konsekuensi | Lifecycle kamera mengamati branch aktif (ARCHITECTURE §6) |
+
+| Route | SCR |
+|---|---|
+| `/onboarding` | SCR-01 |
+| `/scan` | SCR-02 (+ sheet SCR-03, state SCR-08) |
+| `/scan/result` | SCR-04 |
+| `/history`, `/history/:id` | SCR-06, SCR-06a |
+| `/history/export` | SCR-10 |
+| `/diseases`, `/diseases/:classId` | SCR-09, SCR-05 |
+| `/about` | SCR-11 |
+
+## ADR-07 — Konfigurasi di asset JSON
+
+| | |
+|---|---|
+| Keputusan | Ambang, FPS cap, path & versi model di `assets/config/app_config.json` (ML-INTEGRATION §6) |
+| Konsekuensi | Tuning tanpa ubah kode; nilai divalidasi saat start (unit test) |
+
+## ADR-08 — Distribusi: APK universal
+
+| | |
+|---|---|
+| Konteks | Proyek tugas, dibagikan langsung (bukan Play Store) |
+| Keputusan | `flutter build apk --release` (universal, tanpa `--split-per-abi`), minSdk 24, batas ≤ 80 MB. Build dan signing dijalankan di GitHub Actions (ADR-11); keystore disimpan di GitHub Actions Secrets |
+| Konsekuensi | APK lebih besar dari split; ukuran dan signing diverifikasi dari artifact GitHub Actions |
+
+## ADR-09 — Lokalisasi
+
+| | |
+|---|---|
+| Keputusan | `flutter_localizations` + `intl`, file `app_id.arb`; tidak ada string UI hardcode |
+| Konsekuensi | Menambah Inggris cukup dengan `app_en.arb` |
+
+## ADR-10 — Galeri tanpa izin storage
+
+| | |
+|---|---|
+| Keputusan | `image_picker` (memakai Android Photo Picker di Android 13+; fallback sistem di versi lama) |
+| Konsekuensi | NFR-02 terpenuhi di Android modern; di Android lama mungkin perlu izin baca media (dicek di M2) |
+
+## ADR-11 — Build APK lewat GitHub Actions
+
+| | |
+|---|---|
+| Konteks | Mesin pengembangan lokal hanya 2 GB RAM + 2 GB swap, tidak cukup untuk menjalankan Android SDK, Gradle, dan `flutter build apk` (risiko OOM) |
+| Opsi | Build lokal dengan swap besar; build di GitHub Actions (`ubuntu-latest`, ~7 GB RAM) |
+| Keputusan | Semua build APK (debug dan release universal) dijalankan di GitHub Actions lewat workflow `.github/workflows/build-apk.yml` di root monorepo `Daun-Computer-Vision/` (`working-directory: tomasick`; setup Java 17, Flutter stable, `flutter pub get`, `flutter analyze`, `flutter test -j 1`, `flutter build apk --release`, cek ukuran ≤ 80 MB, upload artifact). Keystore release disimpan di GitHub Actions Secrets (`ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`). Mesin lokal hanya dipakai untuk coding, codegen, lint, format, dan unit/widget test |
+| Konsekuensi | Perlu push ke GitHub untuk menghasilkan APK; mesin lokal tetap ringan tanpa Android SDK/JDK |
+
+## Dependency utama
+
+Versi dikunci saat scaffold M1 dan dicatat di sini dari `pubspec.lock` (aturan: jangan menebak versi).
+
+| Package | Fungsi | Versi |
+|---|---|---|
+| Flutter SDK (stable) | Framework | `3.50.1` (Dart `3.14.0`) |
+| `ultralytics_yolo` | Kamera + inference | TBD (M1) |
+| `flutter_riverpod` | State | TBD (M1) |
+| `go_router` | Navigasi | TBD (M1) |
+| `drift`, `drift_flutter`, `drift_dev`, `build_runner` | DB | TBD (M2/M4) |
+| `path_provider` | Direktori app | TBD |
+| `image` | Kompres & thumbnail | TBD |
+| `image_picker` | Galeri | TBD |
+| `shared_preferences` | Flag onboarding | TBD |
+| `permission_handler` | Izin kamera & buka pengaturan | TBD |
+| `archive` | Buat ZIP | TBD |
+| `share_plus` | Share sheet | TBD |
+| `uuid` | Nama file | TBD |
+| `logging` | Log | TBD |
+| `flutter_localizations`, `intl` | l10n | TBD |
+| `flutter_lints` / `very_good_analysis` | Lint | `flutter_lints` (default) |
+| `mocktail` | Mock di test | TBD |
+
+Menambah dependency di luar tabel ini perlu persetujuan.

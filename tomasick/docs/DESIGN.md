@@ -1,0 +1,253 @@
+# DESIGN — tomasick
+
+| Header | Isi |
+|---|---|
+| Tujuan | Acuan tunggal keputusan visual, token desain, komponen, dan tata letak layar tomasick |
+| Status | final |
+| Versi | 1.0 (2026-12-05) |
+| Dirujuk | `PRD.md`, `USER-FLOWS.md`, `ARCHITECTURE.md`, `ML-INTEGRATION.md`, `DATA-MODEL.md`, `DISEASE-KNOWLEDGE.md`, `TECH-DECISIONS.md` |
+
+## 1. Arah desain
+
+Acuan visual diambil **hanya dari dua layar utama** (onboarding dan ringkasan/dashboard) pada UI kit referensi, mengabaikan antarmuka Pinterest dan rekomendasi lain di luar kartu utama. Yang diadopsi adalah gaya visual dan pola tata letaknya, bukan merek, aset, atau teks kalori.
+
+Ciri gaya yang dipertahankan dari kedua layar utama acuan:
+
+- Latar terang bersih (`#F3F3F1`) dengan kartu putih bersudut membulat besar (`24`).
+- Satu warna aksen hijau lime segar (`#8CC63F`) dan variasi lembut (`#C9F08F`) untuk kartu ringkasan serta penanda terpilih.
+- Judul besar, tebal, dengan jarak baris rapat dan ikon sebaris di dalam judul.
+- Kartu ringkasan berwarna lime dengan indikator progres melingkar (ring) di sisi kanan.
+- Callout chip berbentuk pil dengan garis putus-putus yang menunjuk titik objek pada foto hero.
+- Tombol aksi utama berbentuk pil geser ("Mulai") di dasar layar onboarding.
+- Navigasi bawah mengambang dengan tombol lingkaran menonjol di tengah untuk masuk ke layar scan.
+
+Adaptasi untuk tomasick:
+
+- Hijau lime (`primary`): daun sehat, progres baik, dan aksi utama.
+- Merah tomat (`tomato`): penyakit, peringatan ke penyuluh, dan aksi destruktif (makna semantik, bukan dekorasi).
+- Amber (`amber`): hasil kurang yakin yang perlu foto ulang.
+- Konten kalori, langkah kaki, dan air diganti menjadi deteksi penyakit tomat, riwayat scan lokal, dan panduan penanganan.
+
+## 2. Aturan "hanya tomat" (prioritas tertinggi)
+
+Di seluruh aplikasi, hanya tanaman dan daun tomat yang boleh terlihat sebagai materi visual merek dan antarmuka.
+
+### 2.1 Hero onboarding (`SCR-01`)
+
+- Gambar hero hanya menampilkan tanaman tomat (buah merah/hijau, daun, batang). Tidak ada sayur, buah, atau tanaman lain.
+- Foto berupa cutout (latar transparan) yang menembus tepi bawah layar, dengan 2 sampai 3 daun tomat melayang di sudut kanan atas.
+- Callout chip dengan garis putus-putus menunjuk titik pada daun atau buah. Teks callout memakai nama kelas nyata dari `ML-INTEGRATION.md` §5, misalnya `Sehat`, `Bercak kering`, dan `Hawar daun`.
+
+### 2.2 Layar scan live (`SCR-02`)
+
+- Mengikuti `PRD.md` FR-07 dan FR-09, seluruh kotak deteksi yang lolos threshold (`>= 0.35` / `tier_uncertain_min`) tetap digambar.
+- Agar feed kamera tetap bersih saat banyak daun, chip label teks (nama kelas Indonesia + persentase) hanya ditampilkan pada kotak dominan (dan maksimal 3 skor tertinggi); kotak sisanya digambar garis tipis berwarna status tanpa label bertumpuk.
+- Jika tidak ada deteksi `>= 0.35`, tampilkan panduan ikon daun tomat dengan teks "Arahkan ke satu daun tomat, lebih dekat".
+- Di atas feed kamera tidak boleh ada dekorasi apa pun selain kontrol fungsional: tombol Tips (`SCR-03`), tombol Senter opsional, overlay bingkai panduan (FR-15), kotak deteksi, dan panel ringkas di bawah.
+
+### 2.3 Semua elemen lain
+
+- Ikon merek, ilustrasi empty state (`SCR-06`, `SCR-08`), dan contoh thumbnail hanya memakai motif tomat atau daun tomat.
+
+## 3. Design tokens
+
+### 3.1 Warna
+
+| Token | Hex | Pemakaian |
+|---|---|---|
+| `background` | `#F3F3F1` | Latar layar utama |
+| `surface` | `#FFFFFF` | Kartu, bottom sheet, navigasi bawah |
+| `surfaceMuted` | `#F6F6F4` | Chip netral, input catatan, pill nonaktif |
+| `primary` | `#8CC63F` | Tombol utama, FAB scan tengah, pill terpilih, status sehat |
+| `primaryContainer` | `#C9F08F` | Kartu hero ringkasan di `SCR-06` |
+| `onPrimary` | `#12210A` | Teks dan ikon di atas `primary` dan `primaryContainer` |
+| `ink` | `#121212` | Teks utama dan judul |
+| `inkMuted` | `#6B6F68` | Teks sekunder, label keterangan |
+| `inkFaint` | `#A3A7A0` | Placeholder, ikon nonaktif |
+| `divider` | `#ECECE8` | Garis pemisah tipis bila perlu |
+| `tomato` | `#D93B26` | Penyakit, peringatan penyuluh, tombol hapus |
+| `tomatoContainer` | `#FFE1DA` | Latar chip penyakit dan kartu peringatan ke penyuluh |
+| `amber` | `#F2A93B` | Status kurang yakin (`uncertain`) |
+| `amberContainer` | `#FFF0D3` | Latar banner dan chip kurang yakin |
+
+Warna kotak deteksi disinkronkan dengan `PRD.md` FR-08 dan `ML-INTEGRATION.md` §6:
+
+| Status | Warna garis | Aturan skor |
+|---|---|---|
+| Sehat | `primary` | `healthy` dengan skor `>= 0.65` (`tier_confident_min`) |
+| Penyakit | `tomato` | Kelas penyakit dengan skor `>= 0.65` (`tier_confident_min`) |
+| Kurang yakin | `amber` | Skor `0.35` sampai `< 0.65` (`tier_uncertain_min` .. `< tier_confident_min`) |
+
+Aturan kontras dan semantik:
+
+- Kontras teks normal minimal 4,5:1 (verifikasi kontras `onPrimary` di atas `primary` dan teks putih/gelap di atas `tomato` dan `amber` saat implementasi tema).
+- Warna tidak pernah menjadi satu-satunya penanda status; selalu sertakan ikon dan teks label.
+
+### 3.2 Tipografi
+
+- **Font:** `Plus Jakarta Sans` (satu keluarga font, dibundel offline di `assets/fonts/` sesuai NFR-01, dilarang mengunduh saat runtime).
+- Teks memakai sentence case; hindari huruf kapital semua untuk label.
+- Panjang baris isi teks dijaga di bawah 70 karakter pada layar ponsel.
+- Wajib mendukung skala teks sistem melalui `MediaQuery.textScalerOf(context)` hingga 1,3x tanpa memotong konten (hindari `textScaleFactor` yang sudah deprecated).
+
+| Gaya | Ukuran / tinggi baris | Berat | Pemakaian |
+|---|---|---|---|
+| `display` | 36 / 40 | 800 | Judul onboarding (letter spacing -0,5) |
+| `h1` | 28 / 34 | 700 | Judul layar utama |
+| `h2` | 22 / 28 | 700 | Judul kartu hero ringkasan |
+| `title` | 18 / 24 | 600 | Judul kartu, subjudul bagian, sheet |
+| `body` | 15 / 22 | 400 | Gejala, penanganan, pencegahan, isi teks |
+| `caption` | 12 / 16 | 500 | Chip status, label tab, metadata waktu |
+| `numberL` | 32 / 36 | 700 | Angka besar pada kartu statistik |
+
+### 3.3 Spasi, sudut, bayangan
+
+- **Spasi:** kelipatan 4 (`4, 8, 12, 16, 20, 24, 32`). Padding horizontal layar `20`. Jarak antar kartu `12`.
+- **Radius:** kartu utama `24`, kartu kecil/input `16`, bottom sheet sudut atas `28`, kotak deteksi `8`, chip dan tombol pil `999`. Tinggi tombol aksi utama `56`.
+- **Bayangan:** kartu `0 2 8 rgba(0,0,0,0.04)`; navigasi bawah mengambang `0 8 24 rgba(0,0,0,0.08)`. Tidak ada bayangan atau blur di atas feed kamera.
+- **Garis tepi:** kartu tidak memakai border; gunakan `divider` hanya sebagai pemisah bagian yang diperlukan.
+
+### 3.4 Gerak
+
+- Durasi transisi `200–300 ms` dengan kurva `easeOut`.
+- Satu momen terarah di onboarding (`SCR-01`): callout chip muncul berurutan dengan jeda `80 ms` setelah gambar hero tampil.
+- Perubahan kotak deteksi di kamera maksimal `120 ms`; tidak ada animasi dekoratif di layar scan demi hemat baterai dan CPU.
+- Hormati pengaturan aksesibilitas sistem (`MediaQuery.disableAnimationsOf(context)`).
+
+## 4. Komponen
+
+| Komponen | Spesifikasi |
+|---|---|
+| Indikator segmen onboarding | Tiga garis segmen di kanan atas `SCR-01`; segmen aktif `primary`, sisanya `divider` |
+| Judul display berikon sebaris | Teks `display` dengan satu ikon tomat dalam lingkaran `primary` sebaris dengan judul (mengadopsi pola ikon lingkaran di acuan) |
+| Callout chip | Pil `surface`, teks `caption`, bayangan halus, rotasi ringan (±6°), garis putus-putus abu ke titik bulat kecil pada gambar hero |
+| Tombol geser "Mulai" | Pil `surface` tinggi `56`, handle bulat `primary` dengan ikon panah ganda di kiri, label di tengah, ikon centang di kanan. Wajib menyediakan aksi tap dan `Semantics` untuk aksesibilitas |
+| Header ringkasan | Tanpa avatar login/nama pengguna; judul layar ("Riwayat scan") di kiri, tombol ikon bulat `surface` di kanan (ekspor ZIP, hapus semua, Tentang) |
+| Kartu hero ringkasan | Latar `primaryContainer`, radius `24`, judul `h2`, ring progres melingkar di kanan menunjukkan proporsi daun sehat |
+| Kartu statistik | Latar `surface`, radius `24`, ikon dalam lingkaran lembut, label `caption`, angka `numberL` + satuan kecil |
+| Strip filter / minggu | Latar `surface`, baris pilihan/chip horizontal dengan item terpilih berupa pil `primary` |
+| Kartu entri scan | Latar `surface`, thumbnail daun membulat, nama kelas Indonesia, chip status (`primary`/`tomato`/`amber`), badge kecil "Dikoreksi" bila `is_corrected = 1`, skor dan waktu |
+| Nav bawah mengambang (3 tab) | Bar `surface` mengambang (radius `999`, tinggi `64`, padding bawah aman) sesuai `PRD.md` FR-23 dan `TECH-DECISIONS.md` ADR-06: kiri = `Riwayat` (`SCR-06`), tengah = **FAB Scan** (`SCR-02`, tab default), kanan = `Ensiklopedia` (`SCR-09`) |
+| FAB scan tengah | Lingkaran `primary` diameter `64`, naik `16` dari bar navigasi bawah, ikon bingkai scan berwarna `onPrimary` |
+| Kotak deteksi | Radius `8`; kotak utama/3 teratas bergaris `3 px` + chip label di sudut kiri atas (nama Indonesia + persen), kotak tambahan bergaris `1,5 px` tanpa label |
+| Sheet hasil | Bottom sheet `surface` radius atas `28`, handle atas, hasil utama, bar/persen confidence, tombol utama "Lihat penanganan", tombol sekunder "Hasil salah?" |
+| Banner ketidakpastian | Kartu `amberContainer` dengan ikon dan teks tindakan singkat (mis. "Hasil kurang yakin. Foto ulang lebih dekat dan cukup cahaya.") |
+| Banner ke penyuluh | Kartu `tomatoContainer` dengan ikon peringatan untuk bagian "Kapan ke penyuluh" di `SCR-05` |
+
+## 5. Blueprint layar (`SCR-01` sampai `SCR-11`)
+
+Seluruh perilaku dan transisi layar merujuk `USER-FLOWS.md`.
+
+### `SCR-01` Onboarding (3 slide)
+- Bar atas: logo/ikon tomat tomasick di kiri, indikator 3 segmen di kanan.
+- Tengah sampai bawah: judul `display` dengan ikon sebaris, gambar cutout tanaman tomat (hanya tomat) dengan callout chip beranimasi jeda `80 ms`.
+- Slide 1: kenalan deteksi offline daun tomat; Slide 2: cara foto yang baik (1 daun, dekat, cahaya cukup, tidak blur); Slide 3: disclaimer "alat bantu, bukan diagnosis pasti".
+- Dasar layar: tombol pil geser "Mulai" (dengan alternatif tap) yang memicu permintaan izin kamera lalu masuk ke `SCR-02`.
+
+### `SCR-02` Scan (Kamera live — tab default tengah)
+- Feed kamera layar penuh di balik overlay; tanpa tombol kembali (berada di shell navigasi utama).
+- Bar atas mengambang: tombol `Tips foto` (`SCR-03`) dan tombol `Senter` opsional dalam lingkaran gelap semi-transparan agar kontras di luar ruangan.
+- Tengah feed: bingkai panduan tipis (FR-15) dan kotak deteksi sesuai aturan §2.2.
+- Panel bawah mengambang (`surface`, radius `24`) di atas nav bawah: menampilkan hasil kelas dominan yang distabilkan (FR-04) atau state kosong ("Arahkan ke satu daun tomat, lebih dekat"), tombol pilih galeri di kiri (FR-06), dan tombol capture foto still di kanan/tengah (FR-05).
+
+### `SCR-03` Tips foto (bottom sheet)
+- Bottom sheet `surface` radius atas `28`.
+- Berisi 4 kartu tips bergambar daun tomat (1 aturan per kartu: satu daun penuh di bingkai, jarak ±20–30 cm, cahaya cukup tidak membelakangi matahari, tahan stabil agar tidak blur).
+
+### `SCR-04` Hasil (analisis foto diam)
+- Bagian atas: foto diam hasil capture/galeri dengan semua kotak deteksi tergambar (FR-07).
+- Bagian bawah: sheet `surface` radius atas `28` menampilkan state sesuai `USER-FLOWS.md` §4:
+  - **Yakin (penyakit):** chip `tomatoContainer`, nama Indonesia + nama umum, persen keyakinan, tombol utama pil `primary` "Lihat penanganan" (-> `SCR-05`), tombol sekunder "Hasil salah?" (-> `SCR-07`).
+  - **Yakin (`healthy`):** chip `primaryContainer`, pesan daun tampak sehat, tombol "Tips perawatan" (-> `SCR-05` `healthy`), tombol sekunder "Hasil salah?".
+  - **Kurang yakin:** banner `amberContainer`, daftar maksimal 2 kelas kandidat (masing-masing bisa dibuka ke `SCR-05`), tombol utama "Foto ulang", tombol sekunder "Hasil salah?".
+  - **Tidak terdeteksi:** ilustrasi daun tomat, pesan "Tidak menemukan daun tomat. Coba foto lebih dekat.", tombol tips (`SCR-03`) dan "Foto ulang" (tidak disimpan ke riwayat).
+  - **Error / memproses:** indikator memuat atau pesan gagal baca foto + tombol kembali.
+
+### `SCR-05` Info penyakit
+- Latar `background`, app bar dengan tombol kembali.
+- Kartu ringkas atas: nama Indonesia (`h1`), nama umum & patogen (`inkMuted`), chip keparahan (`tomatoContainer` / `amberContainer` / `primaryContainer`).
+- Daftar kartu `surface` radius `24` untuk Gejala, Penyebab, Penanganan, dan Pencegahan (teks singkat dari `DISEASE-KNOWLEDGE.md` / `diseases.json`, tanpa merek atau dosis).
+- Kartu peringatan `tomatoContainer` untuk "Kapan harus ke penyuluh".
+- Kartu catatan kaki: sumber rujukan dan disclaimer bahwa info direview mandiri sebagai alat bantu, bukan pengganti penyuluh.
+
+### `SCR-06` Riwayat (tab kiri)
+- Mengadaptasi layout dashboard dari layar kedua acuan:
+  - Header sapaan umum ("Riwayat scan") di kiri; tombol ikon bulat di kanan untuk Ekspor feedback (`SCR-10`), Hapus semua, dan Tentang (`SCR-11`).
+  - Kartu hero `primaryContainer`: ringkasan scan + ring progres proporsi daun sehat vs bergejala.
+  - Dua kartu statistik sejajar: `Total scan` dan `Perlu penanganan`.
+  - Baris filter kelas berbentuk chip horizontal + ringkas total ukuran penyimpanan (FR-18).
+  - Daftar kartu entri scan urut terbaru; setiap item membuka `SCR-06a`.
+- Empty state: ilustrasi daun tomat (`empty_history.svg`) + tombol ajakan ke tab Scan.
+
+### `SCR-06a` Detail riwayat
+- Tata letak identik dengan `SCR-04` untuk foto & kotak deteksi tersimpan, ditambah badge "Dikoreksi" (bila ada feedback), tombol "Hasil salah?" (`SCR-07`), dan tombol hapus satu entri berwarna `tomato` (dengan dialog konfirmasi).
+
+### `SCR-07` Feedback (bottom sheet)
+- Bottom sheet `surface` radius atas `28`.
+- Daftar pilihan berbentuk radio/chip: 10 kelas penyakit/sehat (nama Indonesia), "Bukan daun tomat", dan "Tidak tahu".
+- Input catatan opsional (`surfaceMuted`, radius `16`, maks. 500 karakter).
+- Tombol utama pil `primary` "Simpan koreksi".
+
+### `SCR-08` Izin kamera ditolak (state pada `SCR-02`)
+- Latar `background`, terpusat: ilustrasi daun tomat, judul singkat kebutuhan izin kamera, tombol utama pil `primary` "Buka pengaturan", dan tombol sekunder `surface` "Pilih dari galeri" agar analisis foto tetap berjalan (FR-22).
+
+### `SCR-09` Ensiklopedia (tab kanan)
+- Header "Ensiklopedia penyakit" + tombol ikon ke `SCR-11` Tentang.
+- Daftar kartu `surface` untuk seluruh 10 kelas (`ML-INTEGRATION.md` §5) dengan thumbnail/ikon motif tomat, nama Indonesia, nama umum, dan chip tingkat keparahan. Tap membuka `SCR-05`.
+
+### `SCR-10` Ekspor feedback
+- Sheet/dialog konfirmasi sebelum ekspor: menampilkan jumlah item terkoreksi yang siap diekspor sebagai ZIP (`feedback.json` + foto), status pembuatan ZIP di isolate, lalu membuka share sheet Android. Jika belum ada feedback, tombol nonaktif dengan penjelasan singkat.
+
+### `SCR-11` Tentang
+- Kartu `surface` berisi nama app, versi aplikasi, `model_version` dari `app_config.json`, disclaimer alat bantu, sumber dataset Roboflow (`tomato-leaf-diseases-0n4pp/tomato-n9beu` v4), dan atribusi lisensi termasuk `AGPL-3.0` (Ultralytics).
+
+## 6. Ikon dan gambar
+
+- **Set ikon:** **Material Symbols / Icons Rounded** (`Icons.*_rounded` bawaan Flutter) dengan ketebalan garis seragam, agar tidak menambah dependency di luar `TECH-DECISIONS.md`. Ikon merek utama: vektor tomat dengan satu daun.
+- **Foto & ilustrasi:** realistis, pencahayaan lembut, latar transparan untuk hero onboarding, tanpa buah/sayur selain tomat. Semua aset dibundel lokal di `assets/images/` (offline).
+
+| Aset | Spesifikasi |
+|---|---|
+| `onboarding_hero_1.webp` | Cutout tanaman tomat (buah merah/hijau & daun), lebar 1080 px, < 150 KB |
+| `onboarding_leaf_1..3.webp` | Daun tomat terpisah untuk elemen melayang |
+| `onboarding_hero_2.webp`, `_3.webp` | Foto tanaman/daun tomat untuk slide panduan foto dan disclaimer |
+| `empty_scan.svg`, `empty_history.svg` | Ilustrasi garis daun tomat |
+| `app_icon` | Ikon tomat berdaun di atas latar `primary` atau `surface` |
+
+## 7. Aksesibilitas dan performa
+
+- Ukuran target sentuh minimal `48 x 48 dp` pada seluruh tombol, chip, dan item daftar.
+- Kontras tinggi di bawah sinar matahari lapangan: teks penting wajib memakai `ink` atau `onPrimary`, jangan memakai `inkFaint`.
+- Tombol geser onboarding wajib menyediakan alternatif tap dan `Semantics` yang jelas untuk TalkBack.
+- Seluruh label UI wajib memanggil teks dari `app_id.arb` (dan mengikuti `.agents/skills/humanizer/SKILL.md`).
+- Overlay kotak deteksi digambar lewat `CustomPainter` di dalam `RepaintBoundary`; dilarang memakai `BackdropFilter`/blur atau bayangan berat di atas feed kamera agar FPS Poco M5 tetap terjaga (G-01).
+- MVP hanya mendukung tema terang; token warna ditulis semantik agar dark mode dapat ditambahkan di rilis berikutnya tanpa mengubah struktur widget.
+
+## 8. Do dan don't
+
+| Do | Don't |
+|---|---|
+| Hanya tampilkan tomat dan daun tomat di semua aset | Memakai foto sayur/buah lain sebagai dekorasi atau placeholder |
+| Gunakan `tomato` (`#D93B26`) khusus penyakit, peringatan, hapus | Memakai merah tomat untuk elemen dekoratif netral |
+| Pertahankan satu aksen hijau (`primary`) dan ruang putih lega | Mencampur banyak warna aksen atau gradien mencolok |
+| Gambar seluruh kotak deteksi daun tomat `>= 0.35`, label pada maks. 3 skor tertinggi | Membuang kotak deteksi yang lolos threshold atau memenuhi layar dengan 20 label teks bertumpuk |
+| Gunakan sentence case, kalimat aktif, bahasa alami (`humanizer`) | Huruf kapital semua, teks error samar, atau label kaku seperti terjemahan mesin |
+
+## 9. Panduan implementasi Flutter
+
+Mengikuti struktur feature-first di `ARCHITECTURE.md` §2:
+
+- `lib/core/theme/app_colors.dart`, `app_text_styles.dart`, `app_spacing.dart`, `app_theme.dart` (`ThemeData` Material 3 dibangun penuh dari token §3).
+- `lib/core/widgets/`: widget bersama untuk komponen §4 (nav bawah mengambang, kartu hero ringkasan, kartu entri scan, chip status, tombol geser dengan alternatif tap).
+- Dilarang menulis angka warna hex, ukuran teks, atau radius mentah di dalam file fitur (`lib/features/*/presentation/`); seluruhnya wajib mengambil dari token tema.
+- Setiap task implementasi UI wajib membaca `docs/DESIGN.md` serta menerapkan skill **`ui-ux-pro-max`** (`--stack flutter` / `--domain ux`) dan **`taste-skill`**, serta skill **`humanizer`** untuk seluruh copy UI.
+
+## 10. Open questions
+
+| # | Pertanyaan | Status |
+|---|---|---|
+| 1 | Font final: Plus Jakarta Sans atau ganti? | Terjawab: **Plus Jakarta Sans** dibundel offline di `assets/fonts/` |
+| 2 | Isi tab nav bawah final sesuai `USER-FLOWS.md`? | Terjawab: **3 tab** sesuai PRD FR-23 & ADR-06 (`Riwayat`, FAB tengah `Scan`, `Ensiklopedia`); layout kartu ringkasan acuan dipakai di `SCR-06` Riwayat |
+| 3 | Sapaan di header tanpa login? | Terjawab: **Judul umum** ("Riwayat scan") tanpa nama pengguna karena login/akun adalah non-goal |
+| 4 | Tombol ambil foto di layar scan masuk MVP? | Terjawab: **Ya (Must)** sesuai PRD FR-05, berdampingan dengan pilih galeri (FR-06) |
+| 5 | Sumber gambar hero onboarding? | Terjawab: **Foto sendiri atau stok berlisensi bebas royalti khusus tomat**, dibundel offline di `assets/images/` |

@@ -11,6 +11,11 @@ final cameraPermissionRepositoryProvider = Provider<CameraPermissionRepository>(
 
 /// Manages camera permission checks, requests, and settings navigation.
 class CameraPermissionController extends AsyncNotifier<CameraPermissionState> {
+  bool _hasRequestedInSession = false;
+
+  /// Whether camera permission was already requested during this app session.
+  bool get hasRequestedInSession => _hasRequestedInSession;
+
   @override
   Future<CameraPermissionState> build() {
     return ref.watch(cameraPermissionRepositoryProvider).checkStatus();
@@ -26,6 +31,7 @@ class CameraPermissionController extends AsyncNotifier<CameraPermissionState> {
 
   /// Requests camera runtime permission from the user.
   Future<CameraPermissionState> requestPermission() async {
+    _hasRequestedInSession = true;
     final CameraPermissionState next = await ref
         .read(cameraPermissionRepositoryProvider)
         .request();

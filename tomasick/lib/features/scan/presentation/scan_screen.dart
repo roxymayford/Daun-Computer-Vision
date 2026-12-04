@@ -9,8 +9,10 @@ import '../../../../app/router.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/config/app_config_provider.dart';
 import '../../../../core/detection/class_ids.dart';
+import '../../../../core/detection/confidence_tier.dart';
 import '../../../../core/detection/live_detection.dart';
 import '../../../../core/detection/localized_class_name.dart';
+import '../../../../core/detection/scan_summary.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/errors/result.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -19,11 +21,13 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../result/domain/still_scan_input.dart';
 import '../data/image_picker_gallery_repository.dart';
 import '../domain/camera_permission_state.dart';
+import '../domain/live_stabilizer.dart';
 import 'camera_permission_controller.dart';
 import 'scan_camera_handle.dart';
 import 'scan_lifecycle_controller.dart';
 import 'widgets/camera_permission_denied_view.dart';
 import 'widgets/detection_box_overlay.dart';
+import 'widgets/photo_tips_sheet.dart';
 import 'widgets/yolo_camera_feed.dart';
 
 /// `SCR-02`: Default live camera detection screen (`FR-02`, `FR-03`, `FR-22`).
@@ -39,12 +43,30 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   late final AppLifecycleListener _lifecycleListener;
   final ScanCameraHandle _captureHandle = ScanCameraHandle();
   List<LiveDetection> _detections = const <LiveDetection>[];
+  ScanSummary _liveSummary = LiveStabilizer.emptySummary;
+  LiveStabilizer? _stabilizer;
   bool _torchEnabled = false;
   bool _modelReady = false;
   bool _isBusy = false;
   String? _modelError;
   int _feedAttempt = 0;
   bool _hasAutoRequestedPermission = false;
+
+  LiveStabilizer _stabilizerFor(AppConfig config) {
+    final LiveStabilizer? existing = _stabilizer;
+    if (existing != null && existing.config == config) {
+      return existing;
+    }
+    final LiveStabilizer created = LiveStabilizer(config: config);
+    _stabilizer = created;
+    return created;
+  }
+
+  void _resetLiveState() {
+    _stabilizer?.reset();
+    _detections = const <LiveDetection>[];
+    _liveSummary = LiveStabilizer.emptySummary;
+  }
 
   @override
   void initState() {
@@ -72,16 +94,24 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   void _onAppBackgrounded() {
     if (!mounted) return;
     ref.read(scanLifecycleControllerProvider.notifier).setAppResumed(false);
-    if (_torchEnabled || _detections.isNotEmpty) {
+    if (_torchEnabled ||
+        _detections.isNotEmpty ||
+        _liveSummary != LiveStabilizer.emptySummary) {
       setState(() {
         _torchEnabled = false;
-        _detections = const <LiveDetection>[];
+        _resetLiveState();
       });
+    } else {
+      _stabilizer?.reset();
     }
   }
 
   void _maybeAutoRequestPermission(CameraPermissionState state) {
-    if (_hasAutoRequestedPermission || state != CameraPermissionState.denied) {
+    if (_hasAutoRequestedPermission ||
+        state != CameraPermissionState.denied ||
+        ref
+            .read(cameraPermissionControllerProvider.notifier)
+            .hasRequestedInSession) {
       return;
     }
     _hasAutoRequestedPermission = true;
@@ -108,7 +138,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     setState(() {
       _modelError = null;
       _modelReady = false;
-      _detections = const <LiveDetection>[];
+      _resetLiveState();
       _feedAttempt++;
     });
   }
@@ -185,6 +215,20 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     }
   }
 
+  Future<void> _openPhotoTips() async {
+    final ScanLifecycleController lifecycleController = ref.read(
+      scanLifecycleControllerProvider.notifier,
+    );
+    lifecycleController.setRouteCovered(true);
+    try {
+      await showPhotoTipsSheet(context);
+    } finally {
+      if (mounted) {
+        lifecycleController.setRouteCovered(false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -197,11 +241,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     );
 
     if (!lifecycle.isCameraActive &&
-        (_detections.isNotEmpty || _torchEnabled || _modelReady)) {
+        (_detections.isNotEmpty ||
+            _liveSummary != LiveStabilizer.emptySummary ||
+            _torchEnabled ||
+            _modelReady)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         setState(() {
-          _detections = const <LiveDetection>[];
+          _resetLiveState();
           _torchEnabled = false;
           _modelReady = false;
         });
@@ -278,9 +325,6 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           ..sort(
             (LiveDetection a, LiveDetection b) => b.score.compareTo(a.score),
           );
-    final LiveDetection? topDetection = visibleDetections.isEmpty
-        ? null
-        : visibleDetections.first;
 
     return ColoredBox(
       color: AppColors.cameraBackdrop,
@@ -297,9 +341,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               captureHandle: _captureHandle,
               onDetections: (List<LiveDetection> detections) {
                 if (!mounted) return;
+                final ScanSummary nextSummary = _stabilizerFor(config)
+                    .addFrame(detections);
                 setState(() {
                   _modelReady = true;
                   _detections = detections;
+                  _liveSummary = nextSummary;
                 });
               },
               onModelError: (String message) {
@@ -307,7 +354,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 setState(() {
                   _modelError = message;
                   _modelReady = false;
-                  _detections = const <LiveDetection>[];
+                  _resetLiveState();
                 });
               },
               onModelLoaded: () {
@@ -321,7 +368,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           ),
           const Positioned.fill(
             child: IgnorePointer(
-              child: CustomPaint(painter: _GuideFramePainter()),
+              child: RepaintBoundary(
+                child: CustomPaint(painter: _GuideFramePainter()),
+              ),
             ),
           ),
           if (lifecycle.isCameraActive && _modelError == null)
@@ -354,7 +403,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     _CameraTopPillButton(
                       icon: Icons.lightbulb_outline_rounded,
                       label: l10n.scanTipsButton,
-                      onTap: () => _showMessage(l10n.scanTipsPreviewMessage),
+                      onTap: _openPhotoTips,
                     ),
                     _CameraTopIconButton(
                       icon: _torchEnabled
@@ -378,8 +427,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             bottom: bottomPanelOffset,
             child: _BottomLivePanel(
               l10n: l10n,
-              config: config,
-              topDetection: topDetection,
+              liveSummary: _liveSummary,
               isLoading: !_modelReady && _modelError == null,
               captureEnabled:
                   lifecycle.isCameraActive &&
@@ -503,8 +551,7 @@ class _CameraTopIconButton extends StatelessWidget {
 class _BottomLivePanel extends StatelessWidget {
   const _BottomLivePanel({
     required this.l10n,
-    required this.config,
-    required this.topDetection,
+    required this.liveSummary,
     required this.isLoading,
     required this.captureEnabled,
     required this.galleryEnabled,
@@ -513,8 +560,7 @@ class _BottomLivePanel extends StatelessWidget {
   });
 
   final AppLocalizations l10n;
-  final AppConfig config;
-  final LiveDetection? topDetection;
+  final ScanSummary liveSummary;
   final bool isLoading;
   final bool captureEnabled;
   final bool galleryEnabled;
@@ -599,8 +645,9 @@ class _BottomLivePanel extends StatelessWidget {
   }
 
   Widget _buildStatusHeader() {
-    final LiveDetection? top = topDetection;
-    if (top == null) {
+    final String? primaryClassId = liveSummary.primaryClassId;
+    if (liveSummary.tier == ConfidenceTier.notDetected ||
+        primaryClassId == null) {
       return Row(
         children: <Widget>[
           Container(
@@ -627,8 +674,8 @@ class _BottomLivePanel extends StatelessWidget {
       );
     }
 
-    final bool confident = top.score >= config.tierConfidentMin;
-    final bool healthy = isHealthyClass(top.classId);
+    final bool confident = liveSummary.tier == ConfidenceTier.confident;
+    final bool healthy = isHealthyClass(primaryClassId);
     final Color chipBg;
     final Color chipFg;
     final IconData icon;
@@ -651,8 +698,11 @@ class _BottomLivePanel extends StatelessWidget {
       statusText = l10n.scanStatusDisease;
     }
 
-    final int percent = (top.score * 100).round().clamp(0, 100);
-    final String classLabel = localizedClassName(l10n, top.classId);
+    final int percent = ((liveSummary.primaryScore ?? 0.0) * 100).round().clamp(
+      0,
+      100,
+    );
+    final String classLabel = localizedClassName(l10n, primaryClassId);
 
     return Row(
       children: <Widget>[
@@ -695,17 +745,51 @@ class _GuideFramePainter extends CustomPainter {
     final double frameHeight = size.height * 0.34;
     final double left = (size.width - frameWidth) / 2;
     final double top = (size.height - frameHeight) * 0.38;
+    final double right = left + frameWidth;
+    final double bottom = top + frameHeight;
+    final double radius = AppSpacing.radiusCard;
+    final double corner = AppSpacing.xxl;
 
     final RRect rrect = RRect.fromRectAndRadius(
       Rect.fromLTWH(left, top, frameWidth, frameHeight),
-      const Radius.circular(AppSpacing.radiusCard),
+      Radius.circular(radius),
     );
-    final Paint paint = Paint()
-      ..color = AppColors.surface.withAlpha(110)
+    final Paint subtlePaint = Paint()
+      ..color = AppColors.surface.withAlpha(72)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = AppSpacing.guideFrameStroke;
+      ..strokeWidth = 1.5;
+    canvas.drawRRect(rrect, subtlePaint);
 
-    canvas.drawRRect(rrect, paint);
+    final Paint cornerPaint = Paint()
+      ..color = AppColors.surface.withAlpha(225)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.0
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final Path corners = Path()
+      // Top-left bracket
+      ..moveTo(left, top + corner)
+      ..lineTo(left, top + radius)
+      ..quadraticBezierTo(left, top, left + radius, top)
+      ..lineTo(left + corner, top)
+      // Top-right bracket
+      ..moveTo(right - corner, top)
+      ..lineTo(right - radius, top)
+      ..quadraticBezierTo(right, top, right, top + radius)
+      ..lineTo(right, top + corner)
+      // Bottom-right bracket
+      ..moveTo(right, bottom - corner)
+      ..lineTo(right, bottom - radius)
+      ..quadraticBezierTo(right, bottom, right - radius, bottom)
+      ..lineTo(right - corner, bottom)
+      // Bottom-left bracket
+      ..moveTo(left + corner, bottom)
+      ..lineTo(left + radius, bottom)
+      ..quadraticBezierTo(left, bottom, left, bottom - radius)
+      ..lineTo(left, bottom - corner);
+
+    canvas.drawPath(corners, cornerPaint);
   }
 
   @override

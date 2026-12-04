@@ -10,6 +10,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          onboardingDoneProvider.overrideWithValue(true),
           scanScreenBuilderProvider.overrideWithValue(
             (_) => const SizedBox(key: Key('fake_scan_screen')),
           ),

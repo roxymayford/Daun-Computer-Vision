@@ -32,7 +32,6 @@
   "scanStatusUncertain": "Kurang yakin, coba lebih dekat",
   "scanCaptureError": "Foto gagal diambil. Coba arahkan ulang ke daun lalu tekan lagi.",
   "scanGalleryError": "Foto dari galeri tidak bisa dibuka. Coba pilih foto lain.",
-  "scanTipsPreviewMessage": "Pastikan satu daun tomat masuk penuh ke bingkai dengan cahaya cukup dan tangan stabil.",
   "scanDetectionLabel": "{className} {percent}%",
   "@scanDetectionLabel": {
     "placeholders": {
@@ -134,5 +133,51 @@
 
   "historyPlaceholderTitle": "Riwayat scan",
   "historyPlaceholderBody": "Foto hasil pemeriksaan yang tersimpan di ponsel akan tampil di halaman ini.",
-  "historyGoToScanButton": "Mulai scan daun"
+  "historyGoToScanButton": "Mulai scan daun",
+
+  "photoTipsTitle": "Tips memotret daun tomat",
+  "photoTipsSubtitle": "Ikuti empat langkah ini agar hasil pemeriksaan lebih tepat.",
+  "photoTipsCloseSemantic": "Tutup tips foto",
+  "photoTipsDoneButton": "Mengerti",
+  "photoTipFrameTitle": "Satu daun penuh di bingkai",
+  "photoTipFrameBody": "Arahkan kamera ke satu daun tomat sampai mengisi sebagian besar bingkai panduan.",
+  "photoTipDistanceTitle": "Jarak sekitar 20 sampai 30 cm",
+  "photoTipDistanceBody": "Dekatkan kamera secukupnya supaya bercak dan warna daun terlihat jelas.",
+  "photoTipLightTitle": "Cahaya cukup, jangan lawan matahari",
+  "photoTipLightBody": "Ambil foto di tempat terang dengan sumber cahaya di belakang atau samping Anda.",
+  "photoTipSteadyTitle": "Tahan tangan agar tidak blur",
+  "photoTipSteadyBody": "Tunggu kamera fokus sejenak lalu tekan tombol ambil foto.",
+
+  "onboardingProgressSemantic": "Langkah {step} dari {total}",
+  "@onboardingProgressSemantic": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingSlide1TitleBefore": "Periksa daun ",
+  "onboardingSlide1TitleAfter": "tomat tanpa internet",
+  "onboardingSlide1Body": "Arahkan kamera ke daun tomat untuk mengenali gejala penyakit dan melihat langkah penanganan langsung di ponsel.",
+  "onboardingCalloutHealthy": "Sehat",
+  "onboardingCalloutEarlyBlight": "Bercak kering",
+  "onboardingCalloutLateBlight": "Hawar daun",
+  "onboardingSlide2TitleBefore": "Foto satu ",
+  "onboardingSlide2TitleAfter": "daun dengan jelas",
+  "onboardingSlide2Body": "Isi bingkai dengan satu daun tomat pada jarak 20 sampai 30 cm, cari cahaya yang cukup, lalu tahan tangan sebentar.",
+  "onboardingSlide2RuleFrame": "Satu daun di bingkai",
+  "onboardingSlide2RuleDistance": "Jarak 20 sampai 30 cm",
+  "onboardingSlide2RuleLight": "Cahaya terang dan stabil",
+  "onboardingSlide3TitleBefore": "Alat bantu ",
+  "onboardingSlide3TitleAfter": "pengenalan awal",
+  "onboardingSlide3Body": "Hasil deteksi membantu Anda mengenali gejala lebih cepat, bukan diagnosis pasti atau pengganti saran penyuluh pertanian.",
+  "onboardingDisclaimerCardTitle": "Perlu diingat",
+  "onboardingDisclaimerCardBody": "Jika gejala menyebar cepat atau hasil tetap kurang yakin, periksa bersama penyuluh atau petugas pertanian setempat.",
+  "onboardingBackSemantic": "Kembali ke langkah sebelumnya",
+  "onboardingNextButton": "Lanjut",
+  "onboardingStartButton": "Mulai",
+  "onboardingStartSemantic": "Mulai memindai daun tomat, geser ke kanan atau ketuk tombol ini"
 }

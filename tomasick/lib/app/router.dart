@@ -7,6 +7,8 @@ import '../core/widgets/floating_bottom_nav.dart';
 import '../features/disease_info/presentation/disease_detail_screen.dart';
 import '../features/disease_info/presentation/encyclopedia_screen.dart';
 import '../features/history/presentation/history_placeholder_screen.dart';
+import '../features/onboarding/presentation/onboarding_controller.dart';
+import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/result/domain/still_scan_input.dart';
 import '../features/result/presentation/result_screen.dart';
 import '../features/scan/presentation/scan_screen.dart';
@@ -54,8 +56,10 @@ final activeNavBranchProvider = NotifierProvider<ActiveNavBranchNotifier, int>(
   ActiveNavBranchNotifier.new,
 );
 
-/// Whether onboarding has been completed (`true` until `SCR-01` lands in M3).
-final onboardingDoneProvider = Provider<bool>((ref) => true);
+/// Whether onboarding has been completed (`FR-14`, backed by `onboardingControllerProvider`).
+final onboardingDoneProvider = Provider<bool>(
+  (ref) => ref.watch(onboardingControllerProvider),
+);
 
 /// Builder for the `/scan` route so `SCR-02` can be overridden cleanly in tests.
 final scanScreenBuilderProvider = Provider<WidgetBuilder>(
@@ -68,11 +72,37 @@ final routerProvider = Provider<GoRouter>((ref) {
   final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
     debugLabel: 'root',
   );
+  final ValueNotifier<bool> onboardingListenable = ValueNotifier<bool>(
+    ref.read(onboardingDoneProvider),
+  );
+  ref.listen<bool>(onboardingDoneProvider, (_, bool next) {
+    onboardingListenable.value = next;
+  });
+  ref.onDispose(onboardingListenable.dispose);
 
-  return GoRouter(
+  final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.scan,
+    refreshListenable: onboardingListenable,
+    redirect: (BuildContext context, GoRouterState state) {
+      final bool done = onboardingListenable.value;
+      final bool atOnboarding = state.matchedLocation == AppRoutes.onboarding;
+      if (!done && !atOnboarding) {
+        return AppRoutes.onboarding;
+      }
+      if (done && atOnboarding) {
+        return AppRoutes.scan;
+      }
+      return null;
+    },
     routes: <RouteBase>[
+      GoRoute(
+        path: AppRoutes.onboarding,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (BuildContext context, GoRouterState state) {
+          return const OnboardingScreen();
+        },
+      ),
       StatefulShellRoute.indexedStack(
         builder:
             (
@@ -152,6 +182,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  ref.onDispose(router.dispose);
+  return router;
 });
 
 class _AppShellScaffold extends ConsumerWidget {

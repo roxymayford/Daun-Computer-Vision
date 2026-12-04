@@ -106,10 +106,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Foto dari galeri tidak bisa dibuka. Coba pilih foto lain.';
 
   @override
-  String get scanTipsPreviewMessage =>
-      'Pastikan satu daun tomat masuk penuh ke bingkai dengan cahaya cukup dan tangan stabil.';
-
-  @override
   String scanDetectionLabel(String className, int percent) {
     return '$className $percent%';
   }
@@ -288,4 +284,118 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get historyGoToScanButton => 'Mulai scan daun';
+
+  @override
+  String get photoTipsTitle => 'Tips memotret daun tomat';
+
+  @override
+  String get photoTipsSubtitle =>
+      'Ikuti empat langkah ini agar hasil pemeriksaan lebih tepat.';
+
+  @override
+  String get photoTipsCloseSemantic => 'Tutup tips foto';
+
+  @override
+  String get photoTipsDoneButton => 'Mengerti';
+
+  @override
+  String get photoTipFrameTitle => 'Satu daun penuh di bingkai';
+
+  @override
+  String get photoTipFrameBody =>
+      'Arahkan kamera ke satu daun tomat sampai mengisi sebagian besar bingkai panduan.';
+
+  @override
+  String get photoTipDistanceTitle => 'Jarak sekitar 20 sampai 30 cm';
+
+  @override
+  String get photoTipDistanceBody =>
+      'Dekatkan kamera secukupnya supaya bercak dan warna daun terlihat jelas.';
+
+  @override
+  String get photoTipLightTitle => 'Cahaya cukup, jangan lawan matahari';
+
+  @override
+  String get photoTipLightBody =>
+      'Ambil foto di tempat terang dengan sumber cahaya di belakang atau samping Anda.';
+
+  @override
+  String get photoTipSteadyTitle => 'Tahan tangan agar tidak blur';
+
+  @override
+  String get photoTipSteadyBody =>
+      'Tunggu kamera fokus sejenak lalu tekan tombol ambil foto.';
+
+  @override
+  String onboardingProgressSemantic(int step, int total) {
+    return 'Langkah $step dari $total';
+  }
+
+  @override
+  String get onboardingSlide1TitleBefore => 'Periksa daun ';
+
+  @override
+  String get onboardingSlide1TitleAfter => 'tomat tanpa internet';
+
+  @override
+  String get onboardingSlide1Body =>
+      'Arahkan kamera ke daun tomat untuk mengenali gejala penyakit dan melihat langkah penanganan langsung di ponsel.';
+
+  @override
+  String get onboardingCalloutHealthy => 'Sehat';
+
+  @override
+  String get onboardingCalloutEarlyBlight => 'Bercak kering';
+
+  @override
+  String get onboardingCalloutLateBlight => 'Hawar daun';
+
+  @override
+  String get onboardingSlide2TitleBefore => 'Foto satu ';
+
+  @override
+  String get onboardingSlide2TitleAfter => 'daun dengan jelas';
+
+  @override
+  String get onboardingSlide2Body =>
+      'Isi bingkai dengan satu daun tomat pada jarak 20 sampai 30 cm, cari cahaya yang cukup, lalu tahan tangan sebentar.';
+
+  @override
+  String get onboardingSlide2RuleFrame => 'Satu daun di bingkai';
+
+  @override
+  String get onboardingSlide2RuleDistance => 'Jarak 20 sampai 30 cm';
+
+  @override
+  String get onboardingSlide2RuleLight => 'Cahaya terang dan stabil';
+
+  @override
+  String get onboardingSlide3TitleBefore => 'Alat bantu ';
+
+  @override
+  String get onboardingSlide3TitleAfter => 'pengenalan awal';
+
+  @override
+  String get onboardingSlide3Body =>
+      'Hasil deteksi membantu Anda mengenali gejala lebih cepat, bukan diagnosis pasti atau pengganti saran penyuluh pertanian.';
+
+  @override
+  String get onboardingDisclaimerCardTitle => 'Perlu diingat';
+
+  @override
+  String get onboardingDisclaimerCardBody =>
+      'Jika gejala menyebar cepat atau hasil tetap kurang yakin, periksa bersama penyuluh atau petugas pertanian setempat.';
+
+  @override
+  String get onboardingBackSemantic => 'Kembali ke langkah sebelumnya';
+
+  @override
+  String get onboardingNextButton => 'Lanjut';
+
+  @override
+  String get onboardingStartButton => 'Mulai';
+
+  @override
+  String get onboardingStartSemantic =>
+      'Mulai memindai daun tomat, geser ke kanan atau ketuk tombol ini';
 }

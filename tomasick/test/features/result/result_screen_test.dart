@@ -270,6 +270,11 @@ void main() {
         expect(find.text('Tidak menemukan daun tomat'), findsOneWidget);
         expect(find.text('Lihat tips foto'), findsOneWidget);
         expect(find.text('Foto ulang'), findsOneWidget);
+
+        await tester.tap(find.text('Lihat tips foto'));
+        await tester.pumpAndSettle();
+        expect(find.text('Tips memotret daun tomat'), findsOneWidget);
+        expect(find.text('Satu daun penuh di bingkai'), findsOneWidget);
       },
     );
 

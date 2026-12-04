@@ -15,6 +15,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../disease_info/domain/disease_info.dart';
 import '../../disease_info/presentation/disease_providers.dart';
+import '../../scan/presentation/widgets/photo_tips_sheet.dart';
 import '../domain/still_scan_input.dart';
 import 'result_providers.dart';
 import 'widgets/still_detection_image.dart';
@@ -125,8 +126,7 @@ class ResultScreen extends ConsumerWidget {
                 onOpenDisease: (String classId) =>
                     context.push(AppRoutes.diseaseDetail(classId)),
                 onRetake: () => context.pop(),
-                onShowTips: () =>
-                    _showSnack(context, l10n.scanTipsPreviewMessage),
+                onShowTips: () => showPhotoTipsSheet(context),
                 onFeedback: () => _showSnack(context, l10n.resultFeedbackSoon),
               ),
             );

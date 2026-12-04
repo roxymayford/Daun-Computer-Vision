@@ -53,9 +53,9 @@ DoD M2: capture/galeri → hasil → info penyakit berjalan; TC-05..14 (kecuali 
 
 | Task | Isi | FR/NFR | Bergantung |
 |---|---|---|---|
-| [ ] T3.1 | `LiveStabilizer` + panel ringkas live (TC-05) | FR-04 | M2 |
-| [ ] T3.2 | Overlay bingkai + SCR-03 Tips Foto (TC-17) | FR-15 | M1 |
-| [ ] T3.3 | SCR-01 Onboarding + disclaimer + flag `onboarding_done` + redirect (TC-16) | FR-14 | T1.4 |
+| [x] T3.1 | `LiveStabilizer` + panel ringkas live (TC-05) | FR-04 | M2 |
+| [x] T3.2 | Overlay bingkai + SCR-03 Tips Foto (TC-17) | FR-15 | M1 |
+| [x] T3.3 | SCR-01 Onboarding + disclaimer + flag `onboarding_done` + redirect (TC-16) | FR-14 | T1.4 |
 
 DoD M3: TC-05, TC-16, TC-17 lulus.
 

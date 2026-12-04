@@ -275,12 +275,6 @@ abstract class AppLocalizations {
   /// **'Foto dari galeri tidak bisa dibuka. Coba pilih foto lain.'**
   String get scanGalleryError;
 
-  /// No description provided for @scanTipsPreviewMessage.
-  ///
-  /// In id, this message translates to:
-  /// **'Pastikan satu daun tomat masuk penuh ke bingkai dengan cahaya cukup dan tangan stabil.'**
-  String get scanTipsPreviewMessage;
-
   /// No description provided for @scanDetectionLabel.
   ///
   /// In id, this message translates to:
@@ -592,6 +586,210 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mulai scan daun'**
   String get historyGoToScanButton;
+
+  /// No description provided for @photoTipsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tips memotret daun tomat'**
+  String get photoTipsTitle;
+
+  /// No description provided for @photoTipsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ikuti empat langkah ini agar hasil pemeriksaan lebih tepat.'**
+  String get photoTipsSubtitle;
+
+  /// No description provided for @photoTipsCloseSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup tips foto'**
+  String get photoTipsCloseSemantic;
+
+  /// No description provided for @photoTipsDoneButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengerti'**
+  String get photoTipsDoneButton;
+
+  /// No description provided for @photoTipFrameTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Satu daun penuh di bingkai'**
+  String get photoTipFrameTitle;
+
+  /// No description provided for @photoTipFrameBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Arahkan kamera ke satu daun tomat sampai mengisi sebagian besar bingkai panduan.'**
+  String get photoTipFrameBody;
+
+  /// No description provided for @photoTipDistanceTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak sekitar 20 sampai 30 cm'**
+  String get photoTipDistanceTitle;
+
+  /// No description provided for @photoTipDistanceBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Dekatkan kamera secukupnya supaya bercak dan warna daun terlihat jelas.'**
+  String get photoTipDistanceBody;
+
+  /// No description provided for @photoTipLightTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cahaya cukup, jangan lawan matahari'**
+  String get photoTipLightTitle;
+
+  /// No description provided for @photoTipLightBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Ambil foto di tempat terang dengan sumber cahaya di belakang atau samping Anda.'**
+  String get photoTipLightBody;
+
+  /// No description provided for @photoTipSteadyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahan tangan agar tidak blur'**
+  String get photoTipSteadyTitle;
+
+  /// No description provided for @photoTipSteadyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tunggu kamera fokus sejenak lalu tekan tombol ambil foto.'**
+  String get photoTipSteadyBody;
+
+  /// No description provided for @onboardingProgressSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Langkah {step} dari {total}'**
+  String onboardingProgressSemantic(int step, int total);
+
+  /// No description provided for @onboardingSlide1TitleBefore.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa daun '**
+  String get onboardingSlide1TitleBefore;
+
+  /// No description provided for @onboardingSlide1TitleAfter.
+  ///
+  /// In id, this message translates to:
+  /// **'tomat tanpa internet'**
+  String get onboardingSlide1TitleAfter;
+
+  /// No description provided for @onboardingSlide1Body.
+  ///
+  /// In id, this message translates to:
+  /// **'Arahkan kamera ke daun tomat untuk mengenali gejala penyakit dan melihat langkah penanganan langsung di ponsel.'**
+  String get onboardingSlide1Body;
+
+  /// No description provided for @onboardingCalloutHealthy.
+  ///
+  /// In id, this message translates to:
+  /// **'Sehat'**
+  String get onboardingCalloutHealthy;
+
+  /// No description provided for @onboardingCalloutEarlyBlight.
+  ///
+  /// In id, this message translates to:
+  /// **'Bercak kering'**
+  String get onboardingCalloutEarlyBlight;
+
+  /// No description provided for @onboardingCalloutLateBlight.
+  ///
+  /// In id, this message translates to:
+  /// **'Hawar daun'**
+  String get onboardingCalloutLateBlight;
+
+  /// No description provided for @onboardingSlide2TitleBefore.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto satu '**
+  String get onboardingSlide2TitleBefore;
+
+  /// No description provided for @onboardingSlide2TitleAfter.
+  ///
+  /// In id, this message translates to:
+  /// **'daun dengan jelas'**
+  String get onboardingSlide2TitleAfter;
+
+  /// No description provided for @onboardingSlide2Body.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi bingkai dengan satu daun tomat pada jarak 20 sampai 30 cm, cari cahaya yang cukup, lalu tahan tangan sebentar.'**
+  String get onboardingSlide2Body;
+
+  /// No description provided for @onboardingSlide2RuleFrame.
+  ///
+  /// In id, this message translates to:
+  /// **'Satu daun di bingkai'**
+  String get onboardingSlide2RuleFrame;
+
+  /// No description provided for @onboardingSlide2RuleDistance.
+  ///
+  /// In id, this message translates to:
+  /// **'Jarak 20 sampai 30 cm'**
+  String get onboardingSlide2RuleDistance;
+
+  /// No description provided for @onboardingSlide2RuleLight.
+  ///
+  /// In id, this message translates to:
+  /// **'Cahaya terang dan stabil'**
+  String get onboardingSlide2RuleLight;
+
+  /// No description provided for @onboardingSlide3TitleBefore.
+  ///
+  /// In id, this message translates to:
+  /// **'Alat bantu '**
+  String get onboardingSlide3TitleBefore;
+
+  /// No description provided for @onboardingSlide3TitleAfter.
+  ///
+  /// In id, this message translates to:
+  /// **'pengenalan awal'**
+  String get onboardingSlide3TitleAfter;
+
+  /// No description provided for @onboardingSlide3Body.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil deteksi membantu Anda mengenali gejala lebih cepat, bukan diagnosis pasti atau pengganti saran penyuluh pertanian.'**
+  String get onboardingSlide3Body;
+
+  /// No description provided for @onboardingDisclaimerCardTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu diingat'**
+  String get onboardingDisclaimerCardTitle;
+
+  /// No description provided for @onboardingDisclaimerCardBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Jika gejala menyebar cepat atau hasil tetap kurang yakin, periksa bersama penyuluh atau petugas pertanian setempat.'**
+  String get onboardingDisclaimerCardBody;
+
+  /// No description provided for @onboardingBackSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali ke langkah sebelumnya'**
+  String get onboardingBackSemantic;
+
+  /// No description provided for @onboardingNextButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut'**
+  String get onboardingNextButton;
+
+  /// No description provided for @onboardingStartButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai'**
+  String get onboardingStartButton;
+
+  /// No description provided for @onboardingStartSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai memindai daun tomat, geser ke kanan atau ketuk tombol ini'**
+  String get onboardingStartSemantic;
 }
 
 class _AppLocalizationsDelegate

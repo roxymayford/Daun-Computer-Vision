@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:tomasick/app/router.dart';
 import 'package:tomasick/core/config/app_config.dart';
 import 'package:tomasick/core/config/app_config_provider.dart';
 import 'package:tomasick/core/detection/detection.dart';
@@ -67,6 +68,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              onboardingDoneProvider.overrideWithValue(true),
               appConfigProvider.overrideWith((ref) => _testConfig),
               cameraPermissionRepositoryProvider.overrideWithValue(repo),
               cameraFeedBuilderProvider.overrideWithValue((
@@ -188,6 +190,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            onboardingDoneProvider.overrideWithValue(true),
             appConfigProvider.overrideWith((ref) => _testConfig),
             cameraPermissionRepositoryProvider.overrideWithValue(repo),
             detectorRepositoryProvider.overrideWithValue(detector),
@@ -270,6 +273,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              onboardingDoneProvider.overrideWithValue(true),
               appConfigProvider.overrideWith((ref) => _testConfig),
               cameraPermissionRepositoryProvider.overrideWithValue(repo),
               galleryImagePickerProvider.overrideWithValue(gallery),

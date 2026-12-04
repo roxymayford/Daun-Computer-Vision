@@ -30,7 +30,7 @@ flowchart LR
 | [ ] T1.5 | Izin kamera + state SCR-08 (pengaturan) | FR-22, NFR-02 | T1.4 |
 | [ ] T1.6 | SCR-02: `YOLOView` live + kotak + label Indonesia + confidence (TC-02) | FR-02 | T1.3, T1.5 |
 | [ ] T1.7 | FPS cap 10 + `ScanLifecycleController` stop/start (TC-03, TC-04) | FR-03, NFR-11 | T1.6 |
-| [~] T1.8 | Hapus izin `INTERNET` dari manifest release; buat workflow GitHub Actions `../.github/workflows/build-apk.yml` di root monorepo (`working-directory: tomasick`; analyze, test, build APK universal, upload artifact) dan pastikan build pertama lulus di Actions | NFR-01 | T1.1 |
+| [x] T1.8 | Hapus izin `INTERNET` dari manifest release; buat workflow GitHub Actions `../.github/workflows/build-apk.yml` di root monorepo (`working-directory: tomasick`; analyze, test, build APK universal, upload artifact) dan pastikan build pertama lulus di Actions | NFR-01 | T1.1 |
 
 DoD M1: scan live di Poco M5, kotak stabil, berhenti saat pindah tab; TC-01..04, TC-23 lulus.
 

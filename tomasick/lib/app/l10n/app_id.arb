@@ -30,7 +30,8 @@
   "scanStatusHealthy": "Daun tampak sehat",
   "scanStatusDisease": "Terindikasi penyakit",
   "scanStatusUncertain": "Kurang yakin, coba lebih dekat",
-  "scanFeatureNextMilestone": "Analisis foto diam akan aktif setelah tahap berikutnya selesai.",
+  "scanCaptureError": "Foto gagal diambil. Coba arahkan ulang ke daun lalu tekan lagi.",
+  "scanGalleryError": "Foto dari galeri tidak bisa dibuka. Coba pilih foto lain.",
   "scanTipsPreviewMessage": "Pastikan satu daun tomat masuk penuh ke bingkai dengan cahaya cukup dan tangan stabil.",
   "scanDetectionLabel": "{className} {percent}%",
   "@scanDetectionLabel": {
@@ -50,11 +51,88 @@
   "permissionOpenSettingsButton": "Buka pengaturan",
   "permissionPickGalleryButton": "Pilih dari galeri",
 
+  "resultTitle": "Hasil pemeriksaan",
+  "resultBackSemantic": "Kembali ke kamera",
+  "resultAnalyzing": "Sedang memeriksa foto daun...",
+  "resultConfidentDisease": "Terindikasi penyakit",
+  "resultConfidentHealthy": "Daun tampak sehat",
+  "resultHealthySubtitle": "Tidak terlihat gejala penyakit pada daun di foto ini.",
+  "resultUncertainBanner": "Hasil kurang yakin. Foto ulang lebih dekat dengan cahaya cukup.",
+  "resultUncertainTitle": "Kemungkinan kondisi daun",
+  "resultConfidenceLabel": "Tingkat keyakinan {percent}%",
+  "@resultConfidenceLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "resultMultiBoxNote": "{count} area daun terdeteksi pada foto ini.",
+  "@resultMultiBoxNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultActionTreat": "Lihat penanganan",
+  "resultActionCareTips": "Tips perawatan",
+  "resultActionRetake": "Foto ulang",
+  "resultActionWrong": "Hasil salah?",
+  "resultFeedbackSoon": "Fitur koreksi hasil akan hadir pada pembaruan berikutnya.",
+  "resultNotDetectedTitle": "Tidak menemukan daun tomat",
+  "resultNotDetectedBody": "Coba foto lebih dekat ke satu daun tomat dengan cahaya yang cukup dan tidak blur.",
+  "resultNotDetectedTipsButton": "Lihat tips foto",
+  "resultErrorTitle": "Foto tidak dapat diproses",
+  "resultErrorDecode": "Berkas foto rusak atau formatnya tidak didukung. Coba ambil atau pilih foto lain.",
+  "resultErrorModel": "Model deteksi gagal membaca foto. Tutup lalu buka ulang aplikasi.",
+  "resultBackButton": "Kembali",
+  "resultBoxesSemantic": "{count} kotak deteksi pada foto",
+  "@resultBoxesSemantic": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "diseaseInfoTitle": "Info penyakit",
+  "diseaseSeverityLabel": "Tingkat risiko: {severity}",
+  "@diseaseSeverityLabel": {
+    "placeholders": {
+      "severity": {
+        "type": "String"
+      }
+    }
+  },
+  "diseaseSeverityNone": "Sehat",
+  "diseaseSeverityLow": "Rendah",
+  "diseaseSeverityMedium": "Sedang",
+  "diseaseSeverityHigh": "Tinggi",
+  "diseaseSectionSymptoms": "Gejala",
+  "diseaseSectionCause": "Penyebab",
+  "diseaseSectionTreatment": "Penanganan",
+  "diseaseSectionPrevention": "Pencegahan",
+  "diseaseSectionSeeExpert": "Kapan harus ke penyuluh",
+  "diseaseSectionSources": "Sumber rujukan",
+  "diseaseDisclaimerNote": "Informasi ini adalah rangkuman dari rujukan pertanian untuk pengenalan awal, bukan diagnosis pasti atau pengganti saran penyuluh.",
+  "diseaseMissingTitle": "Data penyakit belum tersedia",
+  "diseaseMissingBody": "Detail untuk kondisi {className} belum ditemukan di data aplikasi.",
+  "@diseaseMissingBody": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+
+  "encyclopediaTitle": "Ensiklopedia penyakit",
+  "encyclopediaSubtitle": "Kenali gejala, penyebab, dan langkah awal untuk 10 kondisi daun tomat.",
+  "encyclopediaAboutSemantic": "Tentang aplikasi",
+  "encyclopediaAboutSoon": "Halaman Tentang akan tersedia pada pembaruan berikutnya.",
+  "encyclopediaLoadError": "Daftar penyakit gagal dimuat dari aset aplikasi.",
+
   "historyPlaceholderTitle": "Riwayat scan",
   "historyPlaceholderBody": "Foto hasil pemeriksaan yang tersimpan di ponsel akan tampil di halaman ini.",
-  "historyGoToScanButton": "Mulai scan daun",
-
-  "encyclopediaPlaceholderTitle": "Ensiklopedia penyakit",
-  "encyclopediaPlaceholderBody": "Panduan gejala dan penanganan 10 kondisi daun tomat akan tampil di sini.",
-  "encyclopediaClassesHeader": "Kelas yang dikenali model"
+  "historyGoToScanButton": "Mulai scan daun"
 }

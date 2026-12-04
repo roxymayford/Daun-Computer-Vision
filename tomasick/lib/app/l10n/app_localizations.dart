@@ -263,11 +263,17 @@ abstract class AppLocalizations {
   /// **'Kurang yakin, coba lebih dekat'**
   String get scanStatusUncertain;
 
-  /// No description provided for @scanFeatureNextMilestone.
+  /// No description provided for @scanCaptureError.
   ///
   /// In id, this message translates to:
-  /// **'Analisis foto diam akan aktif setelah tahap berikutnya selesai.'**
-  String get scanFeatureNextMilestone;
+  /// **'Foto gagal diambil. Coba arahkan ulang ke daun lalu tekan lagi.'**
+  String get scanCaptureError;
+
+  /// No description provided for @scanGalleryError.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto dari galeri tidak bisa dibuka. Coba pilih foto lain.'**
+  String get scanGalleryError;
 
   /// No description provided for @scanTipsPreviewMessage.
   ///
@@ -311,6 +317,264 @@ abstract class AppLocalizations {
   /// **'Pilih dari galeri'**
   String get permissionPickGalleryButton;
 
+  /// No description provided for @resultTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil pemeriksaan'**
+  String get resultTitle;
+
+  /// No description provided for @resultBackSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali ke kamera'**
+  String get resultBackSemantic;
+
+  /// No description provided for @resultAnalyzing.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang memeriksa foto daun...'**
+  String get resultAnalyzing;
+
+  /// No description provided for @resultConfidentDisease.
+  ///
+  /// In id, this message translates to:
+  /// **'Terindikasi penyakit'**
+  String get resultConfidentDisease;
+
+  /// No description provided for @resultConfidentHealthy.
+  ///
+  /// In id, this message translates to:
+  /// **'Daun tampak sehat'**
+  String get resultConfidentHealthy;
+
+  /// No description provided for @resultHealthySubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak terlihat gejala penyakit pada daun di foto ini.'**
+  String get resultHealthySubtitle;
+
+  /// No description provided for @resultUncertainBanner.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil kurang yakin. Foto ulang lebih dekat dengan cahaya cukup.'**
+  String get resultUncertainBanner;
+
+  /// No description provided for @resultUncertainTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kemungkinan kondisi daun'**
+  String get resultUncertainTitle;
+
+  /// No description provided for @resultConfidenceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tingkat keyakinan {percent}%'**
+  String resultConfidenceLabel(int percent);
+
+  /// No description provided for @resultMultiBoxNote.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} area daun terdeteksi pada foto ini.'**
+  String resultMultiBoxNote(int count);
+
+  /// No description provided for @resultActionTreat.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat penanganan'**
+  String get resultActionTreat;
+
+  /// No description provided for @resultActionCareTips.
+  ///
+  /// In id, this message translates to:
+  /// **'Tips perawatan'**
+  String get resultActionCareTips;
+
+  /// No description provided for @resultActionRetake.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto ulang'**
+  String get resultActionRetake;
+
+  /// No description provided for @resultActionWrong.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil salah?'**
+  String get resultActionWrong;
+
+  /// No description provided for @resultFeedbackSoon.
+  ///
+  /// In id, this message translates to:
+  /// **'Fitur koreksi hasil akan hadir pada pembaruan berikutnya.'**
+  String get resultFeedbackSoon;
+
+  /// No description provided for @resultNotDetectedTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak menemukan daun tomat'**
+  String get resultNotDetectedTitle;
+
+  /// No description provided for @resultNotDetectedBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba foto lebih dekat ke satu daun tomat dengan cahaya yang cukup dan tidak blur.'**
+  String get resultNotDetectedBody;
+
+  /// No description provided for @resultNotDetectedTipsButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat tips foto'**
+  String get resultNotDetectedTipsButton;
+
+  /// No description provided for @resultErrorTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto tidak dapat diproses'**
+  String get resultErrorTitle;
+
+  /// No description provided for @resultErrorDecode.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas foto rusak atau formatnya tidak didukung. Coba ambil atau pilih foto lain.'**
+  String get resultErrorDecode;
+
+  /// No description provided for @resultErrorModel.
+  ///
+  /// In id, this message translates to:
+  /// **'Model deteksi gagal membaca foto. Tutup lalu buka ulang aplikasi.'**
+  String get resultErrorModel;
+
+  /// No description provided for @resultBackButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali'**
+  String get resultBackButton;
+
+  /// No description provided for @resultBoxesSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} kotak deteksi pada foto'**
+  String resultBoxesSemantic(int count);
+
+  /// No description provided for @diseaseInfoTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Info penyakit'**
+  String get diseaseInfoTitle;
+
+  /// No description provided for @diseaseSeverityLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tingkat risiko: {severity}'**
+  String diseaseSeverityLabel(String severity);
+
+  /// No description provided for @diseaseSeverityNone.
+  ///
+  /// In id, this message translates to:
+  /// **'Sehat'**
+  String get diseaseSeverityNone;
+
+  /// No description provided for @diseaseSeverityLow.
+  ///
+  /// In id, this message translates to:
+  /// **'Rendah'**
+  String get diseaseSeverityLow;
+
+  /// No description provided for @diseaseSeverityMedium.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang'**
+  String get diseaseSeverityMedium;
+
+  /// No description provided for @diseaseSeverityHigh.
+  ///
+  /// In id, this message translates to:
+  /// **'Tinggi'**
+  String get diseaseSeverityHigh;
+
+  /// No description provided for @diseaseSectionSymptoms.
+  ///
+  /// In id, this message translates to:
+  /// **'Gejala'**
+  String get diseaseSectionSymptoms;
+
+  /// No description provided for @diseaseSectionCause.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyebab'**
+  String get diseaseSectionCause;
+
+  /// No description provided for @diseaseSectionTreatment.
+  ///
+  /// In id, this message translates to:
+  /// **'Penanganan'**
+  String get diseaseSectionTreatment;
+
+  /// No description provided for @diseaseSectionPrevention.
+  ///
+  /// In id, this message translates to:
+  /// **'Pencegahan'**
+  String get diseaseSectionPrevention;
+
+  /// No description provided for @diseaseSectionSeeExpert.
+  ///
+  /// In id, this message translates to:
+  /// **'Kapan harus ke penyuluh'**
+  String get diseaseSectionSeeExpert;
+
+  /// No description provided for @diseaseSectionSources.
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber rujukan'**
+  String get diseaseSectionSources;
+
+  /// No description provided for @diseaseDisclaimerNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Informasi ini adalah rangkuman dari rujukan pertanian untuk pengenalan awal, bukan diagnosis pasti atau pengganti saran penyuluh.'**
+  String get diseaseDisclaimerNote;
+
+  /// No description provided for @diseaseMissingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Data penyakit belum tersedia'**
+  String get diseaseMissingTitle;
+
+  /// No description provided for @diseaseMissingBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail untuk kondisi {className} belum ditemukan di data aplikasi.'**
+  String diseaseMissingBody(String className);
+
+  /// No description provided for @encyclopediaTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ensiklopedia penyakit'**
+  String get encyclopediaTitle;
+
+  /// No description provided for @encyclopediaSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kenali gejala, penyebab, dan langkah awal untuk 10 kondisi daun tomat.'**
+  String get encyclopediaSubtitle;
+
+  /// No description provided for @encyclopediaAboutSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Tentang aplikasi'**
+  String get encyclopediaAboutSemantic;
+
+  /// No description provided for @encyclopediaAboutSoon.
+  ///
+  /// In id, this message translates to:
+  /// **'Halaman Tentang akan tersedia pada pembaruan berikutnya.'**
+  String get encyclopediaAboutSoon;
+
+  /// No description provided for @encyclopediaLoadError.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar penyakit gagal dimuat dari aset aplikasi.'**
+  String get encyclopediaLoadError;
+
   /// No description provided for @historyPlaceholderTitle.
   ///
   /// In id, this message translates to:
@@ -328,24 +592,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mulai scan daun'**
   String get historyGoToScanButton;
-
-  /// No description provided for @encyclopediaPlaceholderTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Ensiklopedia penyakit'**
-  String get encyclopediaPlaceholderTitle;
-
-  /// No description provided for @encyclopediaPlaceholderBody.
-  ///
-  /// In id, this message translates to:
-  /// **'Panduan gejala dan penanganan 10 kondisi daun tomat akan tampil di sini.'**
-  String get encyclopediaPlaceholderBody;
-
-  /// No description provided for @encyclopediaClassesHeader.
-  ///
-  /// In id, this message translates to:
-  /// **'Kelas yang dikenali model'**
-  String get encyclopediaClassesHeader;
 }
 
 class _AppLocalizationsDelegate

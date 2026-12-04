@@ -1,17 +1,26 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/l10n/app_localizations.dart';
+import '../../../../app/router.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/config/app_config_provider.dart';
 import '../../../../core/detection/class_ids.dart';
 import '../../../../core/detection/live_detection.dart';
 import '../../../../core/detection/localized_class_name.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/errors/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../result/domain/still_scan_input.dart';
+import '../data/image_picker_gallery_repository.dart';
 import '../domain/camera_permission_state.dart';
 import 'camera_permission_controller.dart';
+import 'scan_camera_handle.dart';
 import 'scan_lifecycle_controller.dart';
 import 'widgets/camera_permission_denied_view.dart';
 import 'widgets/detection_box_overlay.dart';
@@ -28,9 +37,11 @@ class ScanScreen extends ConsumerStatefulWidget {
 
 class _ScanScreenState extends ConsumerState<ScanScreen> {
   late final AppLifecycleListener _lifecycleListener;
+  final ScanCameraHandle _captureHandle = ScanCameraHandle();
   List<LiveDetection> _detections = const <LiveDetection>[];
   bool _torchEnabled = false;
   bool _modelReady = false;
+  bool _isBusy = false;
   String? _modelError;
   int _feedAttempt = 0;
   bool _hasAutoRequestedPermission = false;
@@ -102,6 +113,78 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     });
   }
 
+  Future<void> _handleCapture() async {
+    if (_isBusy) return;
+    setState(() => _isBusy = true);
+    Uint8List? bytes;
+    try {
+      bytes = await _captureHandle.capturePhoto();
+    } finally {
+      if (mounted) {
+        setState(() => _isBusy = false);
+      }
+    }
+    if (!mounted) return;
+    if (bytes == null || bytes.isEmpty) {
+      _showMessage(AppLocalizations.of(context).scanCaptureError);
+      return;
+    }
+    await _openResult(bytes, ScanSource.capture);
+  }
+
+  Future<void> _handlePickGallery() async {
+    if (_isBusy) return;
+    setState(() => _isBusy = true);
+    final ScanLifecycleController lifecycleController = ref.read(
+      scanLifecycleControllerProvider.notifier,
+    );
+    lifecycleController.setRouteCovered(true);
+    try {
+      final Result<Uint8List?, Failure> picked = await ref
+          .read(galleryImagePickerProvider)
+          .pickImageBytes();
+      if (!mounted) return;
+      await picked.when(
+        success: (Uint8List? bytes) async {
+          if (bytes == null) return;
+          setState(() => _isBusy = false);
+          await context.push(
+            AppRoutes.scanResult,
+            extra: StillScanInput(
+              imageBytes: bytes,
+              source: ScanSource.gallery,
+            ),
+          );
+        },
+        failure: (Failure _) async {
+          _showMessage(AppLocalizations.of(context).scanGalleryError);
+        },
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isBusy = false);
+        lifecycleController.setRouteCovered(false);
+      }
+    }
+  }
+
+  Future<void> _openResult(Uint8List bytes, ScanSource source) async {
+    final ScanLifecycleController lifecycleController = ref.read(
+      scanLifecycleControllerProvider.notifier,
+    );
+    lifecycleController.setRouteCovered(true);
+    try {
+      await context.push(
+        AppRoutes.scanResult,
+        extra: StillScanInput(imageBytes: bytes, source: source),
+      );
+    } finally {
+      if (mounted) {
+        lifecycleController.setRouteCovered(false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -114,12 +197,13 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     );
 
     if (!lifecycle.isCameraActive &&
-        (_detections.isNotEmpty || _torchEnabled)) {
+        (_detections.isNotEmpty || _torchEnabled || _modelReady)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         setState(() {
           _detections = const <LiveDetection>[];
           _torchEnabled = false;
+          _modelReady = false;
         });
       });
     }
@@ -143,8 +227,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 onOpenSettings: () => ref
                     .read(cameraPermissionControllerProvider.notifier)
                     .openSettings(),
-                onPickGallery: () =>
-                    _showMessage(l10n.scanFeatureNextMilestone),
+                onPickGallery: _handlePickGallery,
               ),
           data: (CameraPermissionState permission) {
             if (permission == CameraPermissionState.denied) {
@@ -159,8 +242,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 onOpenSettings: () => ref
                     .read(cameraPermissionControllerProvider.notifier)
                     .openSettings(),
-                onPickGallery: () =>
-                    _showMessage(l10n.scanFeatureNextMilestone),
+                onPickGallery: _handlePickGallery,
               );
             }
 
@@ -212,6 +294,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               config: config,
               isActive: lifecycle.isCameraActive && _modelError == null,
               torchEnabled: _torchEnabled,
+              captureHandle: _captureHandle,
               onDetections: (List<LiveDetection> detections) {
                 if (!mounted) return;
                 setState(() {
@@ -298,9 +381,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               config: config,
               topDetection: topDetection,
               isLoading: !_modelReady && _modelError == null,
-              captureEnabled: lifecycle.isCameraActive && _modelError == null,
-              onPickGallery: () => _showMessage(l10n.scanFeatureNextMilestone),
-              onCapture: () => _showMessage(l10n.scanFeatureNextMilestone),
+              captureEnabled:
+                  lifecycle.isCameraActive &&
+                  _modelError == null &&
+                  _modelReady &&
+                  !_isBusy,
+              galleryEnabled: !_isBusy,
+              onPickGallery: _handlePickGallery,
+              onCapture: _handleCapture,
             ),
           ),
         ],
@@ -419,6 +507,7 @@ class _BottomLivePanel extends StatelessWidget {
     required this.topDetection,
     required this.isLoading,
     required this.captureEnabled,
+    required this.galleryEnabled,
     required this.onPickGallery,
     required this.onCapture,
   });
@@ -428,6 +517,7 @@ class _BottomLivePanel extends StatelessWidget {
   final LiveDetection? topDetection;
   final bool isLoading;
   final bool captureEnabled;
+  final bool galleryEnabled;
   final VoidCallback onPickGallery;
   final VoidCallback onCapture;
 
@@ -455,7 +545,7 @@ class _BottomLivePanel extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: onPickGallery,
+                  onPressed: galleryEnabled ? onPickGallery : null,
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(
                       AppSpacing.minTouchTarget,

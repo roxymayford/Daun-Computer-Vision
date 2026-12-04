@@ -31,7 +31,7 @@
 |---|---|
 | Konteks | Live detection butuh kamera + inference dengan latensi rendah |
 | Opsi | Kamera bawaan `YOLOView` (CameraX native); `camera` package + inference terpisah |
-| Keputusan | **`YOLOView`** untuk live; capture still lewat API plugin (atau `camera`/`image_picker` jika plugin tidak menyediakan still resolusi penuh — diputuskan di M1) |
+| Keputusan | **`YOLOView`** untuk live; capture still lewat `YOLOViewController.capturePhoto(withOverlays: false)` (CameraX `ImageCapture` resolusi penuh + orientasi tegak otomatis, fallback `captureFrame` bila perangkat hanya mendukung 2 use-case) |
 | Konsekuensi | Frame tidak melewati Dart (cepat), tapi kontrol frame terbatas pada API plugin |
 
 ## ADR-04 — Runtime inference: `ultralytics_yolo` (LiteRT)
@@ -96,7 +96,7 @@
 | | |
 |---|---|
 | Keputusan | `image_picker` (memakai Android Photo Picker di Android 13+; fallback sistem di versi lama) |
-| Konsekuensi | NFR-02 terpenuhi di Android modern; di Android lama mungkin perlu izin baca media (dicek di M2) |
+| Konsekuensi | NFR-02 terpenuhi di Android modern dan Android 7–12 melalui `image_picker_android` (`PickVisualMedia` + backport Photo Picker Play Services); terverifikasi di manifest `image_picker_android 0.8.13+25` tidak menambahkan `READ_EXTERNAL_STORAGE` ataupun `READ_MEDIA_IMAGES` |
 
 ## ADR-11 — Build APK lewat GitHub Actions
 
@@ -120,8 +120,8 @@ Versi dikunci saat scaffold M1 dan dicatat di sini dari `pubspec.lock` (aturan: 
 | `go_router` | Navigasi | `18.1.5` (`^18.1.5`) |
 | `drift`, `drift_flutter`, `drift_dev`, `build_runner` | DB | TBD (M2/M4) |
 | `path_provider` | Direktori app | `2.1.6` (transitif via `ultralytics_yolo`) |
-| `image` | Kompres & thumbnail | TBD |
-| `image_picker` | Galeri | TBD |
+| `image` | Kompres & thumbnail | `4.13.1` (`^4.13.1`) |
+| `image_picker` | Galeri | `1.2.4` (`^1.2.4`) |
 | `shared_preferences` | Flag onboarding | `2.5.6` (`^2.5.6`) |
 | `permission_handler` | Izin kamera & buka pengaturan | `13.0.2` (`^13.0.2`) |
 | `archive` | Buat ZIP | TBD |

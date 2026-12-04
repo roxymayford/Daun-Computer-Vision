@@ -4,8 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
 import '../core/widgets/floating_bottom_nav.dart';
-import '../features/disease_info/presentation/encyclopedia_placeholder_screen.dart';
+import '../features/disease_info/presentation/disease_detail_screen.dart';
+import '../features/disease_info/presentation/encyclopedia_screen.dart';
 import '../features/history/presentation/history_placeholder_screen.dart';
+import '../features/result/domain/still_scan_input.dart';
+import '../features/result/presentation/result_screen.dart';
 import '../features/scan/presentation/scan_screen.dart';
 
 /// Route paths defined in `TECH-DECISIONS.md` ADR-06.
@@ -16,11 +19,21 @@ abstract final class AppRoutes {
   /// Default live camera scan tab (`SCR-02`).
   static const String scan = '/scan';
 
+  /// Still image result screen (`SCR-04`).
+  static const String scanResult = '/scan/result';
+
   /// Local scan history tab (`SCR-06`).
   static const String history = '/history';
 
   /// Disease encyclopedia tab (`SCR-09`).
   static const String diseases = '/diseases';
+
+  /// Disease detail route pattern (`SCR-05`).
+  static const String diseaseDetailPattern = '/diseases/:classId';
+
+  /// Builds a concrete disease detail route for [classId].
+  static String diseaseDetail(String classId) =>
+      '/diseases/${Uri.encodeComponent(classId)}';
 }
 
 /// Tracks the currently active shell branch (`0=Riwayat, 1=Scan, 2=Ensiklopedia`).
@@ -112,12 +125,30 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.diseases,
                 builder: (BuildContext context, GoRouterState state) {
-                  return const EncyclopediaPlaceholderScreen();
+                  return const EncyclopediaScreen();
                 },
               ),
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.scanResult,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (BuildContext context, GoRouterState state) {
+          final StillScanInput? input = state.extra is StillScanInput
+              ? state.extra! as StillScanInput
+              : null;
+          return ResultScreen(input: input);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.diseaseDetailPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (BuildContext context, GoRouterState state) {
+          final String classId = state.pathParameters['classId'] ?? '';
+          return DiseaseDetailScreen(classId: classId);
+        },
       ),
     ],
   );

@@ -38,14 +38,14 @@ DoD M1: scan live di Poco M5, kotak stabil, berhenti saat pindah tab; TC-01..04,
 
 | Task | Isi | FR/NFR | Bergantung |
 |---|---|---|---|
-| [ ] T2.1 | Domain: `Detection`, `ConfidenceTier`, `ScanSummary`, `ResultSummarizer` + TC-09..12 | FR-08, FR-09, FR-10 | M1 |
-| [ ] T2.2 | `DetectorRepository.detectImage` (YOLO.predict), konversi koordinat ke gambar asli | FR-05, FR-06 | T2.1 |
-| [ ] T2.3 | Capture still dari SCR-02 (putuskan sumber still, ADR-03) | FR-05 | T2.2 |
-| [ ] T2.4 | Pilih galeri via `image_picker` (cek izin Android lama, ADR-10) | FR-06 | T2.2 |
-| [ ] T2.5 | SCR-04 Hasil: kotak + ringkasan + state Yakin/Kurang yakin/Tidak terdeteksi/healthy/error (TC-08, TC-13) | FR-07, FR-10, FR-11 | T2.3 |
-| [ ] T2.6 | `diseases.json` dari DISEASE-KNOWLEDGE + `DiseaseRepository` + TC-15 | FR-13 | T2.1 |
-| [ ] T2.7 | SCR-05 Info Penyakit (TC-14) + navigasi dari SCR-04 | FR-12 | T2.5, T2.6 |
-| [ ] T2.8 | SCR-09 Ensiklopedia (TC-27) | FR-21 | T2.7 |
+| [x] T2.1 | Domain: `Detection`, `ConfidenceTier`, `ScanSummary`, `ResultSummarizer` + TC-09..12 | FR-08, FR-09, FR-10 | M1 |
+| [x] T2.2 | `DetectorRepository.detectImage` (YOLO.predict), konversi koordinat ke gambar asli | FR-05, FR-06 | T2.1 |
+| [x] T2.3 | Capture still dari SCR-02 (putuskan sumber still, ADR-03) | FR-05 | T2.2 |
+| [x] T2.4 | Pilih galeri via `image_picker` (cek izin Android lama, ADR-10) | FR-06 | T2.2 |
+| [x] T2.5 | SCR-04 Hasil: kotak + ringkasan + state Yakin/Kurang yakin/Tidak terdeteksi/healthy/error (TC-08, TC-13) | FR-07, FR-10, FR-11 | T2.3 |
+| [x] T2.6 | `diseases.json` dari DISEASE-KNOWLEDGE + `DiseaseRepository` + TC-15 | FR-13 | T2.1 |
+| [x] T2.7 | SCR-05 Info Penyakit (TC-14) + navigasi dari SCR-04 | FR-12 | T2.5, T2.6 |
+| [x] T2.8 | SCR-09 Ensiklopedia (TC-27) | FR-21 | T2.7 |
 
 DoD M2: capture/galeri → hasil → info penyakit berjalan; TC-05..14 (kecuali yang butuh DB), TC-15 lulus.
 

@@ -41,8 +41,9 @@ void main() {
         await tester.pumpAndSettle();
         expect(container.read(activeNavBranchProvider), 2);
         expect(find.text('Ensiklopedia penyakit'), findsOneWidget);
-        expect(find.text('Bercak kering (early blight)'), findsOneWidget);
-        expect(find.text('Sehat'), findsOneWidget);
+        expect(find.text('Bercak kering'), findsOneWidget);
+        expect(find.text('Early blight'), findsOneWidget);
+        expect(find.text('Sehat'), findsWidgets);
 
         // Switch back to Scan tab via center FAB (branch 1).
         await tester.tap(find.byTooltip('Scan'));

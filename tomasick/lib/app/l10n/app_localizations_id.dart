@@ -98,8 +98,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get scanStatusUncertain => 'Kurang yakin, coba lebih dekat';
 
   @override
-  String get scanFeatureNextMilestone =>
-      'Analisis foto diam akan aktif setelah tahap berikutnya selesai.';
+  String get scanCaptureError =>
+      'Foto gagal diambil. Coba arahkan ulang ke daun lalu tekan lagi.';
+
+  @override
+  String get scanGalleryError =>
+      'Foto dari galeri tidak bisa dibuka. Coba pilih foto lain.';
 
   @override
   String get scanTipsPreviewMessage =>
@@ -127,6 +131,155 @@ class AppLocalizationsId extends AppLocalizations {
   String get permissionPickGalleryButton => 'Pilih dari galeri';
 
   @override
+  String get resultTitle => 'Hasil pemeriksaan';
+
+  @override
+  String get resultBackSemantic => 'Kembali ke kamera';
+
+  @override
+  String get resultAnalyzing => 'Sedang memeriksa foto daun...';
+
+  @override
+  String get resultConfidentDisease => 'Terindikasi penyakit';
+
+  @override
+  String get resultConfidentHealthy => 'Daun tampak sehat';
+
+  @override
+  String get resultHealthySubtitle =>
+      'Tidak terlihat gejala penyakit pada daun di foto ini.';
+
+  @override
+  String get resultUncertainBanner =>
+      'Hasil kurang yakin. Foto ulang lebih dekat dengan cahaya cukup.';
+
+  @override
+  String get resultUncertainTitle => 'Kemungkinan kondisi daun';
+
+  @override
+  String resultConfidenceLabel(int percent) {
+    return 'Tingkat keyakinan $percent%';
+  }
+
+  @override
+  String resultMultiBoxNote(int count) {
+    return '$count area daun terdeteksi pada foto ini.';
+  }
+
+  @override
+  String get resultActionTreat => 'Lihat penanganan';
+
+  @override
+  String get resultActionCareTips => 'Tips perawatan';
+
+  @override
+  String get resultActionRetake => 'Foto ulang';
+
+  @override
+  String get resultActionWrong => 'Hasil salah?';
+
+  @override
+  String get resultFeedbackSoon =>
+      'Fitur koreksi hasil akan hadir pada pembaruan berikutnya.';
+
+  @override
+  String get resultNotDetectedTitle => 'Tidak menemukan daun tomat';
+
+  @override
+  String get resultNotDetectedBody =>
+      'Coba foto lebih dekat ke satu daun tomat dengan cahaya yang cukup dan tidak blur.';
+
+  @override
+  String get resultNotDetectedTipsButton => 'Lihat tips foto';
+
+  @override
+  String get resultErrorTitle => 'Foto tidak dapat diproses';
+
+  @override
+  String get resultErrorDecode =>
+      'Berkas foto rusak atau formatnya tidak didukung. Coba ambil atau pilih foto lain.';
+
+  @override
+  String get resultErrorModel =>
+      'Model deteksi gagal membaca foto. Tutup lalu buka ulang aplikasi.';
+
+  @override
+  String get resultBackButton => 'Kembali';
+
+  @override
+  String resultBoxesSemantic(int count) {
+    return '$count kotak deteksi pada foto';
+  }
+
+  @override
+  String get diseaseInfoTitle => 'Info penyakit';
+
+  @override
+  String diseaseSeverityLabel(String severity) {
+    return 'Tingkat risiko: $severity';
+  }
+
+  @override
+  String get diseaseSeverityNone => 'Sehat';
+
+  @override
+  String get diseaseSeverityLow => 'Rendah';
+
+  @override
+  String get diseaseSeverityMedium => 'Sedang';
+
+  @override
+  String get diseaseSeverityHigh => 'Tinggi';
+
+  @override
+  String get diseaseSectionSymptoms => 'Gejala';
+
+  @override
+  String get diseaseSectionCause => 'Penyebab';
+
+  @override
+  String get diseaseSectionTreatment => 'Penanganan';
+
+  @override
+  String get diseaseSectionPrevention => 'Pencegahan';
+
+  @override
+  String get diseaseSectionSeeExpert => 'Kapan harus ke penyuluh';
+
+  @override
+  String get diseaseSectionSources => 'Sumber rujukan';
+
+  @override
+  String get diseaseDisclaimerNote =>
+      'Informasi ini adalah rangkuman dari rujukan pertanian untuk pengenalan awal, bukan diagnosis pasti atau pengganti saran penyuluh.';
+
+  @override
+  String get diseaseMissingTitle => 'Data penyakit belum tersedia';
+
+  @override
+  String diseaseMissingBody(String className) {
+    return 'Detail untuk kondisi $className belum ditemukan di data aplikasi.';
+  }
+
+  @override
+  String get encyclopediaTitle => 'Ensiklopedia penyakit';
+
+  @override
+  String get encyclopediaSubtitle =>
+      'Kenali gejala, penyebab, dan langkah awal untuk 10 kondisi daun tomat.';
+
+  @override
+  String get encyclopediaAboutSemantic => 'Tentang aplikasi';
+
+  @override
+  String get encyclopediaAboutSoon =>
+      'Halaman Tentang akan tersedia pada pembaruan berikutnya.';
+
+  @override
+  String get encyclopediaLoadError =>
+      'Daftar penyakit gagal dimuat dari aset aplikasi.';
+
+  @override
   String get historyPlaceholderTitle => 'Riwayat scan';
 
   @override
@@ -135,14 +288,4 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get historyGoToScanButton => 'Mulai scan daun';
-
-  @override
-  String get encyclopediaPlaceholderTitle => 'Ensiklopedia penyakit';
-
-  @override
-  String get encyclopediaPlaceholderBody =>
-      'Panduan gejala dan penanganan 10 kondisi daun tomat akan tampil di sini.';
-
-  @override
-  String get encyclopediaClassesHeader => 'Kelas yang dikenali model';
 }

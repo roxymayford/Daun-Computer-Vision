@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +11,7 @@ import '../../../../core/detection/live_detection.dart';
 import '../../../../core/logging/app_logger.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/fps_throttler.dart';
+import '../scan_camera_handle.dart';
 
 /// Builder signature for the live camera & detection feed (`SCR-02`).
 typedef CameraFeedBuilder = Widget Function(
@@ -19,6 +22,7 @@ typedef CameraFeedBuilder = Widget Function(
   required ValueChanged<List<LiveDetection>> onDetections,
   required ValueChanged<String> onModelError,
   required VoidCallback onModelLoaded,
+  ScanCameraHandle? captureHandle,
 });
 
 /// Overridable provider returning the live camera feed widget so widget tests
@@ -33,6 +37,7 @@ final cameraFeedBuilderProvider = Provider<CameraFeedBuilder>(
         required ValueChanged<List<LiveDetection>> onDetections,
         required ValueChanged<String> onModelError,
         required VoidCallback onModelLoaded,
+        ScanCameraHandle? captureHandle,
       }) {
         return YoloCameraFeed(
           config: config,
@@ -41,6 +46,7 @@ final cameraFeedBuilderProvider = Provider<CameraFeedBuilder>(
           onDetections: onDetections,
           onModelError: onModelError,
           onModelLoaded: onModelLoaded,
+          captureHandle: captureHandle,
         );
       },
 );
@@ -56,6 +62,7 @@ class YoloCameraFeed extends StatefulWidget {
     required this.onDetections,
     required this.onModelError,
     required this.onModelLoaded,
+    this.captureHandle,
   });
 
   /// Bundled configuration (`model_asset`, `plugin_conf_threshold`, `live_max_fps`).
@@ -75,6 +82,9 @@ class YoloCameraFeed extends StatefulWidget {
 
   /// Called when model finishes loading.
   final VoidCallback onModelLoaded;
+
+  /// Optional handle enabling `SCR-02` to trigger still photo capture (`FR-05`).
+  final ScanCameraHandle? captureHandle;
 
   @override
   State<YoloCameraFeed> createState() => _YoloCameraFeedState();
@@ -99,11 +109,15 @@ class _YoloCameraFeedState extends State<YoloCameraFeed> {
     if (widget.isActive) {
       _loadStartedAt = DateTime.now();
     }
+    _syncCaptureHandle();
   }
 
   @override
   void didUpdateWidget(covariant YoloCameraFeed oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.captureHandle, widget.captureHandle)) {
+      oldWidget.captureHandle?.detach(_captureRawStill);
+    }
     if (oldWidget.config.liveMaxFps != widget.config.liveMaxFps) {
       _throttler = FpsThrottler(maxFps: widget.config.liveMaxFps);
     }
@@ -114,12 +128,32 @@ class _YoloCameraFeedState extends State<YoloCameraFeed> {
     if (widget.isActive && oldWidget.torchEnabled != widget.torchEnabled) {
       _controller.setTorchMode(widget.torchEnabled);
     }
+    _syncCaptureHandle();
   }
 
   @override
   void dispose() {
+    widget.captureHandle?.detach(_captureRawStill);
     _controller.dispose();
     super.dispose();
+  }
+
+  void _syncCaptureHandle() {
+    if (widget.isActive) {
+      widget.captureHandle?.attach(_captureRawStill);
+    } else {
+      widget.captureHandle?.detach(_captureRawStill);
+    }
+  }
+
+  Future<Uint8List?> _captureRawStill() async {
+    if (!widget.isActive) return null;
+    try {
+      return await _controller.capturePhoto(withOverlays: false);
+    } catch (error) {
+      _log.warning('capturePhoto failed', error);
+      return null;
+    }
   }
 
   void _handleResult(List<YOLOResult> results) {
@@ -175,7 +209,7 @@ class _YoloCameraFeedState extends State<YoloCameraFeed> {
       task: YOLOTask.detect,
       controller: _controller,
       confidenceThreshold: widget.config.pluginConfThreshold,
-      useGpu: true,
+      useGpu: false,
       streamingConfig: YOLOStreamingConfig.throttled(
         maxFPS: widget.config.liveMaxFps,
         inferenceFrequency: widget.config.liveMaxFps,

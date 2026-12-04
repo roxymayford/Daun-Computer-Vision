@@ -81,7 +81,7 @@
 | | |
 |---|---|
 | Konteks | Proyek tugas, dibagikan langsung (bukan Play Store) |
-| Keputusan | `flutter build apk --release` (universal, tanpa `--split-per-abi`), `applicationId = id.citradigital.tomasick`, `minSdk = 24`, batas ≤ 80 MB. Build dan signing dijalankan di GitHub Actions (ADR-11); keystore release persisten disimpan di GitHub Actions Secrets dan `versionCode` dinaikkan otomatis per build (`--build-number=${{ github.run_number }}`) agar APK baru dapat langsung menimpa instalasi sebelumnya (in-place update) |
+| Keputusan | `flutter build apk --release --target-platform android-arm,android-arm64` (single universal ARM APK `armeabi-v7a` + `arm64-v8a`, tanpa `--split-per-abi`; meniadakan ABI emulator `x86`/`x86_64` agar ukuran tetap ≤ 80 MB), `applicationId = id.citradigital.tomasick`, `compileSdk = 37` (syarat `permission_handler_android 14.1.1`), `minSdk = 24`. Build dan signing dijalankan di GitHub Actions (ADR-11); keystore release persisten disimpan di GitHub Actions Secrets dan `versionCode` dinaikkan otomatis per build (`--build-number=${{ github.run_number }}`) agar APK baru dapat langsung menimpa instalasi sebelumnya (in-place update) |
 | Konsekuensi | APK lebih besar dari split; ukuran dan signing diverifikasi dari artifact GitHub Actions |
 
 ## ADR-09 — Lokalisasi

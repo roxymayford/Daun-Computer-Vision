@@ -87,7 +87,7 @@ jobs:
           set -euo pipefail
           VERSION_NAME=$(grep -E '^version:' pubspec.yaml | head -n1 | sed -E 's/^version:[[:space:]]*([^+]+).*/\1/' | tr -d '[:space:]')
           echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
-          flutter build apk --release --build-name="${VERSION_NAME}" --build-number=${{ github.run_number }}
+          flutter build apk --release --target-platform android-arm,android-arm64 --build-name="${VERSION_NAME}" --build-number=${{ github.run_number }}
 
       - name: Verify APK size, permissions, and signature
         run: |

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'feedback_dao.dart';
 import 'scan_dao.dart';
 import 'tables.dart';
 
@@ -10,7 +11,7 @@ part 'app_database.g.dart';
 /// Local SQLite database backed by drift (`DATA-MODEL.md` §1, `ADR-02`).
 @DriftDatabase(
   tables: <Type>[Scans, Detections, FeedbackEntries],
-  daos: <Type>[ScanDao],
+  daos: <Type>[ScanDao, FeedbackDao],
 )
 class AppDatabase extends _$AppDatabase {
   /// Opens `tomasick.sqlite` inside internal app documents directory on a background isolate.

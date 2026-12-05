@@ -124,8 +124,8 @@ Versi dikunci saat scaffold M1 dan dicatat di sini dari `pubspec.lock` (aturan: 
 | `image_picker` | Galeri | `1.2.4` (`^1.2.4`) |
 | `shared_preferences` | Flag onboarding | `2.5.6` (`^2.5.6`) |
 | `permission_handler` | Izin kamera & buka pengaturan | `13.0.2` (`^13.0.2`) |
-| `archive` | Buat ZIP | TBD |
-| `share_plus` | Share sheet | TBD |
+| `archive` | Buat ZIP | `4.7.1` (`^4.7.1`) |
+| `share_plus` | Share sheet | `13.3.1` (`^13.3.1`) |
 | `uuid` | Nama file | `4.6.0` (`^4.6.0`) |
 | `logging` | Log | `1.3.0` (`^1.3.0`) |
 | `flutter_localizations`, `intl` | l10n | SDK + `intl` `0.20.3` |

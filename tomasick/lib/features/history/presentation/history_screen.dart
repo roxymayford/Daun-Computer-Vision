@@ -113,7 +113,7 @@ class HistoryScreen extends ConsumerWidget {
                   _HeaderCircleButton(
                     icon: Icons.ios_share_rounded,
                     tooltip: l10n.historyExportSemantic,
-                    onTap: () => _showSnack(context, l10n.historyExportSoon),
+                    onTap: () => context.push(AppRoutes.historyExport),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   _HeaderCircleButton(
@@ -135,8 +135,7 @@ class HistoryScreen extends ConsumerWidget {
                   _HeaderCircleButton(
                     icon: Icons.info_outline_rounded,
                     tooltip: l10n.encyclopediaAboutSemantic,
-                    onTap: () =>
-                        _showSnack(context, l10n.encyclopediaAboutSoon),
+                    onTap: () => context.push(AppRoutes.about),
                   ),
                 ],
               ),

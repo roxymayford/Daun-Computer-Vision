@@ -15,6 +15,9 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../disease_info/domain/disease_info.dart';
 import '../../disease_info/presentation/disease_providers.dart';
+import '../../feedback/domain/feedback_entry.dart';
+import '../../feedback/presentation/feedback_providers.dart';
+import '../../feedback/presentation/feedback_sheet.dart';
 import '../../scan/presentation/widgets/photo_tips_sheet.dart';
 import '../domain/still_scan_input.dart';
 import 'result_providers.dart';
@@ -36,6 +39,21 @@ class ResultScreen extends ConsumerWidget {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _openFeedback(
+    BuildContext context,
+    AppLocalizations l10n,
+    int? savedScanId,
+  ) async {
+    if (savedScanId == null) {
+      _showSnack(context, l10n.resultFeedbackRequiresHistory);
+      return;
+    }
+    final bool saved = await showFeedbackSheet(context, scanId: savedScanId);
+    if (saved && context.mounted) {
+      _showSnack(context, l10n.feedbackSavedSnack);
+    }
   }
 
   @override
@@ -148,7 +166,8 @@ class ResultScreen extends ConsumerWidget {
                     context.push(AppRoutes.diseaseDetail(classId)),
                 onRetake: () => context.pop(),
                 onShowTips: () => showPhotoTipsSheet(context),
-                onFeedback: () => _showSnack(context, l10n.resultFeedbackSoon),
+                onFeedback: () =>
+                    _openFeedback(context, l10n, data.savedScanId),
               ),
             );
           },
@@ -419,10 +438,24 @@ class _SuccessSheetBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ScanSummary summary = data.summary;
+    final int? savedId = data.savedScanId;
+    final FeedbackEntry? existingFeedback = savedId == null
+        ? null
+        : ref.watch(feedbackForScanProvider(savedId)).asData?.value;
+    final bool isCorrected = existingFeedback != null;
 
     return switch (summary.tier) {
-      ConfidenceTier.confident => _buildConfident(context, ref, summary),
-      ConfidenceTier.uncertain => _buildUncertain(context, summary),
+      ConfidenceTier.confident => _buildConfident(
+        context,
+        ref,
+        summary,
+        isCorrected: isCorrected,
+      ),
+      ConfidenceTier.uncertain => _buildUncertain(
+        context,
+        summary,
+        isCorrected: isCorrected,
+      ),
       ConfidenceTier.notDetected => _buildNotDetected(context),
     };
   }
@@ -430,8 +463,9 @@ class _SuccessSheetBody extends ConsumerWidget {
   Widget _buildConfident(
     BuildContext context,
     WidgetRef ref,
-    ScanSummary summary,
-  ) {
+    ScanSummary summary, {
+    required bool isCorrected,
+  }) {
     final String classId = summary.primaryClassId!;
     final double score = summary.primaryScore ?? 0.0;
     final int percent = (score * 100).round().clamp(0, 100);
@@ -465,14 +499,24 @@ class _SuccessSheetBody extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Align(
-          alignment: Alignment.centerLeft,
-          child: _StatusPill(
-            backgroundColor: chipBg,
-            foregroundColor: chipFg,
-            icon: statusIcon,
-            label: statusLabel,
-          ),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          children: <Widget>[
+            _StatusPill(
+              backgroundColor: chipBg,
+              foregroundColor: chipFg,
+              icon: statusIcon,
+              label: statusLabel,
+            ),
+            if (isCorrected)
+              _StatusPill(
+                backgroundColor: AppColors.primaryContainer,
+                foregroundColor: AppColors.onPrimary,
+                icon: Icons.edit_note_rounded,
+                label: l10n.historyCorrectedBadge,
+              ),
+          ],
         ),
         const SizedBox(height: AppSpacing.md),
         Text(localizedClassName(l10n, classId), style: AppTextStyles.h1),
@@ -512,17 +556,35 @@ class _SuccessSheetBody extends ConsumerWidget {
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton(
           onPressed: onFeedback,
-          child: Text(l10n.resultActionWrong),
+          child: Text(
+            isCorrected ? l10n.resultActionEditWrong : l10n.resultActionWrong,
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildUncertain(BuildContext context, ScanSummary summary) {
+  Widget _buildUncertain(
+    BuildContext context,
+    ScanSummary summary, {
+    required bool isCorrected,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (isCorrected) ...<Widget>[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _StatusPill(
+              backgroundColor: AppColors.primaryContainer,
+              foregroundColor: AppColors.onPrimary,
+              icon: Icons.edit_note_rounded,
+              label: l10n.historyCorrectedBadge,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
@@ -566,7 +628,9 @@ class _SuccessSheetBody extends ConsumerWidget {
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton(
           onPressed: onFeedback,
-          child: Text(l10n.resultActionWrong),
+          child: Text(
+            isCorrected ? l10n.resultActionEditWrong : l10n.resultActionWrong,
+          ),
         ),
       ],
     );

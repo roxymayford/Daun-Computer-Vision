@@ -1717,6 +1717,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'CREATE INDEX idx_detections_scan ON detections (scan_id)',
   );
   late final ScanDao scanDao = ScanDao(this as AppDatabase);
+  late final FeedbackDao feedbackDao = FeedbackDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();

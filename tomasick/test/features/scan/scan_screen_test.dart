@@ -15,6 +15,9 @@ import 'package:tomasick/core/detection/live_detection.dart';
 import 'package:tomasick/core/detection/scan_summary.dart';
 import 'package:tomasick/core/errors/failure.dart';
 import 'package:tomasick/core/errors/result.dart';
+import 'package:tomasick/features/feedback/data/drift_feedback_repository.dart';
+import 'package:tomasick/features/feedback/domain/feedback_entry.dart';
+import 'package:tomasick/features/feedback/domain/feedback_repository.dart';
 import 'package:tomasick/features/history/data/drift_scan_repository.dart';
 import 'package:tomasick/features/history/domain/scan_record.dart';
 import 'package:tomasick/features/history/domain/scan_repository.dart';
@@ -36,6 +39,15 @@ class _MockGalleryPicker extends Mock implements GalleryImagePicker {}
 class _MockDetectorRepo extends Mock implements DetectorRepository {}
 
 class _MockScanRepository extends Mock implements ScanRepository {}
+
+class _MockFeedbackRepository extends Mock implements FeedbackRepository {}
+
+_MockFeedbackRepository _defaultMockFeedbackRepo() {
+  final _MockFeedbackRepository repo = _MockFeedbackRepository();
+  when(() => repo.watchFeedbackForScan(any()))
+      .thenAnswer((_) => Stream<FeedbackEntry?>.value(null));
+  return repo;
+}
 
 _MockScanRepository _defaultMockScanRepo() {
   final _MockScanRepository repo = _MockScanRepository();
@@ -248,6 +260,9 @@ void main() {
             cameraPermissionRepositoryProvider.overrideWithValue(repo),
             detectorRepositoryProvider.overrideWithValue(detector),
             scanRepositoryProvider.overrideWithValue(_defaultMockScanRepo()),
+            feedbackRepositoryProvider.overrideWithValue(
+              _defaultMockFeedbackRepo(),
+            ),
             cameraFeedBuilderProvider.overrideWithValue((
               BuildContext context, {
               required AppConfig config,
@@ -333,6 +348,9 @@ void main() {
               galleryImagePickerProvider.overrideWithValue(gallery),
               detectorRepositoryProvider.overrideWithValue(detector),
               scanRepositoryProvider.overrideWithValue(_defaultMockScanRepo()),
+              feedbackRepositoryProvider.overrideWithValue(
+                _defaultMockFeedbackRepo(),
+              ),
             ],
             child: const TomasickApp(),
           ),

@@ -175,8 +175,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get resultActionWrong => 'Hasil salah?';
 
   @override
-  String get resultFeedbackSoon =>
-      'Fitur koreksi hasil akan hadir pada pembaruan berikutnya.';
+  String get resultActionEditWrong => 'Ubah koreksi';
+
+  @override
+  String get resultFeedbackRequiresHistory =>
+      'Riwayat tidak tersimpan, sehingga koreksi tidak bisa ditambahkan.';
 
   @override
   String get resultNotDetectedTitle => 'Tidak menemukan daun tomat';
@@ -268,10 +271,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get encyclopediaAboutSemantic => 'Tentang aplikasi';
 
   @override
-  String get encyclopediaAboutSoon =>
-      'Halaman Tentang akan tersedia pada pembaruan berikutnya.';
-
-  @override
   String get encyclopediaLoadError =>
       'Daftar penyakit gagal dimuat dari aset aplikasi.';
 
@@ -290,10 +289,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get historyExportSemantic => 'Ekspor data koreksi';
-
-  @override
-  String get historyExportSoon =>
-      'Fitur ekspor data koreksi akan tersedia pada pembaruan berikutnya.';
 
   @override
   String get historyDeleteAllSemantic => 'Hapus semua riwayat';
@@ -534,4 +529,152 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get onboardingStartSemantic =>
       'Mulai memindai daun tomat, geser ke kanan atau ketuk tombol ini';
+
+  @override
+  String get feedbackSheetTitle => 'Koreksi hasil';
+
+  @override
+  String get feedbackSheetSubtitle =>
+      'Pilih kondisi daun yang benar menurut pengamatan Anda untuk membantu perbaikan model.';
+
+  @override
+  String get feedbackCloseSemantic => 'Tutup lembar koreksi';
+
+  @override
+  String get feedbackLabelNotTomato => 'Bukan daun tomat';
+
+  @override
+  String get feedbackLabelUnknown => 'Tidak tahu';
+
+  @override
+  String get feedbackLabelValidationError =>
+      'Pilih salah satu label terlebih dahulu.';
+
+  @override
+  String get feedbackNoteLabel => 'Catatan tambahan (opsional)';
+
+  @override
+  String get feedbackNoteHint =>
+      'Misalnya kondisi cahaya, gejala lain, atau jenis tanaman.';
+
+  @override
+  String get feedbackSubmitButton => 'Simpan koreksi';
+
+  @override
+  String get feedbackSavedSnack => 'Koreksi tersimpan di ponsel.';
+
+  @override
+  String get feedbackSaveError => 'Koreksi gagal disimpan. Coba lagi.';
+
+  @override
+  String get exportTitle => 'Ekspor koreksi';
+
+  @override
+  String get exportBackSemantic => 'Kembali ke riwayat';
+
+  @override
+  String exportSummaryTitle(int count) {
+    return '$count data koreksi siap diekspor';
+  }
+
+  @override
+  String get exportSummaryBody =>
+      'Berkas ZIP berisi file feedback.json beserta foto daun yang sudah dikoreksi. Aplikasi tidak menyertakan identitas atau lokasi.';
+
+  @override
+  String get exportEmptyTitle => 'Belum ada data koreksi';
+
+  @override
+  String get exportEmptyBody =>
+      'Beri koreksi lewat tombol Hasil salah pada hasil pemeriksaan atau detail riwayat sebelum mengekspor ZIP.';
+
+  @override
+  String get exportCreateButton => 'Buat ZIP dan bagikan';
+
+  @override
+  String get exportShareAgainButton => 'Bagikan ulang';
+
+  @override
+  String get exportCreatingLabel => 'Membuat berkas ZIP...';
+
+  @override
+  String get exportReadyTitle => 'Berkas ZIP siap dibagikan';
+
+  @override
+  String exportReadyFileInfo(String fileName, String size) {
+    return '$fileName ($size)';
+  }
+
+  @override
+  String get exportErrorTitle => 'Gagal membuat atau membagikan ZIP';
+
+  @override
+  String get exportShareSubject => 'Data koreksi daun tomat tomasick';
+
+  @override
+  String exportShareText(int count) {
+    return 'Lampiran berisi $count data koreksi dan foto untuk evaluasi model tomasick.';
+  }
+
+  @override
+  String get exportShareFailed =>
+      'Jendela bagikan tidak dapat dibuka. Berkas ZIP tersimpan di perangkat.';
+
+  @override
+  String get aboutTitle => 'Tentang aplikasi';
+
+  @override
+  String get aboutBackSemantic => 'Kembali';
+
+  @override
+  String get aboutTagline =>
+      'Deteksi penyakit daun tomat offline langsung di perangkat.';
+
+  @override
+  String get aboutAppVersionLabel => 'Versi aplikasi';
+
+  @override
+  String get aboutModelVersionLabel => 'Versi model';
+
+  @override
+  String get aboutOfflineModeLabel => 'Mode kerja';
+
+  @override
+  String get aboutOfflineModeValue => '100% offline tanpa internet';
+
+  @override
+  String get aboutDisclaimerTitle => 'Alat bantu pengenalan awal';
+
+  @override
+  String get aboutDisclaimerBody =>
+      'tomasick membantu mengenali gejala daun tomat lebih cepat, bukan diagnosis pasti atau pengganti saran penyuluh pertanian setempat.';
+
+  @override
+  String get aboutModelSectionTitle => 'Model dan dataset';
+
+  @override
+  String get aboutModelArchitecture =>
+      'Arsitektur model: Ultralytics YOLO26n (LiteRT w8a32, end2end, 10 kelas daun tomat)';
+
+  @override
+  String get aboutDatasetRoboflow =>
+      'Sumber awal Roboflow: tomato-leaf-diseases-0n4pp/tomato-n9beu (v4)';
+
+  @override
+  String get aboutDatasetMerged =>
+      'Dataset latih gabungan: 17.936 gambar unik dari sumber terbuka Kaggle dan PlantDoc';
+
+  @override
+  String get aboutLicenseSectionTitle => 'Lisensi dan atribusi';
+
+  @override
+  String get aboutLicenseUltralytics =>
+      'Mesin deteksi Ultralytics YOLO dan plugin ultralytics_yolo berlisensi AGPL-3.0.';
+
+  @override
+  String get aboutLicenseFont =>
+      'Huruf antarmuka memakai Plus Jakarta Sans di bawah lisensi SIL OFL 1.1.';
+
+  @override
+  String get aboutViewLicensesButton => 'Lihat lisensi pustaka';
 }

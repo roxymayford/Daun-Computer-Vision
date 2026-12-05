@@ -75,9 +75,9 @@ DoD M4: TC-06, TC-13, TC-18, TC-19 lulus di perangkat.
 
 | Task | Isi | FR/NFR | Bergantung |
 |---|---|---|---|
-| [ ] T5.1 | SCR-07 Feedback dari SCR-04 & SCR-06a, tanda "dikoreksi" (TC-20) | FR-19 | M4 |
-| [ ] T5.2 | SCR-10 Ekspor ZIP (`archive`, isolate) + share sheet (TC-26) | FR-20 | T5.1 |
-| [ ] T5.3 | SCR-11 Tentang: versi app/model, disclaimer, lisensi, dataset (TC-28) | FR-24 | M1 |
+| [x] T5.1 | SCR-07 Feedback dari SCR-04 & SCR-06a, tanda "dikoreksi" (TC-20) | FR-19 | M4 |
+| [x] T5.2 | SCR-10 Ekspor ZIP (`archive`, isolate) + share sheet (TC-26) | FR-20 | T5.1 |
+| [x] T5.3 | SCR-11 Tentang: versi app/model, disclaimer, lisensi, dataset (TC-28) | FR-24 | M1 |
 
 DoD M5: TC-20, TC-26 lulus.
 

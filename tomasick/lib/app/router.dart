@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
 import '../core/widgets/floating_bottom_nav.dart';
+import '../features/about/presentation/about_screen.dart';
 import '../features/disease_info/presentation/disease_detail_screen.dart';
 import '../features/disease_info/presentation/encyclopedia_screen.dart';
+import '../features/feedback/presentation/export_feedback_screen.dart';
 import '../features/history/presentation/history_detail_screen.dart';
 import '../features/history/presentation/history_screen.dart';
 import '../features/onboarding/presentation/onboarding_controller.dart';
@@ -28,6 +30,9 @@ abstract final class AppRoutes {
   /// Local scan history tab (`SCR-06`).
   static const String history = '/history';
 
+  /// Feedback ZIP export screen (`SCR-10`).
+  static const String historyExport = '/history/export';
+
   /// Local scan history detail route pattern (`SCR-06a`).
   static const String historyDetailPattern = '/history/:id';
 
@@ -43,6 +48,9 @@ abstract final class AppRoutes {
   /// Builds a concrete disease detail route for [classId].
   static String diseaseDetail(String classId) =>
       '/diseases/${Uri.encodeComponent(classId)}';
+
+  /// About screen (`SCR-11`).
+  static const String about = '/about';
 }
 
 /// Tracks the currently active shell branch (`0=Riwayat, 1=Scan, 2=Ensiklopedia`).
@@ -180,6 +188,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: AppRoutes.historyExport,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (BuildContext context, GoRouterState state) {
+          return const ExportFeedbackScreen();
+        },
+      ),
+      GoRoute(
         path: AppRoutes.historyDetailPattern,
         parentNavigatorKey: rootNavigatorKey,
         builder: (BuildContext context, GoRouterState state) {
@@ -193,6 +208,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (BuildContext context, GoRouterState state) {
           final String classId = state.pathParameters['classId'] ?? '';
           return DiseaseDetailScreen(classId: classId);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.about,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (BuildContext context, GoRouterState state) {
+          return const AboutScreen();
         },
       ),
     ],

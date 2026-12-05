@@ -19,6 +19,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../disease_info/domain/disease_info.dart';
 import '../../disease_info/presentation/disease_providers.dart';
+import '../../feedback/presentation/feedback_sheet.dart';
 import '../../result/data/still_image_normalizer.dart';
 import '../../result/domain/still_scan_input.dart';
 import '../../result/presentation/widgets/still_detection_image.dart';
@@ -45,6 +46,17 @@ class HistoryDetailScreen extends ConsumerWidget {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _openFeedback(
+    BuildContext context,
+    AppLocalizations l10n,
+    int scanId,
+  ) async {
+    final bool saved = await showFeedbackSheet(context, scanId: scanId);
+    if (saved && context.mounted) {
+      _showSnack(context, l10n.feedbackSavedSnack);
+    }
   }
 
   Future<void> _confirmDelete(
@@ -168,7 +180,7 @@ class HistoryDetailScreen extends ConsumerWidget {
             l10n: l10n,
             onOpenDisease: (String classId) =>
                 context.push(AppRoutes.diseaseDetail(classId)),
-            onFeedback: () => _showSnack(context, l10n.resultFeedbackSoon),
+            onFeedback: () => _openFeedback(context, l10n, detail.scan.id),
             onDelete: () => _confirmDelete(context, ref, l10n, detail.scan),
           ),
         );
@@ -540,7 +552,11 @@ class _DetailSheetBody extends ConsumerWidget {
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton(
           onPressed: onFeedback,
-          child: Text(l10n.resultActionWrong),
+          child: Text(
+            scan.isCorrected
+                ? l10n.resultActionEditWrong
+                : l10n.resultActionWrong,
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton.icon(

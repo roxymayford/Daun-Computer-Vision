@@ -395,11 +395,17 @@ abstract class AppLocalizations {
   /// **'Hasil salah?'**
   String get resultActionWrong;
 
-  /// No description provided for @resultFeedbackSoon.
+  /// No description provided for @resultActionEditWrong.
   ///
   /// In id, this message translates to:
-  /// **'Fitur koreksi hasil akan hadir pada pembaruan berikutnya.'**
-  String get resultFeedbackSoon;
+  /// **'Ubah koreksi'**
+  String get resultActionEditWrong;
+
+  /// No description provided for @resultFeedbackRequiresHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat tidak tersimpan, sehingga koreksi tidak bisa ditambahkan.'**
+  String get resultFeedbackRequiresHistory;
 
   /// No description provided for @resultNotDetectedTitle.
   ///
@@ -557,12 +563,6 @@ abstract class AppLocalizations {
   /// **'Tentang aplikasi'**
   String get encyclopediaAboutSemantic;
 
-  /// No description provided for @encyclopediaAboutSoon.
-  ///
-  /// In id, this message translates to:
-  /// **'Halaman Tentang akan tersedia pada pembaruan berikutnya.'**
-  String get encyclopediaAboutSoon;
-
   /// No description provided for @encyclopediaLoadError.
   ///
   /// In id, this message translates to:
@@ -598,12 +598,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ekspor data koreksi'**
   String get historyExportSemantic;
-
-  /// No description provided for @historyExportSoon.
-  ///
-  /// In id, this message translates to:
-  /// **'Fitur ekspor data koreksi akan tersedia pada pembaruan berikutnya.'**
-  String get historyExportSoon;
 
   /// No description provided for @historyDeleteAllSemantic.
   ///
@@ -1024,6 +1018,264 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mulai memindai daun tomat, geser ke kanan atau ketuk tombol ini'**
   String get onboardingStartSemantic;
+
+  /// No description provided for @feedbackSheetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Koreksi hasil'**
+  String get feedbackSheetTitle;
+
+  /// No description provided for @feedbackSheetSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kondisi daun yang benar menurut pengamatan Anda untuk membantu perbaikan model.'**
+  String get feedbackSheetSubtitle;
+
+  /// No description provided for @feedbackCloseSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup lembar koreksi'**
+  String get feedbackCloseSemantic;
+
+  /// No description provided for @feedbackLabelNotTomato.
+  ///
+  /// In id, this message translates to:
+  /// **'Bukan daun tomat'**
+  String get feedbackLabelNotTomato;
+
+  /// No description provided for @feedbackLabelUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak tahu'**
+  String get feedbackLabelUnknown;
+
+  /// No description provided for @feedbackLabelValidationError.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih salah satu label terlebih dahulu.'**
+  String get feedbackLabelValidationError;
+
+  /// No description provided for @feedbackNoteLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan tambahan (opsional)'**
+  String get feedbackNoteLabel;
+
+  /// No description provided for @feedbackNoteHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Misalnya kondisi cahaya, gejala lain, atau jenis tanaman.'**
+  String get feedbackNoteHint;
+
+  /// No description provided for @feedbackSubmitButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan koreksi'**
+  String get feedbackSubmitButton;
+
+  /// No description provided for @feedbackSavedSnack.
+  ///
+  /// In id, this message translates to:
+  /// **'Koreksi tersimpan di ponsel.'**
+  String get feedbackSavedSnack;
+
+  /// No description provided for @feedbackSaveError.
+  ///
+  /// In id, this message translates to:
+  /// **'Koreksi gagal disimpan. Coba lagi.'**
+  String get feedbackSaveError;
+
+  /// No description provided for @exportTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor koreksi'**
+  String get exportTitle;
+
+  /// No description provided for @exportBackSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali ke riwayat'**
+  String get exportBackSemantic;
+
+  /// No description provided for @exportSummaryTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} data koreksi siap diekspor'**
+  String exportSummaryTitle(int count);
+
+  /// No description provided for @exportSummaryBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas ZIP berisi file feedback.json beserta foto daun yang sudah dikoreksi. Aplikasi tidak menyertakan identitas atau lokasi.'**
+  String get exportSummaryBody;
+
+  /// No description provided for @exportEmptyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada data koreksi'**
+  String get exportEmptyTitle;
+
+  /// No description provided for @exportEmptyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Beri koreksi lewat tombol Hasil salah pada hasil pemeriksaan atau detail riwayat sebelum mengekspor ZIP.'**
+  String get exportEmptyBody;
+
+  /// No description provided for @exportCreateButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat ZIP dan bagikan'**
+  String get exportCreateButton;
+
+  /// No description provided for @exportShareAgainButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ulang'**
+  String get exportShareAgainButton;
+
+  /// No description provided for @exportCreatingLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Membuat berkas ZIP...'**
+  String get exportCreatingLabel;
+
+  /// No description provided for @exportReadyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas ZIP siap dibagikan'**
+  String get exportReadyTitle;
+
+  /// No description provided for @exportReadyFileInfo.
+  ///
+  /// In id, this message translates to:
+  /// **'{fileName} ({size})'**
+  String exportReadyFileInfo(String fileName, String size);
+
+  /// No description provided for @exportErrorTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuat atau membagikan ZIP'**
+  String get exportErrorTitle;
+
+  /// No description provided for @exportShareSubject.
+  ///
+  /// In id, this message translates to:
+  /// **'Data koreksi daun tomat tomasick'**
+  String get exportShareSubject;
+
+  /// No description provided for @exportShareText.
+  ///
+  /// In id, this message translates to:
+  /// **'Lampiran berisi {count} data koreksi dan foto untuk evaluasi model tomasick.'**
+  String exportShareText(int count);
+
+  /// No description provided for @exportShareFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Jendela bagikan tidak dapat dibuka. Berkas ZIP tersimpan di perangkat.'**
+  String get exportShareFailed;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tentang aplikasi'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutBackSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali'**
+  String get aboutBackSemantic;
+
+  /// No description provided for @aboutTagline.
+  ///
+  /// In id, this message translates to:
+  /// **'Deteksi penyakit daun tomat offline langsung di perangkat.'**
+  String get aboutTagline;
+
+  /// No description provided for @aboutAppVersionLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi aplikasi'**
+  String get aboutAppVersionLabel;
+
+  /// No description provided for @aboutModelVersionLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi model'**
+  String get aboutModelVersionLabel;
+
+  /// No description provided for @aboutOfflineModeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode kerja'**
+  String get aboutOfflineModeLabel;
+
+  /// No description provided for @aboutOfflineModeValue.
+  ///
+  /// In id, this message translates to:
+  /// **'100% offline tanpa internet'**
+  String get aboutOfflineModeValue;
+
+  /// No description provided for @aboutDisclaimerTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Alat bantu pengenalan awal'**
+  String get aboutDisclaimerTitle;
+
+  /// No description provided for @aboutDisclaimerBody.
+  ///
+  /// In id, this message translates to:
+  /// **'tomasick membantu mengenali gejala daun tomat lebih cepat, bukan diagnosis pasti atau pengganti saran penyuluh pertanian setempat.'**
+  String get aboutDisclaimerBody;
+
+  /// No description provided for @aboutModelSectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Model dan dataset'**
+  String get aboutModelSectionTitle;
+
+  /// No description provided for @aboutModelArchitecture.
+  ///
+  /// In id, this message translates to:
+  /// **'Arsitektur model: Ultralytics YOLO26n (LiteRT w8a32, end2end, 10 kelas daun tomat)'**
+  String get aboutModelArchitecture;
+
+  /// No description provided for @aboutDatasetRoboflow.
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber awal Roboflow: tomato-leaf-diseases-0n4pp/tomato-n9beu (v4)'**
+  String get aboutDatasetRoboflow;
+
+  /// No description provided for @aboutDatasetMerged.
+  ///
+  /// In id, this message translates to:
+  /// **'Dataset latih gabungan: 17.936 gambar unik dari sumber terbuka Kaggle dan PlantDoc'**
+  String get aboutDatasetMerged;
+
+  /// No description provided for @aboutLicenseSectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lisensi dan atribusi'**
+  String get aboutLicenseSectionTitle;
+
+  /// No description provided for @aboutLicenseUltralytics.
+  ///
+  /// In id, this message translates to:
+  /// **'Mesin deteksi Ultralytics YOLO dan plugin ultralytics_yolo berlisensi AGPL-3.0.'**
+  String get aboutLicenseUltralytics;
+
+  /// No description provided for @aboutLicenseFont.
+  ///
+  /// In id, this message translates to:
+  /// **'Huruf antarmuka memakai Plus Jakarta Sans di bawah lisensi SIL OFL 1.1.'**
+  String get aboutLicenseFont;
+
+  /// No description provided for @aboutViewLicensesButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat lisensi pustaka'**
+  String get aboutViewLicensesButton;
 }
 
 class _AppLocalizationsDelegate

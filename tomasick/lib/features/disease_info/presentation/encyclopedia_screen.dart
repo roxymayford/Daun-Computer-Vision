@@ -18,16 +18,6 @@ class EncyclopediaScreen extends ConsumerWidget {
   /// Creates [EncyclopediaScreen].
   const EncyclopediaScreen({super.key});
 
-  void _showAboutPlaceholder(BuildContext context, AppLocalizations l10n) {
-    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
-      context,
-    );
-    if (messenger == null) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.encyclopediaAboutSoon)));
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -74,7 +64,7 @@ class EncyclopediaScreen extends ConsumerWidget {
                   _HeaderCircleButton(
                     icon: Icons.info_outline_rounded,
                     tooltip: l10n.encyclopediaAboutSemantic,
-                    onTap: () => _showAboutPlaceholder(context, l10n),
+                    onTap: () => context.push(AppRoutes.about),
                   ),
                 ],
               ),

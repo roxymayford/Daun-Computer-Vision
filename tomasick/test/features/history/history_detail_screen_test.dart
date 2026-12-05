@@ -19,6 +19,9 @@ import 'package:tomasick/core/errors/result.dart';
 import 'package:tomasick/core/storage/image_store.dart';
 import 'package:tomasick/core/theme/app_theme.dart';
 import 'package:tomasick/features/disease_info/presentation/disease_detail_screen.dart';
+import 'package:tomasick/features/feedback/data/drift_feedback_repository.dart';
+import 'package:tomasick/features/feedback/domain/feedback_entry.dart';
+import 'package:tomasick/features/feedback/domain/feedback_repository.dart';
 import 'package:tomasick/features/history/data/drift_scan_repository.dart';
 import 'package:tomasick/features/history/domain/scan_record.dart';
 import 'package:tomasick/features/history/domain/scan_repository.dart';
@@ -28,6 +31,8 @@ import 'package:tomasick/features/result/domain/still_scan_input.dart';
 import 'package:tomasick/features/scan/presentation/widgets/detection_box_overlay.dart';
 
 class _MockScanRepository extends Mock implements ScanRepository {}
+
+class _MockFeedbackRepository extends Mock implements FeedbackRepository {}
 
 /// In-memory [ScanRepository] backed by real JPEG files on disk so widget tests
 /// can verify `TC-19` UI + filesystem deletion without Drift `FakeAsync` deadlocks.
@@ -194,10 +199,15 @@ Widget _buildDetailHarness({
     ],
   );
 
+  final _MockFeedbackRepository feedbackRepo = _MockFeedbackRepository();
+  when(() => feedbackRepo.watchFeedbackForScan(any()))
+      .thenAnswer((_) => Stream<FeedbackEntry?>.value(null));
+
   return ProviderScope(
     overrides: [
       appConfigProvider.overrideWith((ref) => _testConfig),
       scanRepositoryProvider.overrideWithValue(repository),
+      feedbackRepositoryProvider.overrideWithValue(feedbackRepo),
     ],
     child: MaterialApp.router(
       theme: AppTheme.light,

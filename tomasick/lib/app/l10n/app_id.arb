@@ -78,7 +78,8 @@
   "resultActionCareTips": "Tips perawatan",
   "resultActionRetake": "Foto ulang",
   "resultActionWrong": "Hasil salah?",
-  "resultFeedbackSoon": "Fitur koreksi hasil akan hadir pada pembaruan berikutnya.",
+  "resultActionEditWrong": "Ubah koreksi",
+  "resultFeedbackRequiresHistory": "Riwayat tidak tersimpan, sehingga koreksi tidak bisa ditambahkan.",
   "resultNotDetectedTitle": "Tidak menemukan daun tomat",
   "resultNotDetectedBody": "Coba foto lebih dekat ke satu daun tomat dengan cahaya yang cukup dan tidak blur.",
   "resultNotDetectedTipsButton": "Lihat tips foto",
@@ -128,7 +129,6 @@
   "encyclopediaTitle": "Ensiklopedia penyakit",
   "encyclopediaSubtitle": "Kenali gejala, penyebab, dan langkah awal untuk 10 kondisi daun tomat.",
   "encyclopediaAboutSemantic": "Tentang aplikasi",
-  "encyclopediaAboutSoon": "Halaman Tentang akan tersedia pada pembaruan berikutnya.",
   "encyclopediaLoadError": "Daftar penyakit gagal dimuat dari aset aplikasi.",
 
   "historyGoToScanButton": "Mulai scan daun",
@@ -136,7 +136,6 @@
   "historyEmptyTitle": "Belum ada riwayat scan",
   "historyEmptyBody": "Foto daun tomat yang diperiksa akan otomatis tersimpan di ponsel Anda.",
   "historyExportSemantic": "Ekspor data koreksi",
-  "historyExportSoon": "Fitur ekspor data koreksi akan tersedia pada pembaruan berikutnya.",
   "historyDeleteAllSemantic": "Hapus semua riwayat",
   "historyHeroTitleHealthy": "{healthyCount} dari {totalCount} daun tampak sehat",
   "@historyHeroTitleHealthy": {
@@ -263,5 +262,75 @@
   "onboardingBackSemantic": "Kembali ke langkah sebelumnya",
   "onboardingNextButton": "Lanjut",
   "onboardingStartButton": "Mulai",
-  "onboardingStartSemantic": "Mulai memindai daun tomat, geser ke kanan atau ketuk tombol ini"
+  "onboardingStartSemantic": "Mulai memindai daun tomat, geser ke kanan atau ketuk tombol ini",
+
+  "feedbackSheetTitle": "Koreksi hasil",
+  "feedbackSheetSubtitle": "Pilih kondisi daun yang benar menurut pengamatan Anda untuk membantu perbaikan model.",
+  "feedbackCloseSemantic": "Tutup lembar koreksi",
+  "feedbackLabelNotTomato": "Bukan daun tomat",
+  "feedbackLabelUnknown": "Tidak tahu",
+  "feedbackLabelValidationError": "Pilih salah satu label terlebih dahulu.",
+  "feedbackNoteLabel": "Catatan tambahan (opsional)",
+  "feedbackNoteHint": "Misalnya kondisi cahaya, gejala lain, atau jenis tanaman.",
+  "feedbackSubmitButton": "Simpan koreksi",
+  "feedbackSavedSnack": "Koreksi tersimpan di ponsel.",
+  "feedbackSaveError": "Koreksi gagal disimpan. Coba lagi.",
+
+  "exportTitle": "Ekspor koreksi",
+  "exportBackSemantic": "Kembali ke riwayat",
+  "exportSummaryTitle": "{count} data koreksi siap diekspor",
+  "@exportSummaryTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSummaryBody": "Berkas ZIP berisi file feedback.json beserta foto daun yang sudah dikoreksi. Aplikasi tidak menyertakan identitas atau lokasi.",
+  "exportEmptyTitle": "Belum ada data koreksi",
+  "exportEmptyBody": "Beri koreksi lewat tombol Hasil salah pada hasil pemeriksaan atau detail riwayat sebelum mengekspor ZIP.",
+  "exportCreateButton": "Buat ZIP dan bagikan",
+  "exportShareAgainButton": "Bagikan ulang",
+  "exportCreatingLabel": "Membuat berkas ZIP...",
+  "exportReadyTitle": "Berkas ZIP siap dibagikan",
+  "exportReadyFileInfo": "{fileName} ({size})",
+  "@exportReadyFileInfo": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "exportErrorTitle": "Gagal membuat atau membagikan ZIP",
+  "exportShareSubject": "Data koreksi daun tomat tomasick",
+  "exportShareText": "Lampiran berisi {count} data koreksi dan foto untuk evaluasi model tomasick.",
+  "@exportShareText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportShareFailed": "Jendela bagikan tidak dapat dibuka. Berkas ZIP tersimpan di perangkat.",
+
+  "aboutTitle": "Tentang aplikasi",
+  "aboutBackSemantic": "Kembali",
+  "aboutTagline": "Deteksi penyakit daun tomat offline langsung di perangkat.",
+  "aboutAppVersionLabel": "Versi aplikasi",
+  "aboutModelVersionLabel": "Versi model",
+  "aboutOfflineModeLabel": "Mode kerja",
+  "aboutOfflineModeValue": "100% offline tanpa internet",
+  "aboutDisclaimerTitle": "Alat bantu pengenalan awal",
+  "aboutDisclaimerBody": "tomasick membantu mengenali gejala daun tomat lebih cepat, bukan diagnosis pasti atau pengganti saran penyuluh pertanian setempat.",
+  "aboutModelSectionTitle": "Model dan dataset",
+  "aboutModelArchitecture": "Arsitektur model: Ultralytics YOLO26n (LiteRT w8a32, end2end, 10 kelas daun tomat)",
+  "aboutDatasetRoboflow": "Sumber awal Roboflow: tomato-leaf-diseases-0n4pp/tomato-n9beu (v4)",
+  "aboutDatasetMerged": "Dataset latih gabungan: 17.936 gambar unik dari sumber terbuka Kaggle dan PlantDoc",
+  "aboutLicenseSectionTitle": "Lisensi dan atribusi",
+  "aboutLicenseUltralytics": "Mesin deteksi Ultralytics YOLO dan plugin ultralytics_yolo berlisensi AGPL-3.0.",
+  "aboutLicenseFont": "Huruf antarmuka memakai Plus Jakarta Sans di bawah lisensi SIL OFL 1.1.",
+  "aboutViewLicensesButton": "Lihat lisensi pustaka"
 }

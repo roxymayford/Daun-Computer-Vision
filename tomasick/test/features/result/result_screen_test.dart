@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,10 @@ import 'package:tomasick/core/errors/failure.dart';
 import 'package:tomasick/core/errors/result.dart';
 import 'package:tomasick/core/theme/app_theme.dart';
 import 'package:tomasick/features/disease_info/presentation/disease_detail_screen.dart';
+import 'package:tomasick/features/feedback/data/drift_feedback_repository.dart';
+import 'package:tomasick/features/feedback/domain/feedback_entry.dart';
+import 'package:tomasick/features/feedback/domain/feedback_labels.dart';
+import 'package:tomasick/features/feedback/domain/feedback_repository.dart';
 import 'package:tomasick/features/history/data/drift_scan_repository.dart';
 import 'package:tomasick/features/history/domain/scan_record.dart';
 import 'package:tomasick/features/history/domain/scan_repository.dart';
@@ -30,6 +35,8 @@ import 'package:tomasick/features/scan/presentation/widgets/detection_box_overla
 class _MockDetectorRepository extends Mock implements DetectorRepository {}
 
 class _MockScanRepository extends Mock implements ScanRepository {}
+
+class _MockFeedbackRepository extends Mock implements FeedbackRepository {}
 
 const AppConfig _testConfig = AppConfig(
   modelAsset: 'assets/models/best.tflite',
@@ -95,12 +102,22 @@ _MockScanRepository _defaultMockScanRepo() {
   return repo;
 }
 
+_MockFeedbackRepository _defaultMockFeedbackRepo() {
+  final _MockFeedbackRepository repo = _MockFeedbackRepository();
+  when(() => repo.watchFeedbackForScan(any()))
+      .thenAnswer((_) => Stream<FeedbackEntry?>.value(null));
+  return repo;
+}
+
 Widget _buildTestRouterApp({
   required DetectorRepository detector,
   required StillScanInput input,
   ScanRepository? scanRepository,
+  FeedbackRepository? feedbackRepository,
 }) {
   final ScanRepository repo = scanRepository ?? _defaultMockScanRepo();
+  final FeedbackRepository fbRepo =
+      feedbackRepository ?? _defaultMockFeedbackRepo();
   final GoRouter router = GoRouter(
     initialLocation: AppRoutes.scanResult,
     routes: <RouteBase>[
@@ -125,6 +142,7 @@ Widget _buildTestRouterApp({
       appConfigProvider.overrideWith((ref) => _testConfig),
       detectorRepositoryProvider.overrideWithValue(detector),
       scanRepositoryProvider.overrideWithValue(repo),
+      feedbackRepositoryProvider.overrideWithValue(fbRepo),
     ],
     child: MaterialApp.router(
       theme: AppTheme.light,
@@ -139,6 +157,9 @@ Widget _buildTestRouterApp({
 void main() {
   setUpAll(() {
     registerFallbackValue(Uint8List(0));
+    registerFallbackValue(
+      const SaveFeedbackRequest(scanId: 1, correctLabel: 'healthy'),
+    );
     registerFallbackValue(
       SaveScanRequest(
         imageBytes: Uint8List(0),
@@ -413,6 +434,82 @@ void main() {
         verifyNever(() => scanRepo.saveScan(any()));
         expect(find.text('Foto tidak dapat diproses'), findsOneWidget);
         expect(find.text('Kembali'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'TC-20: Hasil salah opens SCR-07 feedback sheet and marks Dikoreksi on save',
+      (WidgetTester tester) async {
+        final Uint8List imgBytes = _testImageBytes();
+        final _MockDetectorRepository detector = _MockDetectorRepository();
+        when(() => detector.detectImage(any())).thenAnswer(
+          (_) async => Success<StillDetectionOutput, Failure>(
+            StillDetectionOutput(
+              imageBytes: imgBytes,
+              imageWidth: 200,
+              imageHeight: 150,
+              detections: <Detection>[_fakeBox('early_blight', 0.85, 0)],
+              inferenceMs: 25,
+            ),
+          ),
+        );
+
+        final StreamController<FeedbackEntry?> fbStream =
+            StreamController<FeedbackEntry?>.broadcast();
+        addTearDown(fbStream.close);
+        FeedbackEntry? currentFeedback;
+
+        final _MockFeedbackRepository fbRepo = _MockFeedbackRepository();
+        when(() => fbRepo.watchFeedbackForScan(42)).thenAnswer((_) async* {
+          yield currentFeedback;
+          yield* fbStream.stream;
+        });
+        when(() => fbRepo.saveFeedback(any())).thenAnswer((inv) async {
+          final SaveFeedbackRequest req =
+              inv.positionalArguments.first as SaveFeedbackRequest;
+          currentFeedback = FeedbackEntry(
+            id: 1,
+            scanId: req.scanId,
+            createdAt: DateTime.utc(2026, 12, 5),
+            correctLabel: req.correctLabel,
+            note: req.note,
+            exportedAt: null,
+          );
+          fbStream.add(currentFeedback);
+          return Success<FeedbackEntry, Failure>(currentFeedback!);
+        });
+
+        await tester.pumpWidget(
+          _buildTestRouterApp(
+            detector: detector,
+            feedbackRepository: fbRepo,
+            input: StillScanInput(
+              imageBytes: imgBytes,
+              source: ScanSource.capture,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Dikoreksi'), findsNothing);
+        await tester.tap(find.text('Hasil salah?'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Koreksi hasil'), findsOneWidget);
+        await tester.ensureVisible(find.text('Bukan daun tomat'));
+        await tester.tap(find.text('Bukan daun tomat'));
+        await tester.ensureVisible(find.text('Simpan koreksi'));
+        await tester.tap(find.text('Simpan koreksi'));
+        await tester.pumpAndSettle();
+
+        final SaveFeedbackRequest captured =
+            verify(() => fbRepo.saveFeedback(captureAny())).captured.single
+                as SaveFeedbackRequest;
+        expect(captured.scanId, 42);
+        expect(captured.correctLabel, feedbackLabelNotTomato);
+        expect(find.text('Koreksi tersimpan di ponsel.'), findsOneWidget);
+        expect(find.text('Dikoreksi'), findsOneWidget);
+        expect(find.text('Ubah koreksi'), findsOneWidget);
       },
     );
   });

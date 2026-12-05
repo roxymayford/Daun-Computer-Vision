@@ -15,6 +15,8 @@ import 'core/errors/result.dart';
 import 'core/logging/app_logger.dart';
 import 'core/storage/image_store.dart';
 import 'core/theme/app_theme.dart';
+import 'features/feedback/data/drift_feedback_repository.dart';
+import 'features/feedback/domain/feedback_repository.dart';
 import 'features/history/data/drift_scan_repository.dart';
 import 'features/history/domain/scan_repository.dart';
 import 'features/onboarding/data/shared_preferences_onboarding_repository.dart';
@@ -27,6 +29,10 @@ Future<void> main() async {
   final AppDatabase database = AppDatabase();
   final ImageStore imageStore = ImageStore();
   final ScanRepository scanRepository = DriftScanRepository(
+    db: database,
+    imageStore: imageStore,
+  );
+  final FeedbackRepository feedbackRepository = DriftFeedbackRepository(
     db: database,
     imageStore: imageStore,
   );
@@ -54,6 +60,7 @@ Future<void> main() async {
         appDatabaseProvider.overrideWithValue(database),
         imageStoreProvider.overrideWithValue(imageStore),
         scanRepositoryProvider.overrideWithValue(scanRepository),
+        feedbackRepositoryProvider.overrideWithValue(feedbackRepository),
       ],
       child: const TomasickApp(),
     ),

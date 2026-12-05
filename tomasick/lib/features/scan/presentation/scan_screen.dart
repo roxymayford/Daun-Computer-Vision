@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/l10n/app_localizations.dart';
+import '../../../../app/nav_branch.dart';
 import '../../../../app/router.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/config/app_config_provider.dart';
@@ -13,16 +14,15 @@ import '../../../../core/detection/confidence_tier.dart';
 import '../../../../core/detection/live_detection.dart';
 import '../../../../core/detection/localized_class_name.dart';
 import '../../../../core/detection/scan_summary.dart';
-import '../../../../core/errors/failure.dart';
-import '../../../../core/errors/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../result/domain/result_exit.dart';
 import '../../result/domain/still_scan_input.dart';
-import '../data/image_picker_gallery_repository.dart';
 import '../domain/camera_permission_state.dart';
 import '../domain/live_stabilizer.dart';
 import 'camera_permission_controller.dart';
+import 'gallery_scan_launcher.dart';
 import 'scan_camera_handle.dart';
 import 'scan_lifecycle_controller.dart';
 import 'widgets/camera_permission_denied_view.dart';
@@ -165,35 +165,18 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   Future<void> _handlePickGallery() async {
     if (_isBusy) return;
     setState(() => _isBusy = true);
-    final ScanLifecycleController lifecycleController = ref.read(
-      scanLifecycleControllerProvider.notifier,
-    );
-    lifecycleController.setRouteCovered(true);
     try {
-      final Result<Uint8List?, Failure> picked = await ref
-          .read(galleryImagePickerProvider)
-          .pickImageBytes();
-      if (!mounted) return;
-      await picked.when(
-        success: (Uint8List? bytes) async {
-          if (bytes == null) return;
-          setState(() => _isBusy = false);
-          await context.push(
-            AppRoutes.scanResult,
-            extra: StillScanInput(
-              imageBytes: bytes,
-              source: ScanSource.gallery,
-            ),
-          );
-        },
-        failure: (Failure _) async {
-          _showMessage(AppLocalizations.of(context).scanGalleryError);
-        },
+      final GalleryScanLaunchResult res = await launchGalleryScan(
+        context: context,
+        ref: ref,
+        onErrorMessage: _showMessage,
       );
+      if (res.pushed && res.exit != ResultExit.retake && mounted) {
+        goToNavBranch(context, ref, NavBranch.home);
+      }
     } finally {
       if (mounted) {
         setState(() => _isBusy = false);
-        lifecycleController.setRouteCovered(false);
       }
     }
   }
@@ -204,10 +187,13 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     );
     lifecycleController.setRouteCovered(true);
     try {
-      await context.push(
+      final ResultExit? exit = await context.push<ResultExit>(
         AppRoutes.scanResult,
         extra: StillScanInput(imageBytes: bytes, source: source),
       );
+      if (exit != ResultExit.retake && mounted) {
+        goToNavBranch(context, ref, NavBranch.home);
+      }
     } finally {
       if (mounted) {
         lifecycleController.setRouteCovered(false);

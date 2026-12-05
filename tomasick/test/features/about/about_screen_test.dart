@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:tomasick/app/l10n/app_l10n.dart';
@@ -9,11 +8,10 @@ import 'package:tomasick/core/config/app_config.dart';
 import 'package:tomasick/core/config/app_config_provider.dart';
 import 'package:tomasick/core/theme/app_theme.dart';
 import 'package:tomasick/features/about/presentation/about_screen.dart';
-import 'package:tomasick/features/disease_info/presentation/encyclopedia_screen.dart';
 import 'package:tomasick/features/history/data/drift_scan_repository.dart';
 import 'package:tomasick/features/history/domain/scan_record.dart';
 import 'package:tomasick/features/history/domain/scan_repository.dart';
-import 'package:tomasick/features/history/presentation/history_screen.dart';
+import 'package:tomasick/main.dart';
 
 class _MockScanRepository extends Mock implements ScanRepository {}
 
@@ -28,41 +26,24 @@ const AppConfig _testConfig = AppConfig(
   maxCandidates: 2,
 );
 
-Widget _buildRouterApp({
-  required String initialLocation,
-  ScanRepository? scanRepository,
-}) {
+Widget _buildShellApp({ScanRepository? scanRepository}) {
   final _MockScanRepository fallbackRepo = _MockScanRepository();
   when(() => fallbackRepo.watchScans(classId: any(named: 'classId')))
       .thenAnswer((_) => Stream<List<ScanRecord>>.value(const <ScanRecord>[]));
 
-  final GoRouter router = GoRouter(
-    initialLocation: initialLocation,
-    routes: <RouteBase>[
-      GoRoute(
-        path: AppRoutes.history,
-        builder: (_, _) => Scaffold(body: HistoryScreen(onGoToScan: () {})),
-      ),
-      GoRoute(
-        path: AppRoutes.diseases,
-        builder: (_, _) => const Scaffold(body: EncyclopediaScreen()),
-      ),
-      GoRoute(path: AppRoutes.about, builder: (_, _) => const AboutScreen()),
-    ],
-  );
-
   return ProviderScope(
     overrides: [
+      onboardingDoneProvider.overrideWithValue(true),
       appConfigProvider.overrideWith((ref) => _testConfig),
       scanRepositoryProvider.overrideWithValue(scanRepository ?? fallbackRepo),
+      dashboardScreenBuilderProvider.overrideWithValue(
+        (_, _) => const Center(child: Text('Fake Home Screen')),
+      ),
+      scanScreenBuilderProvider.overrideWithValue(
+        (_) => const Center(child: Text('Fake Scan Screen')),
+      ),
     ],
-    child: MaterialApp.router(
-      theme: AppTheme.light,
-      routerConfig: router,
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: appSupportedLocales,
-      locale: const Locale('id'),
-    ),
+    child: const TomasickApp(),
   );
 }
 
@@ -70,13 +51,15 @@ void main() {
   // FR-24, TC-28 / SCR-11
   group('SCR-11 AboutScreen', () {
     testWidgets(
-      'TC-28: displays app version, dynamic model_version, disclaimer, dataset, and AGPL-3.0 license',
+      'TC-28: opens from Tentang shell tab without back button and displays version, disclaimer, dataset, and AGPL-3.0',
       (WidgetTester tester) async {
-        await tester.pumpWidget(
-          _buildRouterApp(initialLocation: AppRoutes.about),
-        );
+        await tester.pumpWidget(_buildShellApp());
         await tester.pumpAndSettle();
 
+        await tester.tap(find.text('Tentang'));
+        await tester.pumpAndSettle();
+
+        expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
         expect(find.text('Tentang aplikasi'), findsOneWidget);
         expect(find.text('1.0.0'), findsOneWidget);
         expect(
@@ -84,11 +67,13 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Alat bantu pengenalan awal'), findsOneWidget);
+        expect(find.text('Privasi cuaca'), findsOneWidget);
         expect(
           find.textContaining('tomato-leaf-diseases-0n4pp/tomato-n9beu'),
           findsOneWidget,
         );
         expect(find.textContaining('AGPL-3.0'), findsOneWidget);
+        expect(find.textContaining('Open-Meteo.com'), findsOneWidget);
 
         await tester.ensureVisible(find.text('Lihat lisensi pustaka'));
         await tester.tap(find.text('Lihat lisensi pustaka'));
@@ -97,27 +82,24 @@ void main() {
       },
     );
 
-    testWidgets(
-      'opens AboutScreen from EncyclopediaScreen and HistoryScreen info buttons',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(
-          _buildRouterApp(initialLocation: AppRoutes.diseases),
-        );
-        await tester.pumpAndSettle();
+    testWidgets('renders back button when showBack is true', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [appConfigProvider.overrideWith((ref) => _testConfig)],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: appSupportedLocales,
+            locale: const Locale('id'),
+            home: const AboutScreen(showBack: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('Tentang aplikasi'));
-        await tester.pumpAndSettle();
-        expect(find.text('Alat bantu pengenalan awal'), findsOneWidget);
-
-        await tester.pumpWidget(
-          _buildRouterApp(initialLocation: AppRoutes.history),
-        );
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.byTooltip('Tentang aplikasi'));
-        await tester.pumpAndSettle();
-        expect(find.text('Alat bantu pengenalan awal'), findsOneWidget);
-      },
-    );
+      expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    });
   });
 }

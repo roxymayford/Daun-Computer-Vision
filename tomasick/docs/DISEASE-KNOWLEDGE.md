@@ -169,6 +169,18 @@
 
 ---
 
+## Ambang risiko cuaca (perlu validasi agronomi)
+
+> **Status: perlu validasi agronomi (dicek ulang di `T7.6`).** Fitur ini bersifat **Perkiraan** berbasis prakiraan 3 hari (Open-Meteo) untuk meningkatkan kewaspadaan, bukan model epidemiologi atau prediksi serangan pasti.
+
+| Tingkat risiko | Aturan heuristik (prakiraan 3 hari) | Penyakit terkait | Konstanta (`WeatherThresholds`) |
+|---|---|---|---|
+| **Tinggi** | Rata-rata harian kelembapan relatif `RH > 85%` **dan** hujan (`>= 1.0 mm/hari`) minimal `2` hari berturut-turut | `late_blight`, `septoria_spot`, `early_blight` | `highHumidity = 85`, `highRainStreakDays = 2`, `rainDayMm = 1.0` |
+| **Sedang** | Rata-rata harian `RH > 75%` **atau** ada hari hujan (`>= 1.0 mm/hari`) | `leaf_mold`, `bacterial_spot` | `mediumHumidity = 75`, `rainDayMm = 1.0` |
+| **Rendah** | Tidak memenuhi kondisi di atas | — | — |
+
+---
+
 ## Open Questions
 
 | # | Pertanyaan | Status |

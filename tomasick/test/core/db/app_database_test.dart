@@ -35,42 +35,45 @@ void main() {
     );
   }
 
-  group('AppDatabase schema v1 (T4.1, DATA-MODEL §1)', () {
-    test(
-      'creates scans, detections, feedback tables and required indexes',
-      () async {
-        final rows = await db
-            .customSelect(
-              "SELECT type, name, sql FROM sqlite_master WHERE type IN ('table', 'index') ORDER BY name",
-            )
-            .get();
+  group('AppDatabase schema v2 (T4.1, T6.3, DATA-MODEL §1)', () {
+    test('creates scans, detections, feedback, locations, reminders tables and required indexes', () async {
+      final rows = await db
+          .customSelect(
+            "SELECT type, name, sql FROM sqlite_master WHERE type IN ('table', 'index') ORDER BY name",
+          )
+          .get();
 
-        final Set<String> tableNames = rows
-            .where((r) => r.read<String>('type') == 'table')
-            .map((r) => r.read<String>('name'))
-            .toSet();
-        expect(
-          tableNames,
-          containsAll(<String>['scans', 'detections', 'feedback']),
-        );
+      final Set<String> tableNames = rows
+          .where((r) => r.read<String>('type') == 'table')
+          .map((r) => r.read<String>('name'))
+          .toSet();
+      expect(
+        tableNames,
+        containsAll(<String>[
+          'scans',
+          'detections',
+          'feedback',
+          'locations',
+          'reminders',
+        ]),
+      );
 
-        final Map<String, String> indexes = <String, String>{
-          for (final row in rows.where(
-            (r) => r.read<String>('type') == 'index',
-          ))
-            row.read<String>('name'): row.readNullable<String>('sql') ?? '',
-        };
-        expect(
-          indexes.keys,
-          containsAll(<String>[
-            'idx_scans_created_at',
-            'idx_scans_primary_class',
-            'idx_detections_scan',
-          ]),
-        );
-        expect(indexes['idx_scans_created_at'], contains('created_at DESC'));
-      },
-    );
+      final Map<String, String> indexes = <String, String>{
+        for (final row in rows.where((r) => r.read<String>('type') == 'index'))
+          row.read<String>('name'): row.readNullable<String>('sql') ?? '',
+      };
+      expect(
+        indexes.keys,
+        containsAll(<String>[
+          'idx_scans_created_at',
+          'idx_scans_primary_class',
+          'idx_scans_location',
+          'idx_detections_scan',
+          'idx_reminders_fire_at',
+        ]),
+      );
+      expect(indexes['idx_scans_created_at'], contains('created_at DESC'));
+    });
 
     test('orders scans created_at DESC, filters by primaryClassId, and defaults isCorrected=false', () async {
       final int id1 = await db.scanDao.insertScanWithDetections(
@@ -206,6 +209,48 @@ void main() {
             ),
         throwsA(isA<SqliteException>()),
       );
+    });
+
+    test('supports locations ON DELETE SET NULL, unique names, and reminders cascade/expiry', () async {
+      final int locA = await db.locationDao.insertLocation(
+        name: 'Bedeng A',
+        createdAt: 1000,
+      );
+      await expectLater(
+        () => db.locationDao.insertLocation(name: 'Bedeng A', createdAt: 2000),
+        throwsA(isA<SqliteException>()),
+      );
+
+      final int scanId = await db.scanDao.insertScanWithDetections(
+        buildScan(
+          uuid: 'u-loc',
+          createdAt: 1000,
+          primaryClassId: 'late_blight',
+        ),
+        const <DetectionsCompanion>[],
+      );
+
+      await db.scanDao.updateLocationId(scanId, locA);
+      await db.scanDao.updateHandledAt(scanId, 5000);
+      var loaded = await db.scanDao.getScanById(scanId);
+      expect(loaded?.scan.locationId, locA);
+      expect(loaded?.scan.handledAt, 5000);
+
+      await db.locationDao.deleteById(locA);
+      loaded = await db.scanDao.getScanById(scanId);
+      expect(loaded?.scan.locationId, isNull);
+
+      await db.reminderDao.insertReminder(scanId: scanId, fireAt: 3000);
+      await db.reminderDao.insertReminder(scanId: scanId, fireAt: 9000);
+      expect((await db.reminderDao.getPending()).length, 2);
+
+      await db.reminderDao.markExpiredDone(4000);
+      final pending = await db.reminderDao.getPending();
+      expect(pending.length, 1);
+      expect(pending.single.fireAt, 9000);
+
+      await db.scanDao.deleteScanById(scanId);
+      expect(await db.reminderDao.getForScan(scanId), isEmpty);
     });
   });
 }

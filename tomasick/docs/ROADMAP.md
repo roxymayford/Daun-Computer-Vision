@@ -4,7 +4,7 @@
 |---|---|
 | Tujuan | Milestone dan task kecil (1 task ≈ 1 sesi agent) |
 | Status | final |
-| Versi | 1.0 (2026-12-05) |
+| Versi | 1.1 (2026-12-05) |
 | Dirujuk | Semua dokumen di `docs/` |
 
 Status task: `[ ]` belum, `[~]` dikerjakan, `[x]` selesai. Agent memperbarui status di file ini setelah task selesai dan test lulus.
@@ -15,8 +15,9 @@ flowchart LR
   M2 --> M3[M3 Ketidakpastian + Panduan]
   M2 --> M4[M4 Riwayat]
   M4 --> M5[M5 Feedback + Ekspor]
-  M3 --> M6[M6 Tes & Rilis]
-  M5 --> M6
+  M5 --> M6[M6 Dashboard + Ikon]
+  M6 --> M7[M7 Tes & Rilis]
+  M3 --> M7
 ```
 
 ## M1 — Live MVP
@@ -81,19 +82,37 @@ DoD M4: TC-06, TC-13, TC-18, TC-19 lulus di perangkat.
 
 DoD M5: TC-20, TC-26 lulus.
 
-## M6 — Tes & Rilis
+## M6 — Dashboard + Ikon
+
+| Task | Isi | FR/NFR | Bergantung |
+|---|---|---|---|
+| [x] T6.0 | Perbarui dokumen repo (`PRD`, `ROADMAP`, `DESIGN`, `DATA-MODEL`, `USER-FLOWS`, `ARCHITECTURE`, `TECH-DECISIONS`, `TESTING`) untuk M6 & mode online opsional | NFR-01, NFR-02 | M5 |
+| [x] T6.1 | Pasang ikon app adaptive + monochrome (`flutter_launcher_icons`) dan ubah `android:label="Tomasick"` | FR-32 | T6.0 |
+| [x] T6.2 | Navigasi 5 branch (`NavBranch`: Beranda, Riwayat, Scan, Ensiklopedia, Tentang), initial route `/home`, FAB Scan, Tentang di tab | FR-01, FR-23, FR-24 | T6.0 |
+| [x] T6.3 | Migrasi drift v1 → v2 (`handled_at`, `location_id`, `locations`, `reminders`) + snapshot skema & `migration_test.dart` | FR-26, FR-29, FR-30, TC-33 | T6.0 |
+| [x] T6.4 | Domain Dashboard murni (`DashboardSummary`, `ScanSeverity` turunan dari `diseases.json`, `DailyTrend`, `DailyTip`, `assets/data/tips.json`) | FR-25..28 | T6.3 |
+| [x] T6.5 | UI Beranda (`SCR-12`) Fase 1: ringkasan donut `fl_chart`, scan terakhir, perlu perhatian + tandai ditangani + undo, penyakit tersering, Quick Action Scan/Galeri, empty state, exit `ResultScreen` (`done` vs `retake`), filter `needsAttention` di Riwayat | FR-25, FR-26 | T6.2, T6.4 |
+| [x] T6.6 | Tandai sudah ditangani & status penanganan di `SCR-06a` Detail riwayat | FR-26 | T6.3, T6.5 |
+| [x] T6.7 | Fase 2 UI: Tren 7 hari (`fl_chart` bar chart lokal) + kartu Tips hari ini | FR-27, FR-28 | T6.5 |
+| [x] T6.8 | Fase 2 Lokasi/bedeng: `LocationRepository`, `LocationPickerSheet`, tag di `SCR-04` & `SCR-06a`, filter chip lokasi di Beranda & Riwayat | FR-29 | T6.3, T6.5 |
+| [x] T6.9 | Fase 3 Pengingat lokal: `flutter_local_notifications` (inexact + boot receiver), kartu pengingat di `SCR-04`, tap payload sorot item di Beranda | FR-30, NFR-02 | T6.3, T6.5 |
+| [x] T6.10 | Fase 3 Cuaca opsional: Open-Meteo (`http`), deteksi lokasi kasar (`geolocator`) + pilih kota manual (Geocoding) setara, cache TTL 2 jam, `WeatherRiskEvaluator` + label "Perkiraan" + atribusi Open-Meteo, info privasi di Tentang | FR-31, NFR-01, NFR-02, NFR-09 | T6.2 |
+
+DoD M6: TC-29..TC-40 lulus; semua fitur inti jalan offline, cuaca tampil hanya saat online/cache valid; migrasi v1→v2 aman.
+
+## M7 — Tes & Rilis
 
 | Task | Isi | Bergantung |
 |---|---|---|
-| [ ] T6.1 | Pemilik proyek mengumpulkan dan melabeli set foto lapangan 50–100 foto | — (bisa paralel sejak M1) |
-| [ ] T6.2 | Uji parity 20 foto (TC-M3) sebagai integration test | M2 |
-| [ ] T6.3 | Uji kualitas lapangan + tuning ambang (TC-M4, TC-M5, TC-M6); update `app_config.json` | T6.1, M3 |
-| [ ] T6.4 | Uji performa Poco M5 (TC-P1..P7); isi angka TBD di ML-INTEGRATION | M4 |
-| [ ] T6.5 | Uji kondisi cahaya/sudut (TESTING §5) + TC-22, TC-25 | M5 |
-| [ ] T6.6 | Review akhir mandiri konten `DISEASE-KNOWLEDGE.md` dan `assets/data/diseases.json` (pastikan bahasa alami sesuai skill `humanizer`, sumber lengkap, dan disclaimer tampil) | T2.6 |
-| [ ] T6.7 | Build release universal ditandatangani lewat GitHub Actions (keystore dari Secrets), unduh artifact APK, selesaikan checklist rilis (TESTING §6) di Poco M5 | semua |
+| [ ] T7.1 | Pemilik proyek mengumpulkan dan melabeli set foto lapangan 50–100 foto | — (bisa paralel sejak M1) |
+| [ ] T7.2 | Uji parity 20 foto (TC-M3) sebagai integration test | M2 |
+| [ ] T7.3 | Uji kualitas lapangan + tuning ambang (TC-M4, TC-M5, TC-M6); update `app_config.json` | T7.1, M3 |
+| [ ] T7.4 | Uji performa Poco M5 (TC-P1..P7); isi angka TBD di ML-INTEGRATION | M6 |
+| [ ] T7.5 | Uji kondisi cahaya/sudut (TESTING §5) + TC-22, TC-25 | M6 |
+| [ ] T7.6 | Review akhir mandiri konten `DISEASE-KNOWLEDGE.md`, `assets/data/diseases.json`, `tips.json`, dan validasi agronomi ambang cuaca (pastikan bahasa alami sesuai skill `humanizer`, sumber lengkap, dan disclaimer tampil) | T2.6, T6.10 |
+| [ ] T7.7 | Build release universal ditandatangani lewat GitHub Actions (keystore dari Secrets), unduh artifact APK, selesaikan checklist rilis (TESTING §6) di Poco M5 | semua |
 
-DoD M6: checklist rilis TESTING §6 tercentang semua.
+DoD M7: checklist rilis TESTING §6 tercentang semua.
 
 ## Backlog (ditunda)
 
@@ -102,22 +121,23 @@ DoD M6: checklist rilis TESTING §6 tercentang semua.
 | Kelas "bukan daun tomat" / background images / model gatekeeper | Retrain; pakai data feedback `not_tomato` |
 | Retrain dengan data feedback | Dari ZIP ekspor |
 | Contour / segmentasi | Label polygon + model `-seg` |
-| Lokasi GPS / catatan lahan di riwayat | Izin tambahan |
 | Bahasa Inggris | Tambah `app_en.arb` |
 | Split APK per ABI / Play Store | Jika distribusi berubah |
+| Notifikasi peringatan cuaca saat app tertutup | Butuh server / FCM |
 
 ## Pemetaan FR Must → task
 
 | FR | Task | FR | Task |
 |---|---|---|---|
-| FR-01 | T1.4 | FR-12 | T2.7 |
-| FR-02 | T1.6 | FR-13 | T2.6 |
-| FR-03 | T1.7 | FR-14 | T3.3 |
-| FR-04 | T3.1 | FR-15 | T3.2 |
-| FR-05 | T2.2, T2.3 | FR-16 | T4.3 |
-| FR-06 | T2.2, T2.4 | FR-17 | T4.4, T4.5 |
-| FR-07 | T2.5 | FR-18 | T4.4, T4.5 |
-| FR-08 | T2.1 | FR-19 | T5.1 |
-| FR-09 | T2.1 | FR-22 | T1.5 |
-| FR-10 | T2.1, T2.5 | FR-23 | T1.4 |
-| FR-11 | T2.5 | | |
+| FR-01 | T1.4, T6.2 | FR-13 | T2.6 |
+| FR-02 | T1.6 | FR-14 | T3.3 |
+| FR-03 | T1.7 | FR-15 | T3.2 |
+| FR-04 | T3.1 | FR-16 | T4.3 |
+| FR-05 | T2.2, T2.3 | FR-17 | T4.4, T4.5 |
+| FR-06 | T2.2, T2.4 | FR-18 | T4.4, T4.5 |
+| FR-07 | T2.5 | FR-19 | T5.1 |
+| FR-08 | T2.1 | FR-22 | T1.5 |
+| FR-09 | T2.1 | FR-23 | T1.4, T6.2 |
+| FR-10 | T2.1, T2.5 | FR-25 | T6.4, T6.5 |
+| FR-11 | T2.5 | FR-26 | T6.3, T6.5, T6.6 |
+| FR-12 | T2.7 | FR-32 | T6.1 |

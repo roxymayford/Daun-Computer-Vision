@@ -27,12 +27,62 @@ import 'package:tomasick/features/history/domain/scan_record.dart';
 import 'package:tomasick/features/history/domain/scan_repository.dart';
 import 'package:tomasick/features/history/presentation/history_detail_screen.dart';
 import 'package:tomasick/features/history/presentation/history_screen.dart';
+import 'package:tomasick/features/locations/data/drift_location_repository.dart';
+import 'package:tomasick/features/locations/domain/location_repository.dart';
+import 'package:tomasick/features/locations/domain/location_tag.dart';
 import 'package:tomasick/features/result/domain/still_scan_input.dart';
 import 'package:tomasick/features/scan/presentation/widgets/detection_box_overlay.dart';
 
 class _MockScanRepository extends Mock implements ScanRepository {}
 
 class _MockFeedbackRepository extends Mock implements FeedbackRepository {}
+
+class _InMemoryLocationRepository implements LocationRepository {
+  _InMemoryLocationRepository([List<LocationTag>? initial])
+    : _items = List<LocationTag>.of(initial ?? const <LocationTag>[]);
+
+  final List<LocationTag> _items;
+  final StreamController<void> _changes = StreamController<void>.broadcast();
+  int _nextId = 100;
+
+  void dispose() {
+    if (!_changes.isClosed) {
+      unawaited(_changes.close());
+    }
+  }
+
+  @override
+  Stream<List<LocationTag>> watchLocations() async* {
+    yield List<LocationTag>.of(_items);
+    await for (final void _ in _changes.stream) {
+      yield List<LocationTag>.of(_items);
+    }
+  }
+
+  @override
+  Future<Result<List<LocationTag>, Failure>> getLocations() async =>
+      Success<List<LocationTag>, Failure>(List<LocationTag>.of(_items));
+
+  @override
+  Future<Result<LocationTag, Failure>> createLocation(String name) async {
+    final LocationTag created = LocationTag(
+      id: _nextId++,
+      name: name.trim(),
+      createdAt: DateTime.utc(2026, 12, 5),
+    );
+    _items.add(created);
+    _changes.add(null);
+    return Success<LocationTag, Failure>(created);
+  }
+
+  @override
+  Future<Result<void, Failure>> renameLocation(int id, String name) async =>
+      const Success<void, Failure>(null);
+
+  @override
+  Future<Result<void, Failure>> deleteLocation(int id) async =>
+      const Success<void, Failure>(null);
+}
 
 /// In-memory [ScanRepository] backed by real JPEG files on disk so widget tests
 /// can verify `TC-19` UI + filesystem deletion without Drift `FakeAsync` deadlocks.
@@ -139,6 +189,104 @@ class _StatefulFakeScanRepository implements ScanRepository {
   @override
   Future<Result<int, Failure>> cleanupOrphanFiles() async =>
       const Success<int, Failure>(0);
+
+  @override
+  Future<Result<void, Failure>> markHandled(
+    int scanId, {
+    DateTime? handledAt,
+  }) async {
+    return _updateScan(
+      scanId,
+      (ScanRecord s) => ScanRecord(
+        id: s.id,
+        uuid: s.uuid,
+        createdAt: s.createdAt,
+        source: s.source,
+        imagePath: s.imagePath,
+        thumbPath: s.thumbPath,
+        resolvedImagePath: s.resolvedImagePath,
+        resolvedThumbPath: s.resolvedThumbPath,
+        imageBytes: s.imageBytes,
+        tier: s.tier,
+        primaryClassId: s.primaryClassId,
+        primaryScore: s.primaryScore,
+        candidates: s.candidates,
+        modelVersion: s.modelVersion,
+        isCorrected: s.isCorrected,
+        handledAt: (handledAt ?? DateTime.now()).toUtc(),
+        locationId: s.locationId,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<void, Failure>> unmarkHandled(int scanId) async {
+    return _updateScan(
+      scanId,
+      (ScanRecord s) => ScanRecord(
+        id: s.id,
+        uuid: s.uuid,
+        createdAt: s.createdAt,
+        source: s.source,
+        imagePath: s.imagePath,
+        thumbPath: s.thumbPath,
+        resolvedImagePath: s.resolvedImagePath,
+        resolvedThumbPath: s.resolvedThumbPath,
+        imageBytes: s.imageBytes,
+        tier: s.tier,
+        primaryClassId: s.primaryClassId,
+        primaryScore: s.primaryScore,
+        candidates: s.candidates,
+        modelVersion: s.modelVersion,
+        isCorrected: s.isCorrected,
+        handledAt: null,
+        locationId: s.locationId,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<void, Failure>> setLocation(int scanId, int? locationId) async {
+    return _updateScan(
+      scanId,
+      (ScanRecord s) => ScanRecord(
+        id: s.id,
+        uuid: s.uuid,
+        createdAt: s.createdAt,
+        source: s.source,
+        imagePath: s.imagePath,
+        thumbPath: s.thumbPath,
+        resolvedImagePath: s.resolvedImagePath,
+        resolvedThumbPath: s.resolvedThumbPath,
+        imageBytes: s.imageBytes,
+        tier: s.tier,
+        primaryClassId: s.primaryClassId,
+        primaryScore: s.primaryScore,
+        candidates: s.candidates,
+        modelVersion: s.modelVersion,
+        isCorrected: s.isCorrected,
+        handledAt: s.handledAt,
+        locationId: locationId,
+      ),
+    );
+  }
+
+  Result<void, Failure> _updateScan(
+    int scanId,
+    ScanRecord Function(ScanRecord) transform,
+  ) {
+    final int index = _items.indexWhere((ScanDetail d) => d.scan.id == scanId);
+    if (index < 0) {
+      return const Err<void, Failure>(StorageFailure('Not found'));
+    }
+    final ScanDetail current = _items[index];
+    _items[index] = ScanDetail(
+      scan: transform(current.scan),
+      detections: current.detections,
+    );
+    _changes.add(null);
+    return const Success<void, Failure>(null);
+  }
 }
 
 const AppConfig _testConfig = AppConfig(
@@ -176,6 +324,7 @@ Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
 Widget _buildDetailHarness({
   required ScanRepository repository,
   required String initialLocation,
+  LocationRepository? locationRepository,
 }) {
   final GoRouter router = GoRouter(
     initialLocation: initialLocation,
@@ -208,6 +357,8 @@ Widget _buildDetailHarness({
       appConfigProvider.overrideWith((ref) => _testConfig),
       scanRepositoryProvider.overrideWithValue(repository),
       feedbackRepositoryProvider.overrideWithValue(feedbackRepo),
+      if (locationRepository != null)
+        locationRepositoryProvider.overrideWithValue(locationRepository),
     ],
     child: MaterialApp.router(
       theme: AppTheme.light,
@@ -300,6 +451,8 @@ void main() {
         expect(find.text('Bercak kering (early blight)'), findsOneWidget);
         expect(find.text('Tingkat keyakinan 89%'), findsOneWidget);
 
+        await tester.ensureVisible(find.text('Lihat penanganan'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Lihat penanganan'));
         await tester.pumpAndSettle();
         expect(find.text('Info penyakit'), findsOneWidget);
@@ -530,6 +683,90 @@ void main() {
               .existsSync(),
           isFalse,
         );
+      },
+    );
+
+    testWidgets(
+      'T6.6 & T6.8: marks/unmarks high-severity scan handled and assigns location tag via LocationPickerSheet',
+      (WidgetTester tester) async {
+        final Directory tempDir = Directory.systemTemp.createTempSync(
+          'tomasick_handled_loc_',
+        );
+        final File imgFile = File('${tempDir.path}/leaf.jpg')
+          ..writeAsBytesSync(_sampleJpeg());
+        final ScanDetail detail = ScanDetail(
+          scan: ScanRecord(
+            id: 99,
+            uuid: 'uuid-99',
+            createdAt: DateTime.utc(2026, 12, 5, 11, 0),
+            source: ScanSource.capture,
+            imagePath: 'scans/2026/12/uuid-99.jpg',
+            thumbPath: 'thumbs/uuid-99.jpg',
+            resolvedImagePath: imgFile.path,
+            resolvedThumbPath: imgFile.path,
+            imageBytes: 2048,
+            tier: ConfidenceTier.confident,
+            primaryClassId: 'late_blight',
+            primaryScore: 0.91,
+            candidates: const <CandidateScore>[
+              CandidateScore(classId: 'late_blight', score: 0.91),
+            ],
+            modelVersion: _testConfig.modelVersion,
+            isCorrected: false,
+          ),
+          detections: const <StoredDetection>[],
+        );
+
+        final _StatefulFakeScanRepository scanRepo =
+            _StatefulFakeScanRepository(
+              baseDir: tempDir,
+              initialItems: <ScanDetail>[detail],
+            );
+        final _InMemoryLocationRepository locRepo =
+            _InMemoryLocationRepository();
+
+        addTearDown(() {
+          scanRepo.dispose();
+          locRepo.dispose();
+          if (tempDir.existsSync()) {
+            tempDir.deleteSync(recursive: true);
+          }
+        });
+
+        await tester.pumpWidget(
+          _buildDetailHarness(
+            repository: scanRepo,
+            locationRepository: locRepo,
+            initialLocation: AppRoutes.historyDetail(99),
+          ),
+        );
+        await _pumpUntilFound(tester, find.text('Hawar daun (late blight)'));
+
+        // Assign location via LocationPickerSheet.
+        expect(find.text('Tambah lokasi'), findsOneWidget);
+        await tester.tap(find.text('Tambah lokasi'));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(find.byType(TextField), 'Bedeng B');
+        await tester.tap(find.text('Tambah'));
+        await tester.pumpAndSettle();
+        expect(find.text('Lokasi: Bedeng B'), findsOneWidget);
+
+        // Mark high-severity scan handled -> shows badge & unmark button.
+        await tester.ensureVisible(find.text('Tandai sudah ditangani'));
+        await tester.tap(find.text('Tandai sudah ditangani'));
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('Sudah ditangani'), findsOneWidget);
+        expect(find.text('Batalkan tanda ditangani'), findsOneWidget);
+
+        // Unmark handled -> returns to Tandai sudah ditangani button.
+        await tester.ensureVisible(find.text('Batalkan tanda ditangani'));
+        await tester.tap(find.text('Batalkan tanda ditangani'));
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('Sudah ditangani'), findsNothing);
+        expect(find.text('Tandai sudah ditangani'), findsOneWidget);
       },
     );
   });

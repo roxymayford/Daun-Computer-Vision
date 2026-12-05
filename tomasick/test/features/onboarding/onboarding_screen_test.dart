@@ -43,6 +43,9 @@ void main() {
               scanScreenBuilderProvider.overrideWithValue(
                 (_) => const Center(child: Text('Fake Scan Screen')),
               ),
+              dashboardScreenBuilderProvider.overrideWithValue(
+                (_, _) => const Center(child: Text('Fake Home Screen')),
+              ),
             ],
             child: const TomasickApp(),
           ),
@@ -90,7 +93,7 @@ void main() {
           ),
           isTrue,
         );
-        expect(find.text('Fake Scan Screen'), findsOneWidget);
+        expect(find.text('Fake Home Screen'), findsOneWidget);
 
         // Simulate app restart cleanly by unmounting then mounting a fresh ProviderScope.
         await tester.pumpWidget(const SizedBox.shrink());
@@ -108,13 +111,16 @@ void main() {
               scanScreenBuilderProvider.overrideWithValue(
                 (_) => const Center(child: Text('Fake Scan Screen')),
               ),
+              dashboardScreenBuilderProvider.overrideWithValue(
+                (_, _) => const Center(child: Text('Fake Home Screen')),
+              ),
             ],
             child: const TomasickApp(),
           ),
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Fake Scan Screen'), findsOneWidget);
+        expect(find.text('Fake Home Screen'), findsOneWidget);
         expect(
           find.bySemanticsLabel('Periksa daun tomat tanpa internet'),
           findsNothing,
@@ -123,7 +129,7 @@ void main() {
     );
 
     testWidgets(
-      'horizontal drag on SlideToStartButton completes slide 3 and navigates to /scan',
+      'horizontal drag on SlideToStartButton completes slide 3 and navigates to /home',
       (WidgetTester tester) async {
         SharedPreferences.setMockInitialValues(<String, Object>{});
         final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -144,6 +150,9 @@ void main() {
               ),
               scanScreenBuilderProvider.overrideWithValue(
                 (_) => const Center(child: Text('Fake Scan Screen')),
+              ),
+              dashboardScreenBuilderProvider.overrideWithValue(
+                (_, _) => const Center(child: Text('Fake Home Screen')),
               ),
             ],
             child: const TomasickApp(),
@@ -169,7 +178,7 @@ void main() {
         await tester.pumpAndSettle();
 
         verify(permissionRepo.request).called(1);
-        expect(find.text('Fake Scan Screen'), findsOneWidget);
+        expect(find.text('Fake Home Screen'), findsOneWidget);
       },
     );
 

@@ -67,7 +67,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     await ref.read(onboardingControllerProvider.notifier).completeOnboarding();
     if (!mounted) return;
-    context.go(AppRoutes.scan);
+    context.go(AppRoutes.home);
   }
 
   @override

@@ -42,29 +42,16 @@ class EncyclopediaScreen extends ConsumerWidget {
               AppSpacing.lg,
             ),
             sliver: SliverToBoxAdapter(
-              child: Row(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(l10n.encyclopediaTitle, style: AppTextStyles.h1),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          l10n.encyclopediaSubtitle,
-                          style: AppTextStyles.body.copyWith(
-                            color: AppColors.inkMuted,
-                          ),
-                        ),
-                      ],
+                  Text(l10n.encyclopediaTitle, style: AppTextStyles.h1),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.encyclopediaSubtitle,
+                    style: AppTextStyles.body.copyWith(
+                      color: AppColors.inkMuted,
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  _HeaderCircleButton(
-                    icon: Icons.info_outline_rounded,
-                    tooltip: l10n.encyclopediaAboutSemantic,
-                    onTap: () => context.push(AppRoutes.about),
                   ),
                 ],
               ),
@@ -141,54 +128,6 @@ class EncyclopediaScreen extends ConsumerWidget {
             },
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _HeaderCircleButton extends StatelessWidget {
-  const _HeaderCircleButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: tooltip,
-      child: Container(
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: AppColors.cardShadow,
-              blurRadius: 8,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Material(
-          color: AppColors.surface,
-          shape: const CircleBorder(),
-          child: InkWell(
-            onTap: onTap,
-            customBorder: const CircleBorder(),
-            child: SizedBox(
-              width: AppSpacing.minTouchTarget,
-              height: AppSpacing.minTouchTarget,
-              child: Tooltip(
-                message: tooltip,
-                child: Icon(icon, size: 22, color: AppColors.ink),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

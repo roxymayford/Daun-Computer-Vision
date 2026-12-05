@@ -4,7 +4,7 @@
 |---|---|
 | Tujuan | Strategi test, test case, uji performa & kualitas model, checklist rilis |
 | Status | final |
-| Versi | 1.0 (2026-12-05) |
+| Versi | 1.1 (2026-12-05) |
 | Dirujuk | `PRD.md`, `USER-FLOWS.md`, `ML-INTEGRATION.md`, `DATA-MODEL.md` |
 
 ## 1. Strategi
@@ -22,7 +22,7 @@ Prinsip: plugin `ultralytics_yolo` tidak dipanggil di unit/widget test; `Detecto
 
 | TC | FR | Level | Langkah singkat | Lulus bila |
 |---|---|---|---|---|
-| TC-01 | FR-01, FR-23 | Widget | Start app dengan `onboarding_done=true` | Route awal `/scan`, 3 tab ada |
+| TC-01 | FR-01, FR-23 | Widget | Start app dengan `onboarding_done=true` | Route awal `/home` (`NavBranch.home`), 4 tab + FAB Scan ada |
 | TC-02 | FR-02 | Integration | Arahkan ke foto daun di layar/kertas | Kotak + label Indonesia + confidence tampil |
 | TC-03 | FR-03 | Integration | Scan → pindah tab / home | Callback hasil berhenti; kamera dilepas (log) |
 | TC-04 | FR-03 | Integration | Hitung callback hasil selama 10 s | ≤ 10/detik rata-rata |
@@ -43,10 +43,23 @@ Prinsip: plugin `ultralytics_yolo` tidak dipanggil di unit/widget test; `Detecto
 | TC-19 | FR-18 | Integration | Hapus satu, lalu hapus semua | Baris + file terhapus; total ukuran = 0 |
 | TC-20 | FR-19 | Integration | Feedback `not_tomato` + catatan dari SCR-04 dan dari SCR-06a | Baris `feedback`, `is_corrected=1`; edit = update, bukan duplikat |
 | TC-21 | FR-22 | Integration | Tolak izin kamera | SCR-08 tampil; galeri tetap jalan; tombol pengaturan membuka OS settings |
-| TC-22 | NFR-01 | Manual | Mode pesawat, jalankan semua alur | Semua fitur berfungsi; manifest tanpa `INTERNET` |
+| TC-22 | NFR-01 | Manual | Mode pesawat, jalankan semua alur | Semua fitur inti jalan tanpa error; kartu cuaca tidak muncul bila tanpa cache |
 | TC-23 | NFR-10, ADR-07 | Unit | Validasi `app_config.json` | `tier_uncertain_min < tier_confident_min`, `plugin_conf_threshold = tier_uncertain_min` |
 | TC-24 | DATA-MODEL §6 | Unit | Test migrasi drift (saat ada versi > 1) | Migrasi tiap versi lulus |
 | TC-25 | NFR-11 | Manual | Rotasi, background/foreground, buka app kamera lain lalu kembali | Tidak crash, kamera pulih |
+
+| TC-29 | FR-01, FR-23 | Widget | Start app, tekan FAB Scan, tekan semua 5 tab (`NavBranch`), cek nav di layar 360 dp & `textScaler` 1,3x | Start di `/home`, FAB masuk `NavBranch.scan`, 5 tab berpindah benar, tanpa overflow |
+| TC-30 | FR-03 | Unit | Ganti `activeNavBranchProvider` antara `home`, `history`, `scan`, `encyclopedia`, `about` | Kamera aktif hanya ketika `NavBranch.scan` |
+| TC-31 | FR-25, FR-27 | Unit | Uji `DashboardSummary.fromScans` dengan data sehat, sakit, `uncertain`, `handled_at`, lintas batas hari lokal | Rasio sehat identik `HistoryStats`, `uncertain` masuk perlu dicek, `needsAttention` hanya confident+tinggi+belum ditangani, `trend7d` tepat 7 hari lokal, top 3 urut benar |
+| TC-32 | FR-25, FR-26 | Widget | Render `DashboardScreen` untuk empty state, state terisi, tanpa kasus Tinggi, dan aksi tandai ditangani | Empty state sembunyikan statistik, kartu hijau saat tidak ada Tinggi, item hilang saat ditandai, stream update otomatis |
+| TC-33 | DATA-MODEL §6 | Unit | Seed DB v1 (3 scan, detections, feedback), jalankan migrasi ke v2, uji FK baru | Semua baris v1 utuh, `handled_at` & `location_id` NULL, `ON DELETE SET NULL` & `CASCADE` bekerja |
+| TC-34 | FR-01, FR-25 | Widget | Tutup `ResultScreen` lewat tombol kembali (`done`) vs "Foto ulang" (`retake`) | `done` pindah ke Beranda (`/home`), `retake` tetap di Scan |
+| TC-35 | FR-28 | Unit | Uji `pickTip` pada hari sama dan hari berbeda | Tip stabil seharian dan berganti di hari berikutnya |
+| TC-36 | FR-29 | Unit + Widget | CRUD `LocationRepository`, hapus lokasi yang dipakai scan, filter Beranda per lokasi | Nama unik, hapus mengubah scan jadi Tanpa lokasi, filter memengaruhi section 1–5 |
+| TC-37 | FR-30 | Unit + Widget | Jadwalkan pengingat (mock plugin), batal saat ditangani/hapus, tap payload `/home?highlight=id` | Jadwal dibuat/dibatalkan benar, Beranda menyorot item |
+| TC-38 | FR-31 | Unit | Uji `WeatherRiskEvaluator` pada nilai batas RH 75/85 dan hujan 0/1/2+ hari | Level Tinggi / Sedang / Rendah sesuai aturan ambang |
+| TC-39 | FR-31 | Unit | Uji `OpenMeteoWeatherRepository` dengan `MockClient`: cache segar, kedaluwarsa sukses, timeout, HTTP 429, `SocketException` | Cache segar tanpa request; gagal pakai cache lama atau `null` tanpa throw |
+| TC-40 | FR-31 | Widget | Render `WeatherRiskCard` dengan data, status kosong (`null`), dan `WeatherLocationSheet` | Atribusi Open-Meteo + label "Perkiraan" tampil, `null` tidak dirender, mode otomatis & manual setara |
 
 Should/Could (dikerjakan bila fitur dibuat): TC-26 FR-20 ekspor ZIP berisi `feedback.json` valid + gambar; TC-27 FR-21 10 kelas di Ensiklopedia; TC-28 FR-24 versi model tampil.
 
@@ -92,8 +105,9 @@ Hasil masuk set lapangan (TC-M4) bila diberi label.
 - [ ] `flutter build apk --release` universal, ≤ 80 MB (G-08), dijalankan di GitHub Actions (`.github/workflows/build-apk.yml` di root monorepo, `working-directory: tomasick`).
 - [ ] Ditandatangani lewat GitHub Actions Secrets (`ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`); keystore tidak pernah di-commit ke repo.
 - [ ] Unduh artifact APK dari GitHub Actions, lalu pasang dan uji di Poco M5.
-- [ ] Manifest: hanya izin kamera (+ media bila perlu di Android lama), tanpa `INTERNET`.
-- [ ] minSdk 24 terverifikasi; install bersih di Poco M5 dan 1 perangkat lain bila ada.
-- [ ] `model_version` dan versi app benar di SCR-11; lisensi AGPL-3.0 dicantumkan.
+- [ ] Manifest & izin: `CAMERA` wajib; `INTERNET`, `ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` hanya sesuai kebutuhan fitur M6; tanpa `READ_EXTERNAL_STORAGE`/`READ_MEDIA_IMAGES` dan tanpa `SCHEDULE_EXACT_ALARM`.
+- [ ] Ikon app pixel Tomasick tampil benar (bulat/squircle/monochrome Android 13+) dan nama launcher **Tomasick**.
+- [ ] minSdk 24 terverifikasi; update in-place dari build v1 ke v2 menjaga riwayat lama utuh.
+- [ ] `model_version`, versi app, lisensi AGPL-3.0, info privasi cuaca, dan atribusi `Weather data by Open-Meteo.com` tampil di SCR-11 & kartu cuaca.
 - [ ] `diseases.json` sesuai DISEASE-KNOWLEDGE terbaru; disclaimer tampil.
-- [ ] Mode pesawat: semua alur jalan (TC-22).
+- [ ] Mode pesawat: semua alur inti jalan tanpa crash atau pesan error cuaca (TC-22). Online: deteksi lokasi otomatis dan pilih kota manual sama-sama bekerja.

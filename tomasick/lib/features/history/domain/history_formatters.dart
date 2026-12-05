@@ -47,3 +47,25 @@ String formatIndonesianDateTime(DateTime utcDateTime) {
   final String minute = local.minute.toString().padLeft(2, '0');
   return '${local.day} $month ${local.year}, $hour:$minute';
 }
+
+const List<String> _indonesianShortWeekdays = <String>[
+  'Sen',
+  'Sel',
+  'Rab',
+  'Kam',
+  'Jum',
+  'Sab',
+  'Min',
+];
+
+/// Formats a UTC [DateTime] into a concise Indonesian date (`5 Des 2026`).
+String formatIndonesianShortDate(DateTime utcDateTime) {
+  final DateTime local = utcDateTime.toLocal();
+  final String month = _indonesianShortMonths[local.month - 1];
+  return '${local.day} $month ${local.year}';
+}
+
+/// Formats a local [DateTime] into a 3-letter Indonesian weekday (`Sen`..`Min`).
+String formatIndonesianShortWeekday(DateTime localDate) {
+  return _indonesianShortWeekdays[localDate.weekday - 1];
+}

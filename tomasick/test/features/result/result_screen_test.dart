@@ -225,6 +225,8 @@ void main() {
         expect(find.text('Hasil salah?'), findsOneWidget);
 
         // Tap primary CTA opens SCR-05 Info Penyakit.
+        await tester.ensureVisible(find.text('Lihat penanganan'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Lihat penanganan'));
         await tester.pumpAndSettle();
         expect(find.text('Info penyakit'), findsOneWidget);
@@ -492,6 +494,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Dikoreksi'), findsNothing);
+        await tester.ensureVisible(find.text('Hasil salah?'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Hasil salah?'));
         await tester.pumpAndSettle();
 

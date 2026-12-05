@@ -20,6 +20,7 @@ class HistoryEntryCard extends StatelessWidget {
     required this.scan,
     required this.l10n,
     required this.onTap,
+    this.locationName,
   });
 
   /// Persisted scan metadata.
@@ -30,6 +31,9 @@ class HistoryEntryCard extends StatelessWidget {
 
   /// Opens `SCR-06a` detail view.
   final VoidCallback onTap;
+
+  /// Optional location tag name assigned to [scan].
+  final String? locationName;
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +97,14 @@ class HistoryEntryCard extends StatelessWidget {
                                 foreground: AppColors.ink,
                                 icon: Icons.edit_note_rounded,
                                 label: l10n.historyCorrectedBadge,
+                              ),
+                            if (locationName != null &&
+                                locationName!.isNotEmpty)
+                              _CompactBadge(
+                                background: AppColors.surfaceMuted,
+                                foreground: AppColors.inkMuted,
+                                icon: Icons.place_outlined,
+                                label: locationName!,
                               ),
                           ],
                         ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +13,9 @@ import '../../../../core/errors/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../locations/domain/location_tag.dart';
+import '../../locations/presentation/location_providers.dart';
+import '../../reminders/presentation/reminder_providers.dart';
 import '../data/drift_scan_repository.dart';
 import '../domain/history_formatters.dart';
 import '../domain/scan_record.dart';
@@ -58,7 +63,8 @@ class HistoryScreen extends ConsumerWidget {
 
     res.when(
       success: (_) {
-        ref.read(historyClassFilterProvider.notifier).setFilter(null);
+        unawaited(ref.read(reminderRepositoryProvider).cancelAll());
+        ref.read(historyFilterProvider.notifier).clear();
         _showSnack(context, l10n.historyDeletedAllSnack);
       },
       failure: (_) => _showSnack(context, l10n.historyDeleteFailedSnack),
@@ -75,7 +81,7 @@ class HistoryScreen extends ConsumerWidget {
       filteredHistoryScansProvider,
     );
     final HistoryStats stats = ref.watch(historyStatsProvider);
-    final String? activeFilter = ref.watch(historyClassFilterProvider);
+    final HistoryFilter activeFilter = ref.watch(historyFilterProvider);
 
     final double bottomClearance =
         MediaQuery.paddingOf(context).bottom +
@@ -131,12 +137,6 @@ class HistoryScreen extends ConsumerWidget {
                             allScans.length,
                           ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  _HeaderCircleButton(
-                    icon: Icons.info_outline_rounded,
-                    tooltip: l10n.encyclopediaAboutSemantic,
-                    onTap: () => context.push(AppRoutes.about),
-                  ),
                 ],
               ),
             ),
@@ -180,6 +180,18 @@ class HistoryScreen extends ConsumerWidget {
 
               final List<ScanRecord> filteredScans =
                   filteredAsync.asData?.value ?? scans;
+              final bool needsLocations =
+                  activeFilter.locationId != null ||
+                  scans.any((ScanRecord s) => s.locationId != null);
+              final Map<int, LocationTag> locationMap = needsLocations
+                  ? ref.watch(locationMapProvider)
+                  : const <int, LocationTag>{};
+              final String? activeLocationLabel =
+                  activeFilter.unassignedLocationOnly
+                  ? l10n.locationFilterNone
+                  : (activeFilter.locationId == null
+                        ? null
+                        : locationMap[activeFilter.locationId]?.name);
 
               return SliverMainAxisGroup(
                 slivers: <Widget>[
@@ -245,20 +257,35 @@ class HistoryScreen extends ConsumerWidget {
                     ),
                   ),
                   SliverToBoxAdapter(
-                    child: _ClassFilterStrip(
+                    child: _FilterStrip(
                       activeFilter: activeFilter,
+                      activeLocationLabel: activeLocationLabel,
                       l10n: l10n,
-                      onSelectFilter: (String? classId) {
+                      onSelectAll: () =>
+                          ref.read(historyFilterProvider.notifier).clear(),
+                      onToggleNeedsAttention: () => ref
+                          .read(historyFilterProvider.notifier)
+                          .toggleNeedsAttention(),
+                      onClearLocationFilter: () => ref
+                          .read(historyFilterProvider.notifier)
+                          .setLocationFilter(
+                            locationId: null,
+                            unassignedOnly: false,
+                          ),
+                      onSelectClass: (String classId) {
+                        final String? next = activeFilter.classId == classId
+                            ? null
+                            : classId;
                         ref
-                            .read(historyClassFilterProvider.notifier)
-                            .setFilter(classId);
+                            .read(historyFilterProvider.notifier)
+                            .setClassFilter(next);
                       },
                     ),
                   ),
                   const SliverToBoxAdapter(
                     child: SizedBox(height: AppSpacing.lg),
                   ),
-                  if (filteredScans.isEmpty && activeFilter != null)
+                  if (filteredScans.isEmpty && activeFilter.hasActiveFilter)
                     SliverPadding(
                       padding: EdgeInsets.fromLTRB(
                         AppSpacing.screenPadding,
@@ -268,11 +295,10 @@ class HistoryScreen extends ConsumerWidget {
                       ),
                       sliver: SliverToBoxAdapter(
                         child: _FilteredEmptyCard(
-                          className: localizedClassName(l10n, activeFilter),
+                          title: _filteredEmptyTitle(l10n, activeFilter),
                           l10n: l10n,
-                          onShowAll: () => ref
-                              .read(historyClassFilterProvider.notifier)
-                              .setFilter(null),
+                          onShowAll: () =>
+                              ref.read(historyFilterProvider.notifier).clear(),
                         ),
                       ),
                     )
@@ -288,6 +314,9 @@ class HistoryScreen extends ConsumerWidget {
                         itemCount: filteredScans.length,
                         itemBuilder: (BuildContext context, int index) {
                           final ScanRecord scan = filteredScans[index];
+                          final String? locName = scan.locationId == null
+                              ? null
+                              : locationMap[scan.locationId]?.name;
                           return Padding(
                             padding: EdgeInsets.only(
                               bottom: index == filteredScans.length - 1
@@ -297,6 +326,7 @@ class HistoryScreen extends ConsumerWidget {
                             child: HistoryEntryCard(
                               key: ValueKey<int>(scan.id),
                               scan: scan,
+                              locationName: locName,
                               l10n: l10n,
                               onTap: () => context.push(
                                 AppRoutes.historyDetail(scan.id),
@@ -313,6 +343,23 @@ class HistoryScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  String _filteredEmptyTitle(
+    AppLocalizations l10n,
+    HistoryFilter activeFilter,
+  ) {
+    if (activeFilter.classId != null) {
+      return l10n.historyFilterEmptyTitle(
+        localizedClassName(l10n, activeFilter.classId!),
+      );
+    }
+    if (activeFilter.needsAttentionOnly &&
+        activeFilter.locationId == null &&
+        !activeFilter.unassignedLocationOnly) {
+      return l10n.historyFilterEmptyAttentionTitle;
+    }
+    return l10n.historyFilterEmptyLocationTitle;
   }
 }
 
@@ -416,20 +463,52 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-class _ClassFilterStrip extends StatelessWidget {
-  const _ClassFilterStrip({
+class _FilterStrip extends StatelessWidget {
+  const _FilterStrip({
     required this.activeFilter,
+    required this.activeLocationLabel,
     required this.l10n,
-    required this.onSelectFilter,
+    required this.onSelectAll,
+    required this.onToggleNeedsAttention,
+    required this.onClearLocationFilter,
+    required this.onSelectClass,
   });
 
-  final String? activeFilter;
+  final HistoryFilter activeFilter;
+  final String? activeLocationLabel;
   final AppLocalizations l10n;
-  final ValueChanged<String?> onSelectFilter;
+  final VoidCallback onSelectAll;
+  final VoidCallback onToggleNeedsAttention;
+  final VoidCallback onClearLocationFilter;
+  final ValueChanged<String> onSelectClass;
 
   @override
   Widget build(BuildContext context) {
-    final List<String?> options = <String?>[null, ...canonicalClassIds];
+    final List<Widget> chips = <Widget>[
+      _FilterPill(
+        label: l10n.historyFilterAll,
+        selected: !activeFilter.hasActiveFilter,
+        onTap: onSelectAll,
+      ),
+      _FilterPill(
+        label: l10n.historyFilterNeedsAttention,
+        selected: activeFilter.needsAttentionOnly,
+        onTap: onToggleNeedsAttention,
+      ),
+      if (activeLocationLabel != null)
+        _FilterPill(
+          label: activeLocationLabel!,
+          selected: true,
+          trailingIcon: Icons.close_rounded,
+          onTap: onClearLocationFilter,
+        ),
+      for (final String classId in canonicalClassIds)
+        _FilterPill(
+          label: localizedClassName(l10n, classId),
+          selected: activeFilter.classId == classId,
+          onTap: () => onSelectClass(classId),
+        ),
+    ];
 
     return SizedBox(
       height: AppSpacing.minTouchTarget,
@@ -438,51 +517,71 @@ class _ClassFilterStrip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.screenPadding,
         ),
-        itemCount: options.length,
+        itemCount: chips.length,
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-        itemBuilder: (BuildContext context, int index) {
-          final String? classId = options[index];
-          final bool selected = classId == activeFilter;
-          final String label = classId == null
-              ? l10n.historyFilterAll
-              : localizedClassName(l10n, classId);
+        itemBuilder: (_, int index) => chips[index],
+      ),
+    );
+  }
+}
 
-          return Semantics(
-            button: true,
-            selected: selected,
-            label: label,
-            child: Material(
-              color: selected ? AppColors.primary : AppColors.surface,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-              child: InkWell(
-                onTap: () => onSelectFilter(classId),
-                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: AppSpacing.minTouchTarget,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.md,
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.trailingIcon,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final IconData? trailingIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: selected ? AppColors.primary : AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppSpacing.minTouchTarget,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.md,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    label,
+                    style: AppTextStyles.caption.copyWith(
+                      color: selected ? AppColors.onPrimary : AppColors.ink,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     ),
-                    child: Center(
-                      child: Text(
-                        label,
-                        style: AppTextStyles.caption.copyWith(
-                          color: selected ? AppColors.onPrimary : AppColors.ink,
-                          fontWeight: selected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                        ),
-                      ),
-                    ),
                   ),
-                ),
+                  if (trailingIcon != null) ...<Widget>[
+                    const SizedBox(width: AppSpacing.xs),
+                    Icon(
+                      trailingIcon,
+                      size: 16,
+                      color: selected ? AppColors.onPrimary : AppColors.ink,
+                    ),
+                  ],
+                ],
               ),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
@@ -490,12 +589,12 @@ class _ClassFilterStrip extends StatelessWidget {
 
 class _FilteredEmptyCard extends StatelessWidget {
   const _FilteredEmptyCard({
-    required this.className,
+    required this.title,
     required this.l10n,
     required this.onShowAll,
   });
 
-  final String className;
+  final String title;
   final AppLocalizations l10n;
   final VoidCallback onShowAll;
 
@@ -517,11 +616,7 @@ class _FilteredEmptyCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            l10n.historyFilterEmptyTitle(className),
-            textAlign: TextAlign.center,
-            style: AppTextStyles.title,
-          ),
+          Text(title, textAlign: TextAlign.center, style: AppTextStyles.title),
           const SizedBox(height: AppSpacing.xs),
           Text(
             l10n.historyFilterEmptyBody,

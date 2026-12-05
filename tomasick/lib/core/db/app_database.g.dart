@@ -3,6 +3,264 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
+class $LocationsTable extends Locations
+    with TableInfo<$LocationsTable, LocationRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 40,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'locations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocationRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocationRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocationRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LocationsTable createAlias(String alias) {
+    return $LocationsTable(attachedDatabase, alias);
+  }
+}
+
+class LocationRow extends DataClass implements Insertable<LocationRow> {
+  /// Auto-increment primary key.
+  final int id;
+
+  /// Unique display name (1..40 characters).
+  final String name;
+
+  /// Creation timestamp as UTC epoch milliseconds.
+  final int createdAt;
+  const LocationRow({
+    required this.id,
+    required this.name,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  LocationsCompanion toCompanion(bool nullToAbsent) {
+    return LocationsCompanion(
+      id: Value(id),
+      name: Value(name),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory LocationRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocationRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  LocationRow copyWith({int? id, String? name, int? createdAt}) => LocationRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  LocationRow copyWithCompanion(LocationsCompanion data) {
+    return LocationRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocationRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocationRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.createdAt == this.createdAt);
+}
+
+class LocationsCompanion extends UpdateCompanion<LocationRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<int> createdAt;
+  const LocationsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  LocationsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required int createdAt,
+  }) : name = Value(name),
+       createdAt = Value(createdAt);
+  static Insertable<LocationRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<int>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  LocationsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<int>? createdAt,
+  }) {
+    return LocationsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocationsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $ScansTable extends Scans with TableInfo<$ScansTable, ScanRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -152,6 +410,31 @@ class $ScansTable extends Scans with TableInfo<$ScansTable, ScanRow> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _handledAtMeta = const VerificationMeta(
+    'handledAt',
+  );
+  @override
+  late final GeneratedColumn<int> handledAt = GeneratedColumn<int>(
+    'handled_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _locationIdMeta = const VerificationMeta(
+    'locationId',
+  );
+  @override
+  late final GeneratedColumn<int> locationId = GeneratedColumn<int>(
+    'location_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES locations (id) ON DELETE SET NULL',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -167,6 +450,8 @@ class $ScansTable extends Scans with TableInfo<$ScansTable, ScanRow> {
     candidatesJson,
     modelVersion,
     isCorrected,
+    handledAt,
+    locationId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -292,6 +577,18 @@ class $ScansTable extends Scans with TableInfo<$ScansTable, ScanRow> {
         ),
       );
     }
+    if (data.containsKey('handled_at')) {
+      context.handle(
+        _handledAtMeta,
+        handledAt.isAcceptableOrUnknown(data['handled_at']!, _handledAtMeta),
+      );
+    }
+    if (data.containsKey('location_id')) {
+      context.handle(
+        _locationIdMeta,
+        locationId.isAcceptableOrUnknown(data['location_id']!, _locationIdMeta),
+      );
+    }
     return context;
   }
 
@@ -353,6 +650,14 @@ class $ScansTable extends Scans with TableInfo<$ScansTable, ScanRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}is_corrected'],
       )!,
+      handledAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}handled_at'],
+      ),
+      locationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}location_id'],
+      ),
     );
   }
 
@@ -401,6 +706,12 @@ class ScanRow extends DataClass implements Insertable<ScanRow> {
 
   /// Whether user feedback has corrected/flagged this scan (`FR-19`).
   final bool isCorrected;
+
+  /// UTC epoch milliseconds when a high-severity scan was marked handled (`FR-26`).
+  final int? handledAt;
+
+  /// Optional bed/location tag (`FR-29`, `ON DELETE SET NULL`).
+  final int? locationId;
   const ScanRow({
     required this.id,
     required this.uuid,
@@ -415,6 +726,8 @@ class ScanRow extends DataClass implements Insertable<ScanRow> {
     required this.candidatesJson,
     required this.modelVersion,
     required this.isCorrected,
+    this.handledAt,
+    this.locationId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -432,6 +745,12 @@ class ScanRow extends DataClass implements Insertable<ScanRow> {
     map['candidates_json'] = Variable<String>(candidatesJson);
     map['model_version'] = Variable<String>(modelVersion);
     map['is_corrected'] = Variable<bool>(isCorrected);
+    if (!nullToAbsent || handledAt != null) {
+      map['handled_at'] = Variable<int>(handledAt);
+    }
+    if (!nullToAbsent || locationId != null) {
+      map['location_id'] = Variable<int>(locationId);
+    }
     return map;
   }
 
@@ -450,6 +769,12 @@ class ScanRow extends DataClass implements Insertable<ScanRow> {
       candidatesJson: Value(candidatesJson),
       modelVersion: Value(modelVersion),
       isCorrected: Value(isCorrected),
+      handledAt: handledAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(handledAt),
+      locationId: locationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(locationId),
     );
   }
 
@@ -472,6 +797,8 @@ class ScanRow extends DataClass implements Insertable<ScanRow> {
       candidatesJson: serializer.fromJson<String>(json['candidatesJson']),
       modelVersion: serializer.fromJson<String>(json['modelVersion']),
       isCorrected: serializer.fromJson<bool>(json['isCorrected']),
+      handledAt: serializer.fromJson<int?>(json['handledAt']),
+      locationId: serializer.fromJson<int?>(json['locationId']),
     );
   }
   @override
@@ -491,6 +818,8 @@ class ScanRow extends DataClass implements Insertable<ScanRow> {
       'candidatesJson': serializer.toJson<String>(candidatesJson),
       'modelVersion': serializer.toJson<String>(modelVersion),
       'isCorrected': serializer.toJson<bool>(isCorrected),
+      'handledAt': serializer.toJson<int?>(handledAt),
+      'locationId': serializer.toJson<int?>(locationId),
     };
   }
 
@@ -508,6 +837,8 @@ class ScanRow extends DataClass implements Insertable<ScanRow> {
     String? candidatesJson,
     String? modelVersion,
     bool? isCorrected,
+    Value<int?> handledAt = const Value.absent(),
+    Value<int?> locationId = const Value.absent(),
   }) => ScanRow(
     id: id ?? this.id,
     uuid: uuid ?? this.uuid,
@@ -522,6 +853,8 @@ class ScanRow extends DataClass implements Insertable<ScanRow> {
     candidatesJson: candidatesJson ?? this.candidatesJson,
     modelVersion: modelVersion ?? this.modelVersion,
     isCorrected: isCorrected ?? this.isCorrected,
+    handledAt: handledAt.present ? handledAt.value : this.handledAt,
+    locationId: locationId.present ? locationId.value : this.locationId,
   );
   ScanRow copyWithCompanion(ScansCompanion data) {
     return ScanRow(
@@ -550,6 +883,10 @@ class ScanRow extends DataClass implements Insertable<ScanRow> {
       isCorrected: data.isCorrected.present
           ? data.isCorrected.value
           : this.isCorrected,
+      handledAt: data.handledAt.present ? data.handledAt.value : this.handledAt,
+      locationId: data.locationId.present
+          ? data.locationId.value
+          : this.locationId,
     );
   }
 
@@ -568,7 +905,9 @@ class ScanRow extends DataClass implements Insertable<ScanRow> {
           ..write('primaryScore: $primaryScore, ')
           ..write('candidatesJson: $candidatesJson, ')
           ..write('modelVersion: $modelVersion, ')
-          ..write('isCorrected: $isCorrected')
+          ..write('isCorrected: $isCorrected, ')
+          ..write('handledAt: $handledAt, ')
+          ..write('locationId: $locationId')
           ..write(')'))
         .toString();
   }
@@ -588,6 +927,8 @@ class ScanRow extends DataClass implements Insertable<ScanRow> {
     candidatesJson,
     modelVersion,
     isCorrected,
+    handledAt,
+    locationId,
   );
   @override
   bool operator ==(Object other) =>
@@ -605,7 +946,9 @@ class ScanRow extends DataClass implements Insertable<ScanRow> {
           other.primaryScore == this.primaryScore &&
           other.candidatesJson == this.candidatesJson &&
           other.modelVersion == this.modelVersion &&
-          other.isCorrected == this.isCorrected);
+          other.isCorrected == this.isCorrected &&
+          other.handledAt == this.handledAt &&
+          other.locationId == this.locationId);
 }
 
 class ScansCompanion extends UpdateCompanion<ScanRow> {
@@ -622,6 +965,8 @@ class ScansCompanion extends UpdateCompanion<ScanRow> {
   final Value<String> candidatesJson;
   final Value<String> modelVersion;
   final Value<bool> isCorrected;
+  final Value<int?> handledAt;
+  final Value<int?> locationId;
   const ScansCompanion({
     this.id = const Value.absent(),
     this.uuid = const Value.absent(),
@@ -636,6 +981,8 @@ class ScansCompanion extends UpdateCompanion<ScanRow> {
     this.candidatesJson = const Value.absent(),
     this.modelVersion = const Value.absent(),
     this.isCorrected = const Value.absent(),
+    this.handledAt = const Value.absent(),
+    this.locationId = const Value.absent(),
   });
   ScansCompanion.insert({
     this.id = const Value.absent(),
@@ -651,6 +998,8 @@ class ScansCompanion extends UpdateCompanion<ScanRow> {
     required String candidatesJson,
     required String modelVersion,
     this.isCorrected = const Value.absent(),
+    this.handledAt = const Value.absent(),
+    this.locationId = const Value.absent(),
   }) : uuid = Value(uuid),
        createdAt = Value(createdAt),
        source = Value(source),
@@ -676,6 +1025,8 @@ class ScansCompanion extends UpdateCompanion<ScanRow> {
     Expression<String>? candidatesJson,
     Expression<String>? modelVersion,
     Expression<bool>? isCorrected,
+    Expression<int>? handledAt,
+    Expression<int>? locationId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -691,6 +1042,8 @@ class ScansCompanion extends UpdateCompanion<ScanRow> {
       if (candidatesJson != null) 'candidates_json': candidatesJson,
       if (modelVersion != null) 'model_version': modelVersion,
       if (isCorrected != null) 'is_corrected': isCorrected,
+      if (handledAt != null) 'handled_at': handledAt,
+      if (locationId != null) 'location_id': locationId,
     });
   }
 
@@ -708,6 +1061,8 @@ class ScansCompanion extends UpdateCompanion<ScanRow> {
     Value<String>? candidatesJson,
     Value<String>? modelVersion,
     Value<bool>? isCorrected,
+    Value<int?>? handledAt,
+    Value<int?>? locationId,
   }) {
     return ScansCompanion(
       id: id ?? this.id,
@@ -723,6 +1078,8 @@ class ScansCompanion extends UpdateCompanion<ScanRow> {
       candidatesJson: candidatesJson ?? this.candidatesJson,
       modelVersion: modelVersion ?? this.modelVersion,
       isCorrected: isCorrected ?? this.isCorrected,
+      handledAt: handledAt ?? this.handledAt,
+      locationId: locationId ?? this.locationId,
     );
   }
 
@@ -768,6 +1125,12 @@ class ScansCompanion extends UpdateCompanion<ScanRow> {
     if (isCorrected.present) {
       map['is_corrected'] = Variable<bool>(isCorrected.value);
     }
+    if (handledAt.present) {
+      map['handled_at'] = Variable<int>(handledAt.value);
+    }
+    if (locationId.present) {
+      map['location_id'] = Variable<int>(locationId.value);
+    }
     return map;
   }
 
@@ -786,7 +1149,9 @@ class ScansCompanion extends UpdateCompanion<ScanRow> {
           ..write('primaryScore: $primaryScore, ')
           ..write('candidatesJson: $candidatesJson, ')
           ..write('modelVersion: $modelVersion, ')
-          ..write('isCorrected: $isCorrected')
+          ..write('isCorrected: $isCorrected, ')
+          ..write('handledAt: $handledAt, ')
+          ..write('locationId: $locationId')
           ..write(')'))
         .toString();
   }
@@ -1696,14 +2061,317 @@ class FeedbackEntriesCompanion extends UpdateCompanion<FeedbackRow> {
   }
 }
 
+class $RemindersTable extends Reminders
+    with TableInfo<$RemindersTable, ReminderRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RemindersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _scanIdMeta = const VerificationMeta('scanId');
+  @override
+  late final GeneratedColumn<int> scanId = GeneratedColumn<int>(
+    'scan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES scans (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _fireAtMeta = const VerificationMeta('fireAt');
+  @override
+  late final GeneratedColumn<int> fireAt = GeneratedColumn<int>(
+    'fire_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _doneMeta = const VerificationMeta('done');
+  @override
+  late final GeneratedColumn<bool> done = GeneratedColumn<bool>(
+    'done',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, scanId, fireAt, done];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reminders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReminderRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('scan_id')) {
+      context.handle(
+        _scanIdMeta,
+        scanId.isAcceptableOrUnknown(data['scan_id']!, _scanIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scanIdMeta);
+    }
+    if (data.containsKey('fire_at')) {
+      context.handle(
+        _fireAtMeta,
+        fireAt.isAcceptableOrUnknown(data['fire_at']!, _fireAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fireAtMeta);
+    }
+    if (data.containsKey('done')) {
+      context.handle(
+        _doneMeta,
+        done.isAcceptableOrUnknown(data['done']!, _doneMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReminderRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReminderRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      scanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scan_id'],
+      )!,
+      fireAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fire_at'],
+      )!,
+      done: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}done'],
+      )!,
+    );
+  }
+
+  @override
+  $RemindersTable createAlias(String alias) {
+    return $RemindersTable(attachedDatabase, alias);
+  }
+}
+
+class ReminderRow extends DataClass implements Insertable<ReminderRow> {
+  /// Auto-increment primary key.
+  final int id;
+
+  /// Owning scan ID (`ON DELETE CASCADE`).
+  final int scanId;
+
+  /// Scheduled notification timestamp as UTC epoch milliseconds.
+  final int fireAt;
+
+  /// Whether the reminder has fired, expired, or been cancelled.
+  final bool done;
+  const ReminderRow({
+    required this.id,
+    required this.scanId,
+    required this.fireAt,
+    required this.done,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['scan_id'] = Variable<int>(scanId);
+    map['fire_at'] = Variable<int>(fireAt);
+    map['done'] = Variable<bool>(done);
+    return map;
+  }
+
+  RemindersCompanion toCompanion(bool nullToAbsent) {
+    return RemindersCompanion(
+      id: Value(id),
+      scanId: Value(scanId),
+      fireAt: Value(fireAt),
+      done: Value(done),
+    );
+  }
+
+  factory ReminderRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReminderRow(
+      id: serializer.fromJson<int>(json['id']),
+      scanId: serializer.fromJson<int>(json['scanId']),
+      fireAt: serializer.fromJson<int>(json['fireAt']),
+      done: serializer.fromJson<bool>(json['done']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'scanId': serializer.toJson<int>(scanId),
+      'fireAt': serializer.toJson<int>(fireAt),
+      'done': serializer.toJson<bool>(done),
+    };
+  }
+
+  ReminderRow copyWith({int? id, int? scanId, int? fireAt, bool? done}) =>
+      ReminderRow(
+        id: id ?? this.id,
+        scanId: scanId ?? this.scanId,
+        fireAt: fireAt ?? this.fireAt,
+        done: done ?? this.done,
+      );
+  ReminderRow copyWithCompanion(RemindersCompanion data) {
+    return ReminderRow(
+      id: data.id.present ? data.id.value : this.id,
+      scanId: data.scanId.present ? data.scanId.value : this.scanId,
+      fireAt: data.fireAt.present ? data.fireAt.value : this.fireAt,
+      done: data.done.present ? data.done.value : this.done,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderRow(')
+          ..write('id: $id, ')
+          ..write('scanId: $scanId, ')
+          ..write('fireAt: $fireAt, ')
+          ..write('done: $done')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, scanId, fireAt, done);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReminderRow &&
+          other.id == this.id &&
+          other.scanId == this.scanId &&
+          other.fireAt == this.fireAt &&
+          other.done == this.done);
+}
+
+class RemindersCompanion extends UpdateCompanion<ReminderRow> {
+  final Value<int> id;
+  final Value<int> scanId;
+  final Value<int> fireAt;
+  final Value<bool> done;
+  const RemindersCompanion({
+    this.id = const Value.absent(),
+    this.scanId = const Value.absent(),
+    this.fireAt = const Value.absent(),
+    this.done = const Value.absent(),
+  });
+  RemindersCompanion.insert({
+    this.id = const Value.absent(),
+    required int scanId,
+    required int fireAt,
+    this.done = const Value.absent(),
+  }) : scanId = Value(scanId),
+       fireAt = Value(fireAt);
+  static Insertable<ReminderRow> custom({
+    Expression<int>? id,
+    Expression<int>? scanId,
+    Expression<int>? fireAt,
+    Expression<bool>? done,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (scanId != null) 'scan_id': scanId,
+      if (fireAt != null) 'fire_at': fireAt,
+      if (done != null) 'done': done,
+    });
+  }
+
+  RemindersCompanion copyWith({
+    Value<int>? id,
+    Value<int>? scanId,
+    Value<int>? fireAt,
+    Value<bool>? done,
+  }) {
+    return RemindersCompanion(
+      id: id ?? this.id,
+      scanId: scanId ?? this.scanId,
+      fireAt: fireAt ?? this.fireAt,
+      done: done ?? this.done,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (scanId.present) {
+      map['scan_id'] = Variable<int>(scanId.value);
+    }
+    if (fireAt.present) {
+      map['fire_at'] = Variable<int>(fireAt.value);
+    }
+    if (done.present) {
+      map['done'] = Variable<bool>(done.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RemindersCompanion(')
+          ..write('id: $id, ')
+          ..write('scanId: $scanId, ')
+          ..write('fireAt: $fireAt, ')
+          ..write('done: $done')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $LocationsTable locations = $LocationsTable(this);
   late final $ScansTable scans = $ScansTable(this);
   late final $DetectionsTable detections = $DetectionsTable(this);
   late final $FeedbackEntriesTable feedbackEntries = $FeedbackEntriesTable(
     this,
   );
+  late final $RemindersTable reminders = $RemindersTable(this);
   late final Index idxScansCreatedAt = Index(
     'idx_scans_created_at',
     'CREATE INDEX idx_scans_created_at ON scans (created_at DESC)',
@@ -1712,26 +2380,47 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_scans_primary_class',
     'CREATE INDEX idx_scans_primary_class ON scans (primary_class_id)',
   );
+  late final Index idxScansLocation = Index(
+    'idx_scans_location',
+    'CREATE INDEX idx_scans_location ON scans (location_id)',
+  );
   late final Index idxDetectionsScan = Index(
     'idx_detections_scan',
     'CREATE INDEX idx_detections_scan ON detections (scan_id)',
   );
+  late final Index idxRemindersFireAt = Index(
+    'idx_reminders_fire_at',
+    'CREATE INDEX idx_reminders_fire_at ON reminders (fire_at)',
+  );
   late final ScanDao scanDao = ScanDao(this as AppDatabase);
   late final FeedbackDao feedbackDao = FeedbackDao(this as AppDatabase);
+  late final LocationDao locationDao = LocationDao(this as AppDatabase);
+  late final ReminderDao reminderDao = ReminderDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    locations,
     scans,
     detections,
     feedbackEntries,
+    reminders,
     idxScansCreatedAt,
     idxScansPrimaryClass,
+    idxScansLocation,
     idxDetectionsScan,
+    idxRemindersFireAt,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'locations',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('scans', kind: UpdateKind.update)],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'scans',
@@ -1746,9 +2435,264 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('feedback', kind: UpdateKind.delete)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'scans',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('reminders', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
+typedef $$LocationsTableCreateCompanionBuilder = LocationsCompanion Function({
+  Value<int> id,
+  required String name,
+  required int createdAt,
+});
+typedef $$LocationsTableUpdateCompanionBuilder = LocationsCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  Value<int> createdAt,
+});
+
+final class $$LocationsTableReferences
+    extends BaseReferences<_$AppDatabase, $LocationsTable, LocationRow> {
+  $$LocationsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ScansTable, List<ScanRow>> _scansRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.scans,
+    aliasName: 'locations__id__scans__location_id',
+  );
+
+  $$ScansTableProcessedTableManager get scansRefs {
+    final manager = $$ScansTableTableManager(
+      $_db,
+      $_db.scans,
+    ).filter((f) => f.locationId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_scansRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$LocationsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocationsTable> {
+  $$LocationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> scansRefs(
+    Expression<bool> Function($$ScansTableFilterComposer f) f,
+  ) {
+    final $$ScansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.scans,
+      getReferencedColumn: (t) => t.locationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScansTableFilterComposer(
+            $db: $db,
+            $table: $db.scans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$LocationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocationsTable> {
+  $$LocationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocationsTable> {
+  $$LocationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> scansRefs<T extends Object>(
+    Expression<T> Function($$ScansTableAnnotationComposer a) f,
+  ) {
+    final $$ScansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.scans,
+      getReferencedColumn: (t) => t.locationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.scans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$LocationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocationsTable,
+          LocationRow,
+          $$LocationsTableFilterComposer,
+          $$LocationsTableOrderingComposer,
+          $$LocationsTableAnnotationComposer,
+          $$LocationsTableCreateCompanionBuilder,
+          $$LocationsTableUpdateCompanionBuilder,
+          (LocationRow, $$LocationsTableReferences),
+          LocationRow,
+          PrefetchHooks Function({bool scansRefs})
+        > {
+  $$LocationsTableTableManager(_$AppDatabase db, $LocationsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<int> createdAt = const Value.absent(),
+          }) => LocationsCompanion(id: id, name: name, createdAt: createdAt),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required int createdAt,
+              }) => LocationsCompanion.insert(
+                id: id,
+                name: name,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocationsTable, LocationRow>(table),
+                  $$LocationsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({scansRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (scansRefs) db.scans],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (scansRefs)
+                    await $_getPrefetchedDataByColumns<
+                      LocationRow,
+                      $LocationsTable,
+                      ScanRow,
+                      $ScansTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$LocationsTableReferences
+                          ._scansRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$LocationsTableReferences(db, table, p0).scansRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'location_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$LocationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocationsTable,
+      LocationRow,
+      $$LocationsTableFilterComposer,
+      $$LocationsTableOrderingComposer,
+      $$LocationsTableAnnotationComposer,
+      $$LocationsTableCreateCompanionBuilder,
+      $$LocationsTableUpdateCompanionBuilder,
+      (LocationRow, $$LocationsTableReferences),
+      LocationRow,
+      PrefetchHooks Function({bool scansRefs})
+    >;
 typedef $$ScansTableCreateCompanionBuilder = ScansCompanion Function({
   Value<int> id,
   required String uuid,
@@ -1763,6 +2707,8 @@ typedef $$ScansTableCreateCompanionBuilder = ScansCompanion Function({
   required String candidatesJson,
   required String modelVersion,
   Value<bool> isCorrected,
+  Value<int?> handledAt,
+  Value<int?> locationId,
 });
 typedef $$ScansTableUpdateCompanionBuilder = ScansCompanion Function({
   Value<int> id,
@@ -1778,11 +2724,30 @@ typedef $$ScansTableUpdateCompanionBuilder = ScansCompanion Function({
   Value<String> candidatesJson,
   Value<String> modelVersion,
   Value<bool> isCorrected,
+  Value<int?> handledAt,
+  Value<int?> locationId,
 });
 
 final class $$ScansTableReferences
     extends BaseReferences<_$AppDatabase, $ScansTable, ScanRow> {
   $$ScansTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $LocationsTable _locationIdTable(_$AppDatabase db) =>
+      db.locations.createAlias('scans__location_id__locations__id');
+
+  $$LocationsTableProcessedTableManager? get locationId {
+    final $_column = $_itemColumn<int>('location_id');
+    if ($_column == null) return null;
+    final manager = $$LocationsTableTableManager(
+      $_db,
+      $_db.locations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_locationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$DetectionsTable, List<DetectionRow>>
   _detectionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -1817,6 +2782,24 @@ final class $$ScansTableReferences
     final cache = $_typedResult.readTableOrNull(
       _feedbackEntriesRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$RemindersTable, List<ReminderRow>>
+  _remindersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.reminders,
+    aliasName: 'scans__id__reminders__scan_id',
+  );
+
+  $$RemindersTableProcessedTableManager get remindersRefs {
+    final manager = $$RemindersTableTableManager(
+      $_db,
+      $_db.reminders,
+    ).filter((f) => f.scanId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_remindersRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -1896,6 +2879,34 @@ class $$ScansTableFilterComposer extends Composer<_$AppDatabase, $ScansTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get handledAt => $composableBuilder(
+    column: $table.handledAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$LocationsTableFilterComposer get locationId {
+    final $$LocationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.locationId,
+      referencedTable: $db.locations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LocationsTableFilterComposer(
+            $db: $db,
+            $table: $db.locations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<bool> detectionsRefs(
     Expression<bool> Function($$DetectionsTableFilterComposer f) f,
   ) {
@@ -1937,6 +2948,31 @@ class $$ScansTableFilterComposer extends Composer<_$AppDatabase, $ScansTable> {
           }) => $$FeedbackEntriesTableFilterComposer(
             $db: $db,
             $table: $db.feedbackEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> remindersRefs(
+    Expression<bool> Function($$RemindersTableFilterComposer f) f,
+  ) {
+    final $$RemindersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reminders,
+      getReferencedColumn: (t) => t.scanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemindersTableFilterComposer(
+            $db: $db,
+            $table: $db.reminders,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2020,6 +3056,34 @@ class $$ScansTableOrderingComposer
     column: $table.isCorrected,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get handledAt => $composableBuilder(
+    column: $table.handledAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$LocationsTableOrderingComposer get locationId {
+    final $$LocationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.locationId,
+      referencedTable: $db.locations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LocationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.locations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$ScansTableAnnotationComposer
@@ -2082,6 +3146,32 @@ class $$ScansTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get handledAt =>
+      $composableBuilder(column: $table.handledAt, builder: (column) => column);
+
+  $$LocationsTableAnnotationComposer get locationId {
+    final $$LocationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.locationId,
+      referencedTable: $db.locations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LocationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.locations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<T> detectionsRefs<T extends Object>(
     Expression<T> Function($$DetectionsTableAnnotationComposer a) f,
   ) {
@@ -2131,6 +3221,31 @@ class $$ScansTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> remindersRefs<T extends Object>(
+    Expression<T> Function($$RemindersTableAnnotationComposer a) f,
+  ) {
+    final $$RemindersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reminders,
+      getReferencedColumn: (t) => t.scanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemindersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.reminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ScansTableTableManager
@@ -2147,8 +3262,10 @@ class $$ScansTableTableManager
           (ScanRow, $$ScansTableReferences),
           ScanRow,
           PrefetchHooks Function({
+            bool locationId,
             bool detectionsRefs,
             bool feedbackEntriesRefs,
+            bool remindersRefs,
           })
         > {
   $$ScansTableTableManager(_$AppDatabase db, $ScansTable table)
@@ -2177,6 +3294,8 @@ class $$ScansTableTableManager
                 Value<String> candidatesJson = const Value.absent(),
                 Value<String> modelVersion = const Value.absent(),
                 Value<bool> isCorrected = const Value.absent(),
+                Value<int?> handledAt = const Value.absent(),
+                Value<int?> locationId = const Value.absent(),
               }) => ScansCompanion(
                 id: id,
                 uuid: uuid,
@@ -2191,6 +3310,8 @@ class $$ScansTableTableManager
                 candidatesJson: candidatesJson,
                 modelVersion: modelVersion,
                 isCorrected: isCorrected,
+                handledAt: handledAt,
+                locationId: locationId,
               ),
           createCompanionCallback:
               ({
@@ -2207,6 +3328,8 @@ class $$ScansTableTableManager
                 required String candidatesJson,
                 required String modelVersion,
                 Value<bool> isCorrected = const Value.absent(),
+                Value<int?> handledAt = const Value.absent(),
+                Value<int?> locationId = const Value.absent(),
               }) => ScansCompanion.insert(
                 id: id,
                 uuid: uuid,
@@ -2221,6 +3344,8 @@ class $$ScansTableTableManager
                 candidatesJson: candidatesJson,
                 modelVersion: modelVersion,
                 isCorrected: isCorrected,
+                handledAt: handledAt,
+                locationId: locationId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -2231,14 +3356,49 @@ class $$ScansTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({detectionsRefs = false, feedbackEntriesRefs = false}) {
+              ({
+                locationId = false,
+                detectionsRefs = false,
+                feedbackEntriesRefs = false,
+                remindersRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (detectionsRefs) db.detections,
                     if (feedbackEntriesRefs) db.feedbackEntries,
+                    if (remindersRefs) db.reminders,
                   ],
-                  addJoins: null,
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (locationId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.locationId,
+                            referencedTable: $$ScansTableReferences
+                                ._locationIdTable(db),
+                            referencedColumn: $$ScansTableReferences
+                                ._locationIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (detectionsRefs)
@@ -2281,6 +3441,26 @@ class $$ScansTableTableManager
                           referencedColumn: 'scan_id',
                           typedResults: items,
                         ),
+                      if (remindersRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ScanRow,
+                          $ScansTable,
+                          ReminderRow,
+                          $RemindersTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ScansTableReferences
+                              ._remindersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ScansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).remindersRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'scan_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2301,7 +3481,12 @@ typedef $$ScansTableProcessedTableManager =
       $$ScansTableUpdateCompanionBuilder,
       (ScanRow, $$ScansTableReferences),
       ScanRow,
-      PrefetchHooks Function({bool detectionsRefs, bool feedbackEntriesRefs})
+      PrefetchHooks Function({
+        bool locationId,
+        bool detectionsRefs,
+        bool feedbackEntriesRefs,
+        bool remindersRefs,
+      })
     >;
 typedef $$DetectionsTableCreateCompanionBuilder = DetectionsCompanion Function({
   Value<int> id,
@@ -3005,14 +4190,306 @@ typedef $$FeedbackEntriesTableProcessedTableManager =
       FeedbackRow,
       PrefetchHooks Function({bool scanId})
     >;
+typedef $$RemindersTableCreateCompanionBuilder = RemindersCompanion Function({
+  Value<int> id,
+  required int scanId,
+  required int fireAt,
+  Value<bool> done,
+});
+typedef $$RemindersTableUpdateCompanionBuilder = RemindersCompanion Function({
+  Value<int> id,
+  Value<int> scanId,
+  Value<int> fireAt,
+  Value<bool> done,
+});
+
+final class $$RemindersTableReferences
+    extends BaseReferences<_$AppDatabase, $RemindersTable, ReminderRow> {
+  $$RemindersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ScansTable _scanIdTable(_$AppDatabase db) =>
+      db.scans.createAlias('reminders__scan_id__scans__id');
+
+  $$ScansTableProcessedTableManager get scanId {
+    final $_column = $_itemColumn<int>('scan_id')!;
+
+    final manager = $$ScansTableTableManager(
+      $_db,
+      $_db.scans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_scanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RemindersTableFilterComposer
+    extends Composer<_$AppDatabase, $RemindersTable> {
+  $$RemindersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fireAt => $composableBuilder(
+    column: $table.fireAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get done => $composableBuilder(
+    column: $table.done,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ScansTableFilterComposer get scanId {
+    final $$ScansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.scanId,
+      referencedTable: $db.scans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScansTableFilterComposer(
+            $db: $db,
+            $table: $db.scans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RemindersTableOrderingComposer
+    extends Composer<_$AppDatabase, $RemindersTable> {
+  $$RemindersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fireAt => $composableBuilder(
+    column: $table.fireAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get done => $composableBuilder(
+    column: $table.done,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ScansTableOrderingComposer get scanId {
+    final $$ScansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.scanId,
+      referencedTable: $db.scans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScansTableOrderingComposer(
+            $db: $db,
+            $table: $db.scans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RemindersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RemindersTable> {
+  $$RemindersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get fireAt =>
+      $composableBuilder(column: $table.fireAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get done =>
+      $composableBuilder(column: $table.done, builder: (column) => column);
+
+  $$ScansTableAnnotationComposer get scanId {
+    final $$ScansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.scanId,
+      referencedTable: $db.scans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.scans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RemindersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RemindersTable,
+          ReminderRow,
+          $$RemindersTableFilterComposer,
+          $$RemindersTableOrderingComposer,
+          $$RemindersTableAnnotationComposer,
+          $$RemindersTableCreateCompanionBuilder,
+          $$RemindersTableUpdateCompanionBuilder,
+          (ReminderRow, $$RemindersTableReferences),
+          ReminderRow,
+          PrefetchHooks Function({bool scanId})
+        > {
+  $$RemindersTableTableManager(_$AppDatabase db, $RemindersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RemindersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RemindersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RemindersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> scanId = const Value.absent(),
+                Value<int> fireAt = const Value.absent(),
+                Value<bool> done = const Value.absent(),
+              }) => RemindersCompanion(
+                id: id,
+                scanId: scanId,
+                fireAt: fireAt,
+                done: done,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int scanId,
+                required int fireAt,
+                Value<bool> done = const Value.absent(),
+              }) => RemindersCompanion.insert(
+                id: id,
+                scanId: scanId,
+                fireAt: fireAt,
+                done: done,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RemindersTable, ReminderRow>(table),
+                  $$RemindersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({scanId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (scanId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.scanId,
+                        referencedTable: $$RemindersTableReferences
+                            ._scanIdTable(db),
+                        referencedColumn: $$RemindersTableReferences
+                            ._scanIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RemindersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RemindersTable,
+      ReminderRow,
+      $$RemindersTableFilterComposer,
+      $$RemindersTableOrderingComposer,
+      $$RemindersTableAnnotationComposer,
+      $$RemindersTableCreateCompanionBuilder,
+      $$RemindersTableUpdateCompanionBuilder,
+      (ReminderRow, $$RemindersTableReferences),
+      ReminderRow,
+      PrefetchHooks Function({bool scanId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
+  $$LocationsTableTableManager get locations =>
+      $$LocationsTableTableManager(_db, _db.locations);
   $$ScansTableTableManager get scans =>
       $$ScansTableTableManager(_db, _db.scans);
   $$DetectionsTableTableManager get detections =>
       $$DetectionsTableTableManager(_db, _db.detections);
   $$FeedbackEntriesTableTableManager get feedbackEntries =>
       $$FeedbackEntriesTableTableManager(_db, _db.feedbackEntries);
+  $$RemindersTableTableManager get reminders =>
+      $$RemindersTableTableManager(_db, _db.reminders);
 }

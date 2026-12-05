@@ -15,6 +15,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get appTitle => 'tomasick';
 
   @override
+  String get navHome => 'Beranda';
+
+  @override
   String get navHistory => 'Riwayat';
 
   @override
@@ -22,6 +25,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get navEncyclopedia => 'Ensiklopedia';
+
+  @override
+  String get navAbout => 'Tentang';
 
   @override
   String get navScanSemantic => 'Buka layar pemindai daun tomat';
@@ -640,7 +646,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get aboutOfflineModeLabel => 'Mode kerja';
 
   @override
-  String get aboutOfflineModeValue => '100% offline tanpa internet';
+  String get aboutOfflineModeValue =>
+      'Offline penuh untuk scan; cuaca opsional saat online';
+
+  @override
+  String get aboutWeatherPrivacyLabel => 'Privasi cuaca';
+
+  @override
+  String get aboutWeatherPrivacyValue =>
+      'Hanya lokasi kasar (~1 km) atau kota pilihan yang dikirim ke Open-Meteo.';
 
   @override
   String get aboutDisclaimerTitle => 'Alat bantu pengenalan awal';
@@ -676,5 +690,398 @@ class AppLocalizationsId extends AppLocalizations {
       'Huruf antarmuka memakai Plus Jakarta Sans di bawah lisensi SIL OFL 1.1.';
 
   @override
+  String get aboutLicenseOpenMeteo =>
+      'Weather data by Open-Meteo.com (CC BY 4.0) digunakan saat fitur risiko cuaca aktif.';
+
+  @override
   String get aboutViewLicensesButton => 'Lihat lisensi pustaka';
+
+  @override
+  String get locationChipNone => 'Tambah lokasi';
+
+  @override
+  String locationChipValue(String name) {
+    return 'Lokasi: $name';
+  }
+
+  @override
+  String get locationFilterAll => 'Semua';
+
+  @override
+  String get locationFilterNone => 'Tanpa lokasi';
+
+  @override
+  String get locationSheetTitle => 'Pilih lokasi tanaman';
+
+  @override
+  String get locationSheetSubtitle =>
+      'Tandai bedeng, pot, atau area kebun agar mudah dipantau.';
+
+  @override
+  String get locationCreateLabel => 'Buat lokasi baru';
+
+  @override
+  String get locationCreateHint => 'Contoh: Bedeng A atau Pot 1';
+
+  @override
+  String get locationCreateButton => 'Tambah';
+
+  @override
+  String get locationRenameTooltip => 'Ubah nama lokasi';
+
+  @override
+  String get locationDeleteTooltip => 'Hapus lokasi';
+
+  @override
+  String get locationRenameTitle => 'Ubah nama lokasi';
+
+  @override
+  String get locationRenameConfirm => 'Simpan';
+
+  @override
+  String get locationDeleteTitle => 'Hapus lokasi ini?';
+
+  @override
+  String locationDeleteBody(String name) {
+    return 'Lokasi $name akan dihapus. Riwayat scan tetap ada dan berubah menjadi Tanpa lokasi.';
+  }
+
+  @override
+  String get locationDeleteConfirm => 'Hapus';
+
+  @override
+  String get locationEmptyValidation => 'Nama lokasi tidak boleh kosong.';
+
+  @override
+  String get locationTooLongValidation => 'Nama lokasi maksimal 40 karakter.';
+
+  @override
+  String get locationDuplicateValidation => 'Nama lokasi sudah dipakai.';
+
+  @override
+  String get locationSavedSnack => 'Lokasi diperbarui.';
+
+  @override
+  String get locationSaveErrorSnack => 'Lokasi gagal disimpan. Coba lagi.';
+
+  @override
+  String get locationCloseSemantic => 'Tutup pilihan lokasi';
+
+  @override
+  String get dashboardTitle => 'Beranda';
+
+  @override
+  String get dashboardSubtitle => 'Ringkasan kondisi daun tomat Anda.';
+
+  @override
+  String get dashboardEmptyTitle => 'Belum ada scan';
+
+  @override
+  String get dashboardEmptyBody =>
+      'Coba foto daun pertamamu untuk memantau kesehatan tanaman di kebun.';
+
+  @override
+  String get dashboardEmptyScanButton => 'Scan daun sekarang';
+
+  @override
+  String get dashboardLocationEmptyTitle => 'Belum ada scan di lokasi ini';
+
+  @override
+  String get dashboardLocationEmptyBody =>
+      'Pilih lokasi lain atau mulai scan baru untuk area ini.';
+
+  @override
+  String get dashboardShowAllLocations => 'Lihat semua lokasi';
+
+  @override
+  String get dashboardHealthTitle => 'Kesehatan tanaman';
+
+  @override
+  String dashboardHealthSummary(int healthy, int sick, int total) {
+    return '$healthy sehat, $sick perlu dicek dari $total scan';
+  }
+
+  @override
+  String get dashboardHealthHealthyLabel => 'Sehat';
+
+  @override
+  String get dashboardHealthSickLabel => 'Perlu dicek';
+
+  @override
+  String dashboardHealthTotalLabel(int count) {
+    return '$count scan';
+  }
+
+  @override
+  String dashboardHealthDonutSemantic(int percent) {
+    return '$percent persen scan menunjukkan daun sehat';
+  }
+
+  @override
+  String get dashboardLatestTitle => 'Scan terakhir';
+
+  @override
+  String get dashboardLatestTreatButton => 'Lihat penanganan';
+
+  @override
+  String get dashboardLatestCareButton => 'Tips perawatan';
+
+  @override
+  String get dashboardLatestOpenSemantic => 'Buka detail scan terakhir';
+
+  @override
+  String get dashboardAttentionTitle => 'Perlu perhatian';
+
+  @override
+  String get dashboardAttentionSeeAll => 'Lihat semua';
+
+  @override
+  String get dashboardAttentionEmptyTitle => 'Tidak ada yang perlu ditangani';
+
+  @override
+  String get dashboardAttentionEmptyBody =>
+      'Belum ada gejala berat yang menunggu tindak lanjut.';
+
+  @override
+  String get dashboardMarkHandledButton => 'Tandai ditangani';
+
+  @override
+  String get dashboardRescanButton => 'Scan ulang';
+
+  @override
+  String get dashboardMarkedHandledSnack => 'Scan ditandai sudah ditangani.';
+
+  @override
+  String get dashboardUndoButton => 'Batalkan';
+
+  @override
+  String get dashboardHandledActionError =>
+      'Status penanganan gagal diperbarui.';
+
+  @override
+  String get dashboardTrendTitle => 'Tren 7 hari';
+
+  @override
+  String get dashboardTrendSubtitle =>
+      'Jumlah scan harian di zona waktu perangkat.';
+
+  @override
+  String dashboardTrendSemantic(int healthy, int sick) {
+    return 'Grafik tren 7 hari: $healthy scan sehat dan $sick scan perlu dicek.';
+  }
+
+  @override
+  String get dashboardTopDiseasesTitle => 'Penyakit paling sering';
+
+  @override
+  String dashboardTopDiseasesCount(int count) {
+    return '$count kali';
+  }
+
+  @override
+  String get dashboardDailyTipTitle => 'Tips hari ini';
+
+  @override
+  String get dashboardTipCategoryPhoto => 'Tips foto';
+
+  @override
+  String get dashboardTipCategoryCare => 'Tips perawatan';
+
+  @override
+  String get dashboardQuickActionsTitle => 'Aksi cepat';
+
+  @override
+  String get dashboardQuickScanButton => 'Scan';
+
+  @override
+  String get dashboardQuickGalleryButton => 'Galeri';
+
+  @override
+  String get historyFilterNeedsAttention => 'Perlu ditangani';
+
+  @override
+  String get historyFilterEmptyAttentionTitle =>
+      'Tidak ada yang perlu ditangani';
+
+  @override
+  String get historyFilterEmptyLocationTitle =>
+      'Belum ada riwayat untuk filter ini';
+
+  @override
+  String historyHandledBadge(String date) {
+    return 'Sudah ditangani · $date';
+  }
+
+  @override
+  String get historyMarkHandledButton => 'Tandai sudah ditangani';
+
+  @override
+  String get historyUnmarkHandledButton => 'Batalkan tanda ditangani';
+
+  @override
+  String get historyUnmarkedHandledSnack => 'Tanda ditangani dibatalkan.';
+
+  @override
+  String get reminderCardTitle => 'Ingatkan cek ulang dalam';
+
+  @override
+  String reminderDayOption(int days) {
+    return '$days hari';
+  }
+
+  @override
+  String get reminderScheduleButton => 'Pasang pengingat';
+
+  @override
+  String reminderScheduledTitle(int days) {
+    return 'Pengingat dipasang untuk $days hari lagi';
+  }
+
+  @override
+  String get reminderActiveTitle => 'Pengingat cek ulang aktif';
+
+  @override
+  String get reminderCancelButton => 'Batalkan';
+
+  @override
+  String get reminderPermissionDisabled => 'Notifikasi mati.';
+
+  @override
+  String get reminderOpenSettings => 'Buka pengaturan';
+
+  @override
+  String get reminderNotificationTitle => 'Waktunya cek ulang daun tomat';
+
+  @override
+  String reminderNotificationBody(String diseaseName) {
+    return 'Periksa kembali gejala $diseaseName pada tanamanmu.';
+  }
+
+  @override
+  String get reminderScheduleError => 'Gagal memasang pengingat.';
+
+  @override
+  String get weatherAttribution => 'Weather data by Open-Meteo.com';
+
+  @override
+  String get weatherForecastBadge => 'Perkiraan';
+
+  @override
+  String get weatherCardTitle => 'Risiko cuaca';
+
+  @override
+  String get weatherSetupTitle => 'Lihat risiko cuaca di tempatmu';
+
+  @override
+  String get weatherSetupSubtitle =>
+      'Pantau kelembapan dan hujan 3 hari ke depan tanpa lokasi presisi.';
+
+  @override
+  String get weatherAutoDetectButton => 'Deteksi lokasi';
+
+  @override
+  String get weatherManualCityButton => 'Pilih kota';
+
+  @override
+  String get weatherAutoLocationLabel => 'Lokasi saat ini';
+
+  @override
+  String get weatherChangeLocationButton => 'Ganti';
+
+  @override
+  String get weatherRiskLow => 'Rendah';
+
+  @override
+  String get weatherRiskMedium => 'Sedang';
+
+  @override
+  String get weatherRiskHigh => 'Tinggi';
+
+  @override
+  String get weatherReasonHigh =>
+      'Kelembapan tinggi dan hujan berturut-turut mendukung perkembangan jamur daun.';
+
+  @override
+  String get weatherReasonMediumBoth =>
+      'Kelembapan cukup tinggi disertai hujan meningkatkan peluang infeksi ringan sampai sedang.';
+
+  @override
+  String get weatherReasonMediumHumidity =>
+      'Kelembapan udara cukup tinggi dalam beberapa hari ke depan.';
+
+  @override
+  String get weatherReasonMediumRain =>
+      'Hujan beberapa hari ke depan dapat memicu percikan spora pada daun.';
+
+  @override
+  String get weatherReasonLow =>
+      'Kondisi 3 hari ke depan cenderung stabil dan tidak terlalu lembap.';
+
+  @override
+  String weatherMetricsSummary(int humidity, int rainDays) {
+    return 'Kelembapan maks $humidity% · $rainDays hari hujan';
+  }
+
+  @override
+  String get weatherRelatedDiseasesLabel => 'Waspadai:';
+
+  @override
+  String weatherStaleUpdatedHours(int hours) {
+    return 'Diperbarui $hours jam lalu';
+  }
+
+  @override
+  String get weatherStaleUpdatedRecent => 'Diperbarui kurang dari 1 jam lalu';
+
+  @override
+  String get weatherSheetTitle => 'Lokasi cuaca';
+
+  @override
+  String get weatherSheetSubtitle =>
+      'Deteksi posisi kasar atau cari nama kota. Kamu bisa berganti kapan saja.';
+
+  @override
+  String get weatherAutoSectionTitle => 'Deteksi otomatis (lokasi kasar)';
+
+  @override
+  String get weatherAutoSectionBody =>
+      'Memakai perkiraan lokasi (~1 km) tanpa GPS presisi.';
+
+  @override
+  String get weatherAutoNowButton => 'Gunakan lokasi otomatis';
+
+  @override
+  String get weatherManualSectionTitle => 'Pilih kota manual';
+
+  @override
+  String get weatherManualSearchHint =>
+      'Cari kota atau kabupaten (mis. Bandung)';
+
+  @override
+  String get weatherManualSearchButton => 'Cari';
+
+  @override
+  String get weatherManualEmptyResults =>
+      'Kota tidak ditemukan. Coba nama lain.';
+
+  @override
+  String get weatherPermissionDenied =>
+      'Izin lokasi ditolak. Coba lagi atau pilih kota manual.';
+
+  @override
+  String get weatherPermissionPermanent =>
+      'Izin lokasi diblokir di pengaturan.';
+
+  @override
+  String get weatherServiceDisabled => 'Layanan lokasi perangkat belum aktif.';
+
+  @override
+  String get weatherLocationUnavailable =>
+      'Gagal mengambil perkiraan lokasi saat ini.';
+
+  @override
+  String get weatherOpenAppSettings => 'Buka pengaturan';
+
+  @override
+  String get weatherOpenLocationSettings => 'Aktifkan lokasi';
 }

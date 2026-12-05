@@ -1,9 +1,11 @@
 {
   "@@locale": "id",
   "appTitle": "tomasick",
+  "navHome": "Beranda",
   "navHistory": "Riwayat",
   "navScan": "Scan",
   "navEncyclopedia": "Ensiklopedia",
+  "navAbout": "Tentang",
   "navScanSemantic": "Buka layar pemindai daun tomat",
 
   "classBacterialSpot": "Bercak bakteri",
@@ -322,7 +324,9 @@
   "aboutAppVersionLabel": "Versi aplikasi",
   "aboutModelVersionLabel": "Versi model",
   "aboutOfflineModeLabel": "Mode kerja",
-  "aboutOfflineModeValue": "100% offline tanpa internet",
+  "aboutOfflineModeValue": "Offline penuh untuk scan; cuaca opsional saat online",
+  "aboutWeatherPrivacyLabel": "Privasi cuaca",
+  "aboutWeatherPrivacyValue": "Hanya lokasi kasar (~1 km) atau kota pilihan yang dikirim ke Open-Meteo.",
   "aboutDisclaimerTitle": "Alat bantu pengenalan awal",
   "aboutDisclaimerBody": "tomasick membantu mengenali gejala daun tomat lebih cepat, bukan diagnosis pasti atau pengganti saran penyuluh pertanian setempat.",
   "aboutModelSectionTitle": "Model dan dataset",
@@ -332,5 +336,228 @@
   "aboutLicenseSectionTitle": "Lisensi dan atribusi",
   "aboutLicenseUltralytics": "Mesin deteksi Ultralytics YOLO dan plugin ultralytics_yolo berlisensi AGPL-3.0.",
   "aboutLicenseFont": "Huruf antarmuka memakai Plus Jakarta Sans di bawah lisensi SIL OFL 1.1.",
-  "aboutViewLicensesButton": "Lihat lisensi pustaka"
+  "aboutLicenseOpenMeteo": "Weather data by Open-Meteo.com (CC BY 4.0) digunakan saat fitur risiko cuaca aktif.",
+  "aboutViewLicensesButton": "Lihat lisensi pustaka",
+
+  "locationChipNone": "Tambah lokasi",
+  "locationChipValue": "Lokasi: {name}",
+  "@locationChipValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locationFilterAll": "Semua",
+  "locationFilterNone": "Tanpa lokasi",
+  "locationSheetTitle": "Pilih lokasi tanaman",
+  "locationSheetSubtitle": "Tandai bedeng, pot, atau area kebun agar mudah dipantau.",
+  "locationCreateLabel": "Buat lokasi baru",
+  "locationCreateHint": "Contoh: Bedeng A atau Pot 1",
+  "locationCreateButton": "Tambah",
+  "locationRenameTooltip": "Ubah nama lokasi",
+  "locationDeleteTooltip": "Hapus lokasi",
+  "locationRenameTitle": "Ubah nama lokasi",
+  "locationRenameConfirm": "Simpan",
+  "locationDeleteTitle": "Hapus lokasi ini?",
+  "locationDeleteBody": "Lokasi {name} akan dihapus. Riwayat scan tetap ada dan berubah menjadi Tanpa lokasi.",
+  "@locationDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locationDeleteConfirm": "Hapus",
+  "locationEmptyValidation": "Nama lokasi tidak boleh kosong.",
+  "locationTooLongValidation": "Nama lokasi maksimal 40 karakter.",
+  "locationDuplicateValidation": "Nama lokasi sudah dipakai.",
+  "locationSavedSnack": "Lokasi diperbarui.",
+  "locationSaveErrorSnack": "Lokasi gagal disimpan. Coba lagi.",
+  "locationCloseSemantic": "Tutup pilihan lokasi",
+
+  "dashboardTitle": "Beranda",
+  "dashboardSubtitle": "Ringkasan kondisi daun tomat Anda.",
+  "dashboardEmptyTitle": "Belum ada scan",
+  "dashboardEmptyBody": "Coba foto daun pertamamu untuk memantau kesehatan tanaman di kebun.",
+  "dashboardEmptyScanButton": "Scan daun sekarang",
+  "dashboardLocationEmptyTitle": "Belum ada scan di lokasi ini",
+  "dashboardLocationEmptyBody": "Pilih lokasi lain atau mulai scan baru untuk area ini.",
+  "dashboardShowAllLocations": "Lihat semua lokasi",
+  "dashboardHealthTitle": "Kesehatan tanaman",
+  "dashboardHealthSummary": "{healthy} sehat, {sick} perlu dicek dari {total} scan",
+  "@dashboardHealthSummary": {
+    "placeholders": {
+      "healthy": {
+        "type": "int"
+      },
+      "sick": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardHealthHealthyLabel": "Sehat",
+  "dashboardHealthSickLabel": "Perlu dicek",
+  "dashboardHealthTotalLabel": "{count} scan",
+  "@dashboardHealthTotalLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardHealthDonutSemantic": "{percent} persen scan menunjukkan daun sehat",
+  "@dashboardHealthDonutSemantic": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardLatestTitle": "Scan terakhir",
+  "dashboardLatestTreatButton": "Lihat penanganan",
+  "dashboardLatestCareButton": "Tips perawatan",
+  "dashboardLatestOpenSemantic": "Buka detail scan terakhir",
+  "dashboardAttentionTitle": "Perlu perhatian",
+  "dashboardAttentionSeeAll": "Lihat semua",
+  "dashboardAttentionEmptyTitle": "Tidak ada yang perlu ditangani",
+  "dashboardAttentionEmptyBody": "Belum ada gejala berat yang menunggu tindak lanjut.",
+  "dashboardMarkHandledButton": "Tandai ditangani",
+  "dashboardRescanButton": "Scan ulang",
+  "dashboardMarkedHandledSnack": "Scan ditandai sudah ditangani.",
+  "dashboardUndoButton": "Batalkan",
+  "dashboardHandledActionError": "Status penanganan gagal diperbarui.",
+  "dashboardTrendTitle": "Tren 7 hari",
+  "dashboardTrendSubtitle": "Jumlah scan harian di zona waktu perangkat.",
+  "dashboardTrendSemantic": "Grafik tren 7 hari: {healthy} scan sehat dan {sick} scan perlu dicek.",
+  "@dashboardTrendSemantic": {
+    "placeholders": {
+      "healthy": {
+        "type": "int"
+      },
+      "sick": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardTopDiseasesTitle": "Penyakit paling sering",
+  "dashboardTopDiseasesCount": "{count} kali",
+  "@dashboardTopDiseasesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardDailyTipTitle": "Tips hari ini",
+  "dashboardTipCategoryPhoto": "Tips foto",
+  "dashboardTipCategoryCare": "Tips perawatan",
+  "dashboardQuickActionsTitle": "Aksi cepat",
+  "dashboardQuickScanButton": "Scan",
+  "dashboardQuickGalleryButton": "Galeri",
+
+  "historyFilterNeedsAttention": "Perlu ditangani",
+  "historyFilterEmptyAttentionTitle": "Tidak ada yang perlu ditangani",
+  "historyFilterEmptyLocationTitle": "Belum ada riwayat untuk filter ini",
+  "historyHandledBadge": "Sudah ditangani · {date}",
+  "@historyHandledBadge": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "historyMarkHandledButton": "Tandai sudah ditangani",
+  "historyUnmarkHandledButton": "Batalkan tanda ditangani",
+  "historyUnmarkedHandledSnack": "Tanda ditangani dibatalkan.",
+
+  "reminderCardTitle": "Ingatkan cek ulang dalam",
+  "reminderDayOption": "{days} hari",
+  "@reminderDayOption": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderScheduleButton": "Pasang pengingat",
+  "reminderScheduledTitle": "Pengingat dipasang untuk {days} hari lagi",
+  "@reminderScheduledTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderActiveTitle": "Pengingat cek ulang aktif",
+  "reminderCancelButton": "Batalkan",
+  "reminderPermissionDisabled": "Notifikasi mati.",
+  "reminderOpenSettings": "Buka pengaturan",
+  "reminderNotificationTitle": "Waktunya cek ulang daun tomat",
+  "reminderNotificationBody": "Periksa kembali gejala {diseaseName} pada tanamanmu.",
+  "@reminderNotificationBody": {
+    "placeholders": {
+      "diseaseName": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderScheduleError": "Gagal memasang pengingat.",
+
+  "weatherAttribution": "Weather data by Open-Meteo.com",
+  "weatherForecastBadge": "Perkiraan",
+  "weatherCardTitle": "Risiko cuaca",
+  "weatherSetupTitle": "Lihat risiko cuaca di tempatmu",
+  "weatherSetupSubtitle": "Pantau kelembapan dan hujan 3 hari ke depan tanpa lokasi presisi.",
+  "weatherAutoDetectButton": "Deteksi lokasi",
+  "weatherManualCityButton": "Pilih kota",
+  "weatherAutoLocationLabel": "Lokasi saat ini",
+  "weatherChangeLocationButton": "Ganti",
+  "weatherRiskLow": "Rendah",
+  "weatherRiskMedium": "Sedang",
+  "weatherRiskHigh": "Tinggi",
+  "weatherReasonHigh": "Kelembapan tinggi dan hujan berturut-turut mendukung perkembangan jamur daun.",
+  "weatherReasonMediumBoth": "Kelembapan cukup tinggi disertai hujan meningkatkan peluang infeksi ringan sampai sedang.",
+  "weatherReasonMediumHumidity": "Kelembapan udara cukup tinggi dalam beberapa hari ke depan.",
+  "weatherReasonMediumRain": "Hujan beberapa hari ke depan dapat memicu percikan spora pada daun.",
+  "weatherReasonLow": "Kondisi 3 hari ke depan cenderung stabil dan tidak terlalu lembap.",
+  "weatherMetricsSummary": "Kelembapan maks {humidity}% · {rainDays} hari hujan",
+  "@weatherMetricsSummary": {
+    "placeholders": {
+      "humidity": {
+        "type": "int"
+      },
+      "rainDays": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherRelatedDiseasesLabel": "Waspadai:",
+  "weatherStaleUpdatedHours": "Diperbarui {hours} jam lalu",
+  "@weatherStaleUpdatedHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherStaleUpdatedRecent": "Diperbarui kurang dari 1 jam lalu",
+  "weatherSheetTitle": "Lokasi cuaca",
+  "weatherSheetSubtitle": "Deteksi posisi kasar atau cari nama kota. Kamu bisa berganti kapan saja.",
+  "weatherAutoSectionTitle": "Deteksi otomatis (lokasi kasar)",
+  "weatherAutoSectionBody": "Memakai perkiraan lokasi (~1 km) tanpa GPS presisi.",
+  "weatherAutoNowButton": "Gunakan lokasi otomatis",
+  "weatherManualSectionTitle": "Pilih kota manual",
+  "weatherManualSearchHint": "Cari kota atau kabupaten (mis. Bandung)",
+  "weatherManualSearchButton": "Cari",
+  "weatherManualEmptyResults": "Kota tidak ditemukan. Coba nama lain.",
+  "weatherPermissionDenied": "Izin lokasi ditolak. Coba lagi atau pilih kota manual.",
+  "weatherPermissionPermanent": "Izin lokasi diblokir di pengaturan.",
+  "weatherServiceDisabled": "Layanan lokasi perangkat belum aktif.",
+  "weatherLocationUnavailable": "Gagal mengambil perkiraan lokasi saat ini.",
+  "weatherOpenAppSettings": "Buka pengaturan",
+  "weatherOpenLocationSettings": "Aktifkan lokasi"
 }

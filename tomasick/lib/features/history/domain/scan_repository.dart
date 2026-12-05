@@ -27,4 +27,13 @@ abstract class ScanRepository {
 
   /// Removes unreferenced image/thumbnail files on disk (`DATA-MODEL.md` §2).
   Future<Result<int, Failure>> cleanupOrphanFiles();
+
+  /// Marks scan [scanId] as handled (`FR-26`).
+  Future<Result<void, Failure>> markHandled(int scanId, {DateTime? handledAt});
+
+  /// Clears handled status for scan [scanId] (`FR-26`).
+  Future<Result<void, Failure>> unmarkHandled(int scanId);
+
+  /// Assigns or clears the optional location/bed tag for [scanId] (`FR-29`).
+  Future<Result<void, Failure>> setLocation(int scanId, int? locationId);
 }

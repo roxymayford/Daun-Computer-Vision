@@ -4,7 +4,7 @@
 |---|---|
 | Tujuan | Sumber kebenaran kebutuhan produk tomasick (MVP) |
 | Status | final |
-| Versi | 1.0 (2026-12-05) |
+| Versi | 1.1 (2026-12-05) |
 | Dirujuk | `../../README.md`, `../../ml/docs/experiments.md` |
 
 > Jika ada konflik antar dokumen, PRD menang.
@@ -13,7 +13,7 @@
 
 - Penyakit daun tomat (bercak, hawar, virus, tungau) menurunkan hasil panen. Petani sering terlambat atau salah mengenali penyakitnya.
 - Akses ke penyuluh terbatas dan sinyal di lahan sering tidak stabil, sehingga solusi berbasis cloud tidak andal.
-- Model YOLO26n (10 kelas) sudah dilatih dan diekspor ke LiteRT (`best.tflite`, 2.69 MB). Yang belum ada: aplikasi Android yang menjalankannya **offline** dan memberi tahu pengguna **harus berbuat apa**.
+- Model YOLO26n (10 kelas) sudah dilatih dan diekspor ke LiteRT (`best.tflite`, 2.69 MB). Yang belum ada: aplikasi Android yang menjalankannya **offline-first** dan memberi tahu pengguna **harus berbuat apa**.
 - Konteks: proyek tugas, didistribusikan sebagai APK universal.
 
 ## 2. Target pengguna dan skenario
@@ -39,7 +39,7 @@
 
 ## 4. Scope MVP
 
-Fitur inti: live detection + bounding box, mode foto (capture & galeri), info penyakit + penanganan, penanganan ketidakpastian, panduan foto, riwayat scan lokal, feedback "hasil salah?" + ekspor manual.
+Fitur inti: Dashboard Beranda ringkasan kebun, live detection + bounding box, mode foto (capture & galeri), info penyakit + penanganan, penanganan ketidakpastian, panduan foto, riwayat scan lokal dengan label lokasi/bedeng, pengingat tindak lanjut lokal, feedback "hasil salah?" + ekspor manual, serta kartu risiko cuaca opsional saat online.
 
 ### Non-goals (ditunda / tidak dikerjakan)
 
@@ -47,8 +47,9 @@ Fitur inti: live detection + bounding box, mode foto (capture & galeri), info pe
 |---|---|
 | Contour / segmentasi | Butuh label polygon + model `-seg` |
 | Kelas "bukan daun tomat" / model gatekeeper | Butuh retrain; masuk backlog |
-| Akun / login, cloud, sinkronisasi, upload otomatis | App 100% offline, tanpa izin `INTERNET` |
-| Lokasi GPS pada riwayat | Izin minimal (kamera saja) |
+| Akun / login, cloud, sinkronisasi, upload otomatis | Data pengguna tetap lokal di perangkat; tidak ada backend |
+| Notifikasi push berbasis server / FCM untuk peringatan cuaca | Butuh backend |
+| Prediksi penyakit berbasis ML dari data cuaca | Cuaca hanya memakai aturan ambang sederhana berlabel "Perkiraan" |
 | Bahasa Inggris | MVP Indonesia saja (teks sudah lewat l10n/ARB) |
 | Update model OTA | Offline; model dibundel di APK |
 | iOS | Target hanya Android |
@@ -58,7 +59,7 @@ Fitur inti: live detection + bounding box, mode foto (capture & galeri), info pe
 
 | ID | Requirement | Prioritas |
 |---|---|---|
-| FR-01 | App membuka langsung ke layar kamera (tab Scan) setelah onboarding pertama selesai | Must |
+| FR-01 | App membuka langsung ke Dashboard Beranda setelah onboarding pertama selesai (diperbarui M6 dari layar Scan) | Must |
 | FR-02 | Live detection: preview kamera dengan bounding box, nama kelas (Indonesia), dan confidence per kotak | Must |
 | FR-03 | Inference live dibatasi maks. 10 FPS dan dihentikan saat layar Scan tidak aktif / app di background | Must |
 | FR-04 | Panel ringkas live menampilkan kelas dominan yang distabilkan (mayoritas ± 1 detik terakhir) | Must |
@@ -80,22 +81,30 @@ Fitur inti: live detection + bounding box, mode foto (capture & galeri), info pe
 | FR-20 | Ekspor feedback manual: ZIP (foto + JSON) dibagikan via share sheet Android atas inisiatif pengguna | Should |
 | FR-21 | Tab Ensiklopedia: daftar 10 kelas, buka Info Penyakit tanpa scan | Should |
 | FR-22 | Penanganan izin kamera ditolak: penjelasan + tombol buka pengaturan; galeri tetap bisa dipakai | Must |
-| FR-23 | Navigasi bawah 3 tab: Scan, Riwayat, Ensiklopedia | Must |
-| FR-24 | Layar Tentang: versi app, versi model, disclaimer, lisensi (termasuk AGPL-3.0 Ultralytics), sumber dataset | Could |
+| FR-23 | Navigasi bawah 4 tab + FAB Scan tengah: Beranda, Riwayat, Scan (FAB), Ensiklopedia, Tentang (diperbarui M6) | Must |
+| FR-24 | Layar Tentang: versi app, versi model, disclaimer, lisensi (termasuk AGPL-3.0 Ultralytics), sumber dataset, info privasi cuaca | Could |
+| FR-25 | Dashboard Beranda (`SCR-12`): ringkasan sehat vs perlu dicek, scan terakhir, daftar Perlu perhatian, penyakit tersering, Quick Action Scan & Galeri, dan empty state user baru | Must |
+| FR-26 | Tandai scan severity Tinggi sudah ditangani (`handled_at`), hilang dari daftar Perlu perhatian di Beranda (bisa di-undo), dan sinkron di detail riwayat | Must |
+| FR-27 | Tren 7 hari: bar chart harian scan sehat vs perlu dicek di zona waktu perangkat, termasuk hari kosong | Should |
+| FR-28 | Tips hari ini: satu tips foto atau perawatan berganti per hari secara deterministik dari aset lokal | Should |
+| FR-29 | Label lokasi/bedeng pada scan (pilih yang ada / buat baru) dan filter chip lokasi di Beranda (Semua, tiap lokasi, Tanpa lokasi) | Should |
+| FR-30 | Pengingat tindak lanjut lewat notifikasi lokal (`1`/`3`/`7` hari untuk scan Sedang/Tinggi), buka Beranda dengan sorotan item saat di-tap | Should |
+| FR-31 | Kartu risiko cuaca opsional saat online (Open-Meteo, TTL cache 2 jam, label "Perkiraan", atribusi Open-Meteo.com), dengan pilihan deteksi lokasi kasar atau pilih kota manual yang bisa diganti kapan saja; tersembunyi bila offline tanpa cache | Should |
+| FR-32 | Ikon aplikasi kustom adaptive + monochrome Android 13+ dan label launcher `Tomasick` | Must |
 
 ## 6. Non-Functional Requirements
 
 | ID | Requirement | Prioritas |
 |---|---|---|
-| NFR-01 | 100% offline; manifest tidak meminta izin `INTERNET` | Must |
-| NFR-02 | Izin runtime hanya kamera (galeri via Android Photo Picker, tanpa izin storage bila memungkinkan) | Must |
+| NFR-01 | Offline-first, online opsional: semua fitur inti (scan, hasil, info penyakit, riwayat, Dashboard selain cuaca, ekspor ZIP) berjalan tanpa internet. Internet hanya dipakai untuk kartu risiko cuaca Open-Meteo; kondisi offline atau request gagal tidak menimbulkan error atau memblokir alur | Must |
+| NFR-02 | Izin kamera wajib untuk scan live (galeri via Photo Picker tanpa izin storage). Izin lokasi kasar (`ACCESS_COARSE_LOCATION`) dan notifikasi (`POST_NOTIFICATIONS`) bersifat opsional, diminta hanya saat pengguna memakai fiturnya, dengan fallback manual / tanpa dialog berulang | Must |
 | NFR-03 | Performa sesuai G-01..G-04 di Poco M5 | Must |
 | NFR-04 | minSdk 24 (Android 7.0), targetSdk sesuai syarat terbaru | Must |
 | NFR-05 | APK release universal (semua ABI), ≤ 80 MB, ditandatangani | Must |
 | NFR-06 | Bahasa UI Indonesia; semua teks UI lewat file ARB (l10n) | Must |
 | NFR-07 | Inference tidak memblokir UI thread (tidak ada jank saat scan) | Must |
 | NFR-08 | Foto riwayat dikompres: sisi terpanjang maks. 1280 px, JPEG kualitas ±85, + thumbnail | Must |
-| NFR-09 | Semua data pengguna disimpan di penyimpanan internal app; tidak keluar perangkat kecuali via ekspor manual | Must |
+| NFR-09 | Semua data foto dan riwayat disimpan di penyimpanan internal app dan tidak keluar perangkat kecuali via ekspor manual; untuk fitur cuaca opsional, hanya koordinat kasar atau nama kota yang dikirim ke Open-Meteo | Must |
 | NFR-10 | Ambang confidence, FPS cap, dan path model di satu file konfigurasi | Must |
 | NFR-11 | App tetap stabil saat rotasi, background/foreground, dan kamera dipakai app lain | Must |
 | NFR-12 | Konten penyakit singkat dan mudah dipahami awam, dengan sitasi sumber | Must |
@@ -118,7 +127,7 @@ Fitur inti: live detection + bounding box, mode foto (capture & galeri), info pe
 | # | Pertanyaan | Status |
 |---|---|---|
 | 1 | Jumlah kelas & kelas sehat/negatif | Terjawab: 10 kelas termasuk `healthy`; tanpa kelas negatif (backlog) |
-| 2 | Offline atau koneksi opsional | Terjawab: 100% offline |
+| 2 | Offline atau koneksi opsional | Terjawab: offline-first, online opsional hanya untuk kartu risiko cuaca Open-Meteo |
 | 3 | Feedback lokal atau server | Terjawab: lokal + ekspor ZIP manual |
 | 4 | Mode foto masuk MVP | Terjawab: capture + galeri Must |
 | 5 | Min Android & ukuran APK | Terjawab: minSdk 24, APK universal ≤ 80 MB |

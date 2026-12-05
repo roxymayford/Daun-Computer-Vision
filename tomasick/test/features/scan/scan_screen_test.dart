@@ -133,6 +133,9 @@ void main() {
           ProviderScope(
             overrides: [
               onboardingDoneProvider.overrideWithValue(true),
+              dashboardScreenBuilderProvider.overrideWithValue(
+                (_, _) => const SizedBox.shrink(),
+              ),
               appConfigProvider.overrideWith((ref) => _testConfig),
               cameraPermissionRepositoryProvider.overrideWithValue(repo),
               scanRepositoryProvider.overrideWithValue(_defaultMockScanRepo()),
@@ -158,6 +161,9 @@ void main() {
             child: const TomasickApp(),
           ),
         );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('Scan'));
         await tester.pumpAndSettle();
 
         expect(lastFeedActive, isTrue);
@@ -256,6 +262,9 @@ void main() {
         ProviderScope(
           overrides: [
             onboardingDoneProvider.overrideWithValue(true),
+            dashboardScreenBuilderProvider.overrideWithValue(
+              (_, _) => const SizedBox.shrink(),
+            ),
             appConfigProvider.overrideWith((ref) => _testConfig),
             cameraPermissionRepositoryProvider.overrideWithValue(repo),
             detectorRepositoryProvider.overrideWithValue(detector),
@@ -289,6 +298,9 @@ void main() {
           child: const TomasickApp(),
         ),
       );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Scan'));
       await tester.pumpAndSettle();
 
       notifyModelLoaded!();
@@ -343,6 +355,9 @@ void main() {
           ProviderScope(
             overrides: [
               onboardingDoneProvider.overrideWithValue(true),
+              dashboardScreenBuilderProvider.overrideWithValue(
+                (_, _) => const SizedBox.shrink(),
+              ),
               appConfigProvider.overrideWith((ref) => _testConfig),
               cameraPermissionRepositoryProvider.overrideWithValue(repo),
               galleryImagePickerProvider.overrideWithValue(gallery),
@@ -355,6 +370,9 @@ void main() {
             child: const TomasickApp(),
           ),
         );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('Scan'));
         await tester.pumpAndSettle();
 
         expect(find.text('Izinkan kamera untuk memindai daun'), findsOneWidget);

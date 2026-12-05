@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/l10n/app_l10n.dart';
 import 'app/l10n/app_localizations.dart';
+import 'app/nav_branch.dart';
 import 'app/router.dart';
 import 'core/db/app_database.dart';
 import 'core/db/database_provider.dart';
@@ -19,8 +20,16 @@ import 'features/feedback/data/drift_feedback_repository.dart';
 import 'features/feedback/domain/feedback_repository.dart';
 import 'features/history/data/drift_scan_repository.dart';
 import 'features/history/domain/scan_repository.dart';
+import 'features/locations/data/drift_location_repository.dart';
+import 'features/locations/domain/location_repository.dart';
 import 'features/onboarding/data/shared_preferences_onboarding_repository.dart';
 import 'features/onboarding/presentation/onboarding_controller.dart';
+import 'features/reminders/data/drift_reminder_repository.dart';
+import 'features/reminders/data/local_notification_reminder_scheduler.dart';
+import 'features/reminders/domain/reminder_repository.dart';
+import 'features/reminders/domain/reminder_scheduler.dart';
+import 'features/reminders/presentation/reminder_providers.dart';
+import 'features/weather/presentation/weather_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,6 +45,27 @@ Future<void> main() async {
     db: database,
     imageStore: imageStore,
   );
+  final LocationRepository locationRepository = DriftLocationRepository(
+    db: database,
+  );
+  final StreamController<int> reminderTapStream =
+      StreamController<int>.broadcast();
+  final ReminderScheduler reminderScheduler =
+      LocalNotificationReminderScheduler();
+  try {
+    await reminderScheduler.initialize(onTapScanId: reminderTapStream.add);
+  } catch (error, stackTrace) {
+    AppLogger.root.warning(
+      'Failed to initialize reminder notifications',
+      error,
+      stackTrace,
+    );
+  }
+  final ReminderRepository reminderRepository = DriftReminderRepository(
+    db: database,
+    scheduler: reminderScheduler,
+  );
+  unawaited(reminderRepository.reconcileExpired());
   unawaited(
     scanRepository.cleanupOrphanFiles().then((Result<int, Failure> res) {
       res.when(
@@ -54,6 +84,7 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
         onboardingRepositoryProvider.overrideWithValue(
           SharedPreferencesOnboardingRepository(prefs),
         ),
@@ -61,6 +92,10 @@ Future<void> main() async {
         imageStoreProvider.overrideWithValue(imageStore),
         scanRepositoryProvider.overrideWithValue(scanRepository),
         feedbackRepositoryProvider.overrideWithValue(feedbackRepository),
+        locationRepositoryProvider.overrideWithValue(locationRepository),
+        reminderSchedulerProvider.overrideWithValue(reminderScheduler),
+        reminderRepositoryProvider.overrideWithValue(reminderRepository),
+        reminderTapStreamProvider.overrideWithValue(reminderTapStream.stream),
       ],
       child: const TomasickApp(),
     ),
@@ -68,12 +103,51 @@ Future<void> main() async {
 }
 
 /// Root widget for the offline tomato leaf disease detection app.
-class TomasickApp extends ConsumerWidget {
+class TomasickApp extends ConsumerStatefulWidget {
   /// Creates [TomasickApp].
   const TomasickApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TomasickApp> createState() => _TomasickAppState();
+}
+
+class _TomasickAppState extends ConsumerState<TomasickApp> {
+  StreamSubscription<int>? _reminderTapSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _reminderTapSub = ref
+        .read(reminderTapStreamProvider)
+        ?.listen(_openHighlightedScan);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _consumeColdStartReminder(),
+    );
+  }
+
+  Future<void> _consumeColdStartReminder() async {
+    final int? scanId = await ref
+        .read(reminderSchedulerProvider)
+        .consumeLaunchScanId();
+    if (scanId != null && mounted) {
+      _openHighlightedScan(scanId);
+    }
+  }
+
+  void _openHighlightedScan(int scanId) {
+    if (!mounted || !ref.read(onboardingDoneProvider)) return;
+    ref.read(activeNavBranchProvider.notifier).setBranch(NavBranch.home);
+    ref.read(routerProvider).go(AppRoutes.homeWithHighlight(scanId));
+  }
+
+  @override
+  void dispose() {
+    unawaited(_reminderTapSub?.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final GoRouter router = ref.watch(routerProvider);
 
     return MaterialApp.router(

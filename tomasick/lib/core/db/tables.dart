@@ -7,6 +7,7 @@ import 'package:drift/drift.dart';
   columns: <Object>{IndexedColumn(#createdAt, orderBy: OrderingMode.desc)},
 )
 @TableIndex(name: 'idx_scans_primary_class', columns: <Object>{#primaryClassId})
+@TableIndex(name: 'idx_scans_location', columns: <Object>{#locationId})
 class Scans extends Table {
   /// Auto-increment primary key.
   IntColumn get id => integer().autoIncrement()();
@@ -46,6 +47,16 @@ class Scans extends Table {
 
   /// Whether user feedback has corrected/flagged this scan (`FR-19`).
   BoolColumn get isCorrected => boolean().withDefault(const Constant(false))();
+
+  /// UTC epoch milliseconds when a high-severity scan was marked handled (`FR-26`).
+  IntColumn get handledAt => integer().nullable()();
+
+  /// Optional bed/location tag (`FR-29`, `ON DELETE SET NULL`).
+  IntColumn get locationId => integer().nullable().references(
+    Locations,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 }
 
 /// Stored normalized bounding boxes for a saved scan (`DATA-MODEL.md` §1.2).
@@ -102,4 +113,35 @@ class FeedbackEntries extends Table {
 
   /// Last export timestamp as UTC epoch milliseconds, if exported.
   IntColumn get exportedAt => integer().nullable()();
+}
+
+/// User-defined garden beds or locations (`DATA-MODEL.md` §1.4, `FR-29`).
+@DataClassName('LocationRow')
+class Locations extends Table {
+  /// Auto-increment primary key.
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Unique display name (1..40 characters).
+  TextColumn get name => text().withLength(min: 1, max: 40).unique()();
+
+  /// Creation timestamp as UTC epoch milliseconds.
+  IntColumn get createdAt => integer()();
+}
+
+/// Local follow-up reminder schedules (`DATA-MODEL.md` §1.5, `FR-30`).
+@DataClassName('ReminderRow')
+@TableIndex(name: 'idx_reminders_fire_at', columns: <Object>{#fireAt})
+class Reminders extends Table {
+  /// Auto-increment primary key.
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Owning scan ID (`ON DELETE CASCADE`).
+  IntColumn get scanId =>
+      integer().references(Scans, #id, onDelete: KeyAction.cascade)();
+
+  /// Scheduled notification timestamp as UTC epoch milliseconds.
+  IntColumn get fireAt => integer()();
+
+  /// Whether the reminder has fired, expired, or been cancelled.
+  BoolColumn get done => boolean().withDefault(const Constant(false))();
 }

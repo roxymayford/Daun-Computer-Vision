@@ -292,6 +292,67 @@ void main() {
         expect(await File(active.resolvedImagePath).exists(), isTrue);
       });
 
+      test('markHandled, unmarkHandled, and setLocation update scan fields and fail for missing scanId', () async {
+        final ScanRecord saved = ((await repository.saveScan(
+          SaveScanRequest(
+            imageBytes: imageBytes,
+            source: ScanSource.capture,
+            summary: const ScanSummary(
+              tier: ConfidenceTier.confident,
+              primaryClassId: 'late_blight',
+              primaryScore: 0.91,
+              candidates: <CandidateScore>[
+                CandidateScore(classId: 'late_blight', score: 0.91),
+              ],
+            ),
+            detections: <Detection>[_sampleDetection('late_blight', 0.91)],
+            modelVersion: 'v1',
+          ),
+        )) as Success<ScanRecord, Failure>).value;
+
+        final DateTime handledAt = DateTime.utc(2026, 12, 5, 12, 30);
+        expect(
+          (await repository.markHandled(
+            saved.id,
+            handledAt: handledAt,
+          )).isSuccess,
+          isTrue,
+        );
+
+        final int locId = await db.locationDao.insertLocation(
+          name: 'Bedeng A',
+          createdAt: 1000,
+        );
+        expect(
+          (await repository.setLocation(saved.id, locId)).isSuccess,
+          isTrue,
+        );
+
+        var detail = ((await repository.getScanDetail(
+          saved.id,
+        )) as Success<ScanDetail?, Failure>).value;
+        expect(detail?.scan.handledAt, handledAt);
+        expect(detail?.scan.isHandled, isTrue);
+        expect(detail?.scan.locationId, locId);
+
+        expect((await repository.unmarkHandled(saved.id)).isSuccess, isTrue);
+        expect(
+          (await repository.setLocation(saved.id, null)).isSuccess,
+          isTrue,
+        );
+
+        detail = ((await repository.getScanDetail(
+          saved.id,
+        )) as Success<ScanDetail?, Failure>).value;
+        expect(detail?.scan.handledAt, isNull);
+        expect(detail?.scan.isHandled, isFalse);
+        expect(detail?.scan.locationId, isNull);
+
+        expect((await repository.markHandled(99999)).isFailure, isTrue);
+        expect((await repository.unmarkHandled(99999)).isFailure, isTrue);
+        expect((await repository.setLocation(99999, null)).isFailure, isTrue);
+      });
+
       test('HistoryStats and formatters compute accurate counts and Indonesian labels', () {
         expect(formatStorageBytes(0), '0 B');
         expect(formatStorageBytes(512), '512 B');

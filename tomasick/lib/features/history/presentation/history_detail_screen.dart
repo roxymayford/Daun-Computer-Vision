@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,9 +19,14 @@ import '../../../../core/errors/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../dashboard/domain/scan_severity.dart';
+import '../../dashboard/presentation/dashboard_providers.dart';
 import '../../disease_info/domain/disease_info.dart';
 import '../../disease_info/presentation/disease_providers.dart';
 import '../../feedback/presentation/feedback_sheet.dart';
+import '../../locations/presentation/location_picker_sheet.dart';
+import '../../locations/presentation/location_providers.dart';
+import '../../reminders/presentation/reminder_providers.dart';
 import '../../result/data/still_image_normalizer.dart';
 import '../../result/domain/still_scan_input.dart';
 import '../../result/presentation/widgets/still_detection_image.dart';
@@ -80,6 +87,7 @@ class HistoryDetailScreen extends ConsumerWidget {
 
     res.when(
       success: (_) {
+        unawaited(ref.read(reminderRepositoryProvider).cancelForScan(scan.id));
         _showSnack(context, l10n.historyDeletedOneSnack);
         context.pop();
       },
@@ -182,9 +190,87 @@ class HistoryDetailScreen extends ConsumerWidget {
                 context.push(AppRoutes.diseaseDetail(classId)),
             onFeedback: () => _openFeedback(context, l10n, detail.scan.id),
             onDelete: () => _confirmDelete(context, ref, l10n, detail.scan),
+            onMarkHandled: () =>
+                _markHandled(context, ref, l10n, detail.scan.id),
+            onUnmarkHandled: () =>
+                _unmarkHandled(context, ref, l10n, detail.scan.id),
+            onPickLocation: () =>
+                _pickLocation(context, ref, l10n, detail.scan),
           ),
         );
       },
+    );
+  }
+
+  Future<void> _markHandled(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    int scanId,
+  ) async {
+    final Result<void, Failure> res = await ref
+        .read(scanRepositoryProvider)
+        .markHandled(scanId);
+    if (!context.mounted) return;
+    res.when(
+      success: (_) {
+        unawaited(ref.read(reminderRepositoryProvider).cancelForScan(scanId));
+        final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
+          context,
+        );
+        messenger
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(l10n.dashboardMarkedHandledSnack),
+              action: SnackBarAction(
+                label: l10n.dashboardUndoButton,
+                onPressed: () {
+                  ref.read(scanRepositoryProvider).unmarkHandled(scanId);
+                },
+              ),
+            ),
+          );
+      },
+      failure: (_) => _showSnack(context, l10n.dashboardHandledActionError),
+    );
+  }
+
+  Future<void> _unmarkHandled(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    int scanId,
+  ) async {
+    final Result<void, Failure> res = await ref
+        .read(scanRepositoryProvider)
+        .unmarkHandled(scanId);
+    if (!context.mounted) return;
+    res.when(
+      success: (_) => _showSnack(context, l10n.historyUnmarkedHandledSnack),
+      failure: (_) => _showSnack(context, l10n.dashboardHandledActionError),
+    );
+  }
+
+  Future<void> _pickLocation(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    ScanRecord scan,
+  ) async {
+    final LocationSelectionResult? selection = await showLocationPickerSheet(
+      context,
+      selectedLocationId: scan.locationId,
+    );
+    if (selection == null || !context.mounted) return;
+
+    final Result<void, Failure> res = await ref
+        .read(scanRepositoryProvider)
+        .setLocation(scan.id, selection.locationId);
+    if (!context.mounted) return;
+    res.when(
+      success: (_) => _showSnack(context, l10n.locationSavedSnack),
+      failure: (_) => _showSnack(context, l10n.locationSaveErrorSnack),
     );
   }
 
@@ -497,6 +583,9 @@ class _DetailSheetBody extends ConsumerWidget {
     required this.onOpenDisease,
     required this.onFeedback,
     required this.onDelete,
+    required this.onMarkHandled,
+    required this.onUnmarkHandled,
+    required this.onPickLocation,
   });
 
   final ScanDetail detail;
@@ -504,11 +593,22 @@ class _DetailSheetBody extends ConsumerWidget {
   final ValueChanged<String> onOpenDisease;
   final VoidCallback onFeedback;
   final VoidCallback onDelete;
+  final VoidCallback onMarkHandled;
+  final VoidCallback onUnmarkHandled;
+  final VoidCallback onPickLocation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ScanRecord scan = detail.scan;
     final ScanSummary summary = detail.summary;
+    final DiseaseSeverityLookup severityLookup = ref.watch(
+      diseaseSeverityLookupProvider,
+    );
+    final bool isHighSeverity =
+        severityOf(scan, severityLookup) == ScanSeverity.high;
+    final String? locationName = scan.locationId == null
+        ? null
+        : ref.watch(locationMapProvider)[scan.locationId]?.name;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -542,6 +642,22 @@ class _DetailSheetBody extends ConsumerWidget {
                 backgroundColor: AppColors.primaryContainer,
                 foregroundColor: AppColors.onPrimary,
               ),
+            if (isHighSeverity && scan.isHandled)
+              _MetaChip(
+                icon: Icons.check_circle_rounded,
+                label: l10n.historyHandledBadge(
+                  formatIndonesianShortDate(scan.handledAt!),
+                ),
+                backgroundColor: AppColors.primaryContainer,
+                foregroundColor: AppColors.onPrimary,
+              ),
+            _ClickableLocationMetaChip(
+              label: locationName == null
+                  ? l10n.locationChipNone
+                  : l10n.locationChipValue(locationName),
+              assigned: locationName != null,
+              onTap: onPickLocation,
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -549,6 +665,25 @@ class _DetailSheetBody extends ConsumerWidget {
           _buildUncertain(summary)
         else
           _buildConfident(ref, summary),
+        if (isHighSeverity) ...<Widget>[
+          const SizedBox(height: AppSpacing.sm),
+          if (scan.isHandled)
+            OutlinedButton.icon(
+              onPressed: onUnmarkHandled,
+              icon: const Icon(Icons.undo_rounded, size: 20),
+              label: Text(l10n.historyUnmarkHandledButton),
+            )
+          else
+            FilledButton.tonalIcon(
+              onPressed: onMarkHandled,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primaryContainer,
+                foregroundColor: AppColors.onPrimary,
+              ),
+              icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
+              label: Text(l10n.historyMarkHandledButton),
+            ),
+        ],
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton(
           onPressed: onFeedback,
@@ -850,6 +985,65 @@ class _CandidateTile extends StatelessWidget {
                 const Icon(
                   Icons.chevron_right_rounded,
                   color: AppColors.inkMuted,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ClickableLocationMetaChip extends StatelessWidget {
+  const _ClickableLocationMetaChip({
+    required this.label,
+    required this.assigned,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool assigned;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color bg = assigned
+        ? AppColors.primaryContainer
+        : AppColors.surfaceMuted;
+    final Color fg = assigned ? AppColors.onPrimary : AppColors.ink;
+
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  assigned
+                      ? Icons.place_rounded
+                      : Icons.add_location_alt_outlined,
+                  size: 15,
+                  color: fg,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  label,
+                  style: AppTextStyles.caption.copyWith(
+                    color: fg,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),

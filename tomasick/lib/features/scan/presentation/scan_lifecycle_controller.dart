@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
+import '../../../app/nav_branch.dart';
 import '../../../app/router.dart';
 import '../../../core/logging/app_logger.dart';
 import '../domain/camera_permission_state.dart';
@@ -16,7 +17,7 @@ class ScanLifecycleState {
     required this.isRouteCovered,
   });
 
-  /// Whether the Scan branch (`1`) is currently selected in the bottom shell.
+  /// Whether the Scan branch (`NavBranch.scan`) is currently selected in the bottom shell.
   final bool isScanTabActive;
 
   /// Whether the app is currently in the foreground (`resumed`).
@@ -77,7 +78,8 @@ class ScanLifecycleController extends Notifier<ScanLifecycleState> {
 
   @override
   ScanLifecycleState build() {
-    final bool isScanTabActive = ref.watch(activeNavBranchProvider) == 1;
+    final bool isScanTabActive =
+        ref.watch(activeNavBranchProvider) == NavBranch.scan;
     final CameraPermissionState? perm = ref
         .watch(cameraPermissionControllerProvider)
         .value;

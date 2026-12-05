@@ -14,7 +14,10 @@ import '../../onboarding/presentation/widgets/tomato_onboarding_art.dart';
 /// `SCR-11`: App version, model version, disclaimer, dataset, and license screen (`FR-24`, `TC-28`).
 class AboutScreen extends ConsumerWidget {
   /// Creates an [AboutScreen].
-  const AboutScreen({super.key});
+  const AboutScreen({super.key, this.showBack = true});
+
+  /// Whether to render a back button in the app bar (false when inside shell tab).
+  final bool showBack;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,8 +28,12 @@ class AboutScreen extends ConsumerWidget {
       loading: () => '...',
       error: (_, _) => '-',
     );
-    final double bottomPad =
-        MediaQuery.paddingOf(context).bottom + AppSpacing.xxxl;
+    final double bottomPad = showBack
+        ? MediaQuery.paddingOf(context).bottom + AppSpacing.xxxl
+        : MediaQuery.paddingOf(context).bottom +
+              AppSpacing.navHeight +
+              AppSpacing.navFabRaise +
+              AppSpacing.xxl;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -34,15 +41,21 @@ class AboutScreen extends ConsumerWidget {
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.ink),
-          tooltip: l10n.aboutBackSemantic,
-          constraints: const BoxConstraints(
-            minWidth: AppSpacing.minTouchTarget,
-            minHeight: AppSpacing.minTouchTarget,
-          ),
-        ),
+        automaticallyImplyLeading: false,
+        leading: showBack
+            ? IconButton(
+                onPressed: () => context.pop(),
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: AppColors.ink,
+                ),
+                tooltip: l10n.aboutBackSemantic,
+                constraints: const BoxConstraints(
+                  minWidth: AppSpacing.minTouchTarget,
+                  minHeight: AppSpacing.minTouchTarget,
+                ),
+              )
+            : null,
         title: Text(l10n.aboutTitle, style: AppTextStyles.h2),
       ),
       body: SingleChildScrollView(
@@ -109,6 +122,11 @@ class AboutScreen extends ConsumerWidget {
                   _InfoRow(
                     label: l10n.aboutOfflineModeLabel,
                     value: l10n.aboutOfflineModeValue,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _InfoRow(
+                    label: l10n.aboutWeatherPrivacyLabel,
+                    value: l10n.aboutWeatherPrivacyValue,
                   ),
                 ],
               ),
@@ -180,6 +198,8 @@ class AboutScreen extends ConsumerWidget {
                   _BulletLine(text: l10n.aboutLicenseUltralytics),
                   const SizedBox(height: AppSpacing.sm),
                   _BulletLine(text: l10n.aboutLicenseFont),
+                  const SizedBox(height: AppSpacing.sm),
+                  _BulletLine(text: l10n.aboutLicenseOpenMeteo),
                   const SizedBox(height: AppSpacing.lg),
                   OutlinedButton(
                     onPressed: () {

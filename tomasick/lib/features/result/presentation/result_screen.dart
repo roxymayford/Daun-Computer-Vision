@@ -18,7 +18,13 @@ import '../../disease_info/presentation/disease_providers.dart';
 import '../../feedback/domain/feedback_entry.dart';
 import '../../feedback/presentation/feedback_providers.dart';
 import '../../feedback/presentation/feedback_sheet.dart';
+import '../../history/data/drift_scan_repository.dart';
+import '../../locations/domain/location_tag.dart';
+import '../../locations/presentation/location_picker_sheet.dart';
+import '../../locations/presentation/location_providers.dart';
+import '../../reminders/presentation/widgets/reminder_offer_card.dart';
 import '../../scan/presentation/widgets/photo_tips_sheet.dart';
+import '../domain/result_exit.dart';
 import '../domain/still_scan_input.dart';
 import 'result_providers.dart';
 import 'widgets/still_detection_image.dart';
@@ -72,7 +78,7 @@ class ResultScreen extends ConsumerWidget {
         sheetContent: _ErrorSheetBody(
           l10n: l10n,
           message: l10n.resultErrorDecode,
-          onBack: () => context.pop(),
+          onBack: () => context.pop(ResultExit.done),
         ),
       );
     }
@@ -117,7 +123,7 @@ class ResultScreen extends ConsumerWidget {
         sheetContent: _ErrorSheetBody(
           l10n: l10n,
           message: l10n.resultErrorModel,
-          onBack: () => context.pop(),
+          onBack: () => context.pop(ResultExit.done),
         ),
       ),
       data: (Result<ResultAnalysisSuccess, Failure> result) {
@@ -136,7 +142,7 @@ class ResultScreen extends ConsumerWidget {
               sheetContent: _ErrorSheetBody(
                 l10n: l10n,
                 message: message,
-                onBack: () => context.pop(),
+                onBack: () => context.pop(ResultExit.done),
               ),
             );
           },
@@ -164,7 +170,7 @@ class ResultScreen extends ConsumerWidget {
                 l10n: l10n,
                 onOpenDisease: (String classId) =>
                     context.push(AppRoutes.diseaseDetail(classId)),
-                onRetake: () => context.pop(),
+                onRetake: () => context.pop(ResultExit.retake),
                 onShowTips: () => showPhotoTipsSheet(context),
                 onFeedback: () =>
                     _openFeedback(context, l10n, data.savedScanId),
@@ -184,84 +190,92 @@ class ResultScreen extends ConsumerWidget {
   }) {
     final double maxSheetHeight = MediaQuery.sizeOf(context).height * 0.56;
 
-    return Scaffold(
-      backgroundColor: AppColors.cameraBackdrop,
-      body: Column(
-        children: <Widget>[
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: <Widget>[
-                topContent,
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: SafeArea(
-                    bottom: false,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.screenPadding,
-                        vertical: AppSpacing.md,
-                      ),
-                      child: Row(
-                        children: <Widget>[
-                          _TopBackButton(
-                            semanticLabel: l10n.resultBackSemantic,
-                            onTap: () => context.pop(),
-                          ),
-                        ],
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop && context.canPop()) {
+          context.pop(ResultExit.done);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.cameraBackdrop,
+        body: Column(
+          children: <Widget>[
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  topContent,
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.screenPadding,
+                          vertical: AppSpacing.md,
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            _TopBackButton(
+                              semanticLabel: l10n.resultBackSemantic,
+                              onTap: () => context.pop(ResultExit.done),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxSheetHeight),
-            child: Container(
-              width: double.infinity,
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(AppSpacing.radiusSheetTop),
-                ),
+                ],
               ),
-              child: SafeArea(
-                top: false,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screenPadding,
-                    AppSpacing.md,
-                    AppSpacing.screenPadding,
-                    AppSpacing.xl,
+            ),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: maxSheetHeight),
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(AppSpacing.radiusSheetTop),
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Center(
-                        child: Container(
-                          width: AppSpacing.xxxl + AppSpacing.sm,
-                          height: AppSpacing.xs,
-                          decoration: BoxDecoration(
-                            color: AppColors.divider,
-                            borderRadius: BorderRadius.circular(
-                              AppSpacing.radiusPill,
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.screenPadding,
+                      AppSpacing.md,
+                      AppSpacing.screenPadding,
+                      AppSpacing.xl,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Center(
+                          child: Container(
+                            width: AppSpacing.xxxl + AppSpacing.sm,
+                            height: AppSpacing.xs,
+                            decoration: BoxDecoration(
+                              color: AppColors.divider,
+                              borderRadius: BorderRadius.circular(
+                                AppSpacing.radiusPill,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      sheetContent,
-                    ],
+                        const SizedBox(height: AppSpacing.lg),
+                        sheetContent,
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -449,11 +463,13 @@ class _SuccessSheetBody extends ConsumerWidget {
         context,
         ref,
         summary,
+        savedScanId: savedId,
         isCorrected: isCorrected,
       ),
       ConfidenceTier.uncertain => _buildUncertain(
         context,
         summary,
+        savedScanId: savedId,
         isCorrected: isCorrected,
       ),
       ConfidenceTier.notDetected => _buildNotDetected(context),
@@ -464,6 +480,7 @@ class _SuccessSheetBody extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     ScanSummary summary, {
+    required int? savedScanId,
     required bool isCorrected,
   }) {
     final String classId = summary.primaryClassId!;
@@ -546,6 +563,13 @@ class _SuccessSheetBody extends ConsumerWidget {
             style: AppTextStyles.caption,
           ),
         ],
+        if (savedScanId != null) ...<Widget>[
+          const SizedBox(height: AppSpacing.md),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _ResultLocationChip(scanId: savedScanId),
+          ),
+        ],
         const SizedBox(height: AppSpacing.xl),
         FilledButton(
           onPressed: () => onOpenDisease(classId),
@@ -560,6 +584,10 @@ class _SuccessSheetBody extends ConsumerWidget {
             isCorrected ? l10n.resultActionEditWrong : l10n.resultActionWrong,
           ),
         ),
+        if (savedScanId != null && !healthy) ...<Widget>[
+          const SizedBox(height: AppSpacing.md),
+          ReminderOfferCard(scanId: savedScanId, classId: classId),
+        ],
       ],
     );
   }
@@ -567,6 +595,7 @@ class _SuccessSheetBody extends ConsumerWidget {
   Widget _buildUncertain(
     BuildContext context,
     ScanSummary summary, {
+    required int? savedScanId,
     required bool isCorrected,
   }) {
     return Column(
@@ -622,6 +651,13 @@ class _SuccessSheetBody extends ConsumerWidget {
             onTap: () => onOpenDisease(candidate.classId),
           ),
           const SizedBox(height: AppSpacing.sm),
+        ],
+        if (savedScanId != null) ...<Widget>[
+          const SizedBox(height: AppSpacing.xs),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _ResultLocationChip(scanId: savedScanId),
+          ),
         ],
         const SizedBox(height: AppSpacing.md),
         FilledButton(onPressed: onRetake, child: Text(l10n.resultActionRetake)),
@@ -838,6 +874,124 @@ class _CandidateTile extends StatelessWidget {
                   color: AppColors.inkMuted,
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ResultLocationChip extends ConsumerStatefulWidget {
+  const _ResultLocationChip({required this.scanId});
+
+  final int scanId;
+
+  @override
+  ConsumerState<_ResultLocationChip> createState() =>
+      _ResultLocationChipState();
+}
+
+class _ResultLocationChipState extends ConsumerState<_ResultLocationChip> {
+  int? _locationId;
+  String? _locationName;
+  bool _saving = false;
+
+  Future<void> _pickLocation(AppLocalizations l10n) async {
+    if (_saving) return;
+    final LocationSelectionResult? selection = await showLocationPickerSheet(
+      context,
+      selectedLocationId: _locationId,
+    );
+    if (selection == null || !mounted) return;
+
+    setState(() => _saving = true);
+    final Result<void, Failure> res = await ref
+        .read(scanRepositoryProvider)
+        .setLocation(widget.scanId, selection.locationId);
+    if (!mounted) return;
+
+    res.when(
+      success: (_) {
+        setState(() {
+          _saving = false;
+          _locationId = selection.locationId;
+          _locationName = selection.locationName;
+        });
+      },
+      failure: (_) {
+        setState(() => _saving = false);
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.locationSaveErrorSnack)));
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    String? resolvedName = _locationName;
+    if (_locationId != null) {
+      final Map<int, LocationTag> byId = ref.watch(locationMapProvider);
+      if (byId.isNotEmpty) {
+        resolvedName = byId[_locationId]?.name;
+      }
+    }
+
+    final bool hasLocation = _locationId != null && resolvedName != null;
+    final String label = hasLocation
+        ? l10n.locationChipValue(resolvedName)
+        : l10n.locationChipNone;
+
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: hasLocation
+            ? AppColors.primaryContainer
+            : AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        child: InkWell(
+          onTap: _saving ? null : () => _pickLocation(l10n),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppSpacing.minTouchTarget,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.xs,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(
+                    hasLocation
+                        ? Icons.place_rounded
+                        : Icons.add_location_alt_outlined,
+                    size: 16,
+                    color: hasLocation ? AppColors.onPrimary : AppColors.ink,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    label,
+                    style: AppTextStyles.caption.copyWith(
+                      color: hasLocation ? AppColors.onPrimary : AppColors.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Icon(
+                    Icons.arrow_drop_down_rounded,
+                    size: 18,
+                    color: hasLocation
+                        ? AppColors.onPrimary
+                        : AppColors.inkMuted,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

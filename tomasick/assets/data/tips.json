@@ -1,0 +1,122 @@
+[
+  {
+    "id": "photo_01",
+    "category": "photo",
+    "text": "Fokuskan kamera pada satu helai daun agar bercak terlihat jelas dan tidak tertutup daun lain."
+  },
+  {
+    "id": "photo_02",
+    "category": "photo",
+    "text": "Jaga jarak kamera sekitar 20 sampai 30 cm dari permukaan daun."
+  },
+  {
+    "id": "photo_03",
+    "category": "photo",
+    "text": "Foto daun di tempat terang dengan sumber cahaya di belakang atau samping Anda, bukan menghadap matahari."
+  },
+  {
+    "id": "photo_04",
+    "category": "photo",
+    "text": "Tahan tangan sejenak sebelum memotret supaya gambar tidak blur dan detail gejala terbaca."
+  },
+  {
+    "id": "photo_05",
+    "category": "photo",
+    "text": "Pakai latar belakang tanah atau warna polos bila daun di pohon sulit difokuskan."
+  },
+  {
+    "id": "photo_06",
+    "category": "photo",
+    "text": "Jika daun memiliki gejala di sisi bawah seperti lapisan kapang atau jaring tungau, foto juga bagian baliknya."
+  },
+  {
+    "id": "photo_07",
+    "category": "photo",
+    "text": "Saat angin bertiup kencang, pegang tangkai daun dengan lembut di tepi tanpa menutupi bercak."
+  },
+  {
+    "id": "photo_08",
+    "category": "photo",
+    "text": "Bersihkan lensa kamera ponsel dari debu atau embun kebun sebelum memindai."
+  },
+  {
+    "id": "care_01",
+    "category": "care",
+    "text": "Siram tomat langsung di pangkal batang pada pagi hari supaya daun cepat kering sebelum malam."
+  },
+  {
+    "id": "care_02",
+    "category": "care",
+    "text": "Pasang mulsa di permukaan bedengan untuk menahan percikan tanah ke daun bagian bawah."
+  },
+  {
+    "id": "care_03",
+    "category": "care",
+    "text": "Pangkas daun tua yang menyentuh tanah agar aliran udara di bagian bawah tajuk lebih lancar."
+  },
+  {
+    "id": "care_04",
+    "category": "care",
+    "text": "Bersihkan alat pangkas dengan alkohol atau sabun sebelum pindah ke tanaman lain untuk mencegah penularan virus."
+  },
+  {
+    "id": "care_05",
+    "category": "care",
+    "text": "Jangan memetik atau memangkas tanaman saat daun masih basah oleh embun atau hujan."
+  },
+  {
+    "id": "care_06",
+    "category": "care",
+    "text": "Buang daun sakit ke tempat terpisah atau musnahkan, jangan dimasukkan ke tumpukan kompos."
+  },
+  {
+    "id": "care_07",
+    "category": "care",
+    "text": "Pasang ajir atau turus supaya cabang tomat tetap tegak dan daun tidak rebah ke tanah basah."
+  },
+  {
+    "id": "care_08",
+    "category": "care",
+    "text": "Periksa daun bagian bawah dan sisi balik daun setidaknya seminggu dua kali untuk menangkap gejala sejak dini."
+  },
+  {
+    "id": "care_09",
+    "category": "care",
+    "text": "Saat udara sangat lembap di rumah lindung, buka ventilasi lebih lebar supaya embun tidak bertahan lama di daun."
+  },
+  {
+    "id": "care_10",
+    "category": "care",
+    "text": "Cabut gulma di sekitar bedengan karena gulma sekeluarga tomat bisa menjadi tempat bertahan jamur dan virus."
+  },
+  {
+    "id": "care_11",
+    "category": "care",
+    "text": "Jika muncul kutu kebul di bawah daun, pasang perangkap lekat kuning di sekitar barisan tanaman."
+  },
+  {
+    "id": "care_12",
+    "category": "care",
+    "text": "Cuci tangan memakai sabun setelah menyentuh tanaman yang bergejala mosaik atau sebelum merawat bibit sehat."
+  },
+  {
+    "id": "care_13",
+    "category": "care",
+    "text": "Lakukan rotasi tanam 2 sampai 3 musim dengan tanaman selain tomat atau kentang untuk memutus siklus patogen tanah."
+  },
+  {
+    "id": "care_14",
+    "category": "care",
+    "text": "Saat musim kemarau berdebu, cek bagian bawah daun untuk melihat bintik halus atau jaring tungau."
+  },
+  {
+    "id": "care_15",
+    "category": "care",
+    "text": "Jaga jarak tanam cukup renggang agar daun cepat kering setelah hujan dan tidak saling bergesekan."
+  },
+  {
+    "id": "care_16",
+    "category": "care",
+    "text": "Bila tanaman sudah parah dan menyebar cepat ke bedeng sebelah, segera konsultasikan ke penyuluh pertanian setempat."
+  }
+]

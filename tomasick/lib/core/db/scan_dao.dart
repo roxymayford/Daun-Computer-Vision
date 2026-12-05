@@ -106,6 +106,20 @@ class ScanDao extends DatabaseAccessor<AppDatabase> with _$ScanDaoMixin {
         });
   }
 
+  /// Updates `handled_at` for [scanId] (`NULL` unmarks handled status).
+  Future<int> updateHandledAt(int scanId, int? handledAtEpochMs) {
+    return (update(scans)..where(($ScansTable t) => t.id.equals(scanId))).write(
+      ScansCompanion(handledAt: Value<int?>(handledAtEpochMs)),
+    );
+  }
+
+  /// Updates optional `location_id` tag for [scanId].
+  Future<int> updateLocationId(int scanId, int? locationId) {
+    return (update(scans)..where(($ScansTable t) => t.id.equals(scanId))).write(
+      ScansCompanion(locationId: Value<int?>(locationId)),
+    );
+  }
+
   /// Deletes a single scan row (child `detections` and `feedback` cascade).
   Future<int> deleteScanById(int scanId) {
     return (delete(scans)..where(($ScansTable t) => t.id.equals(scanId))).go();

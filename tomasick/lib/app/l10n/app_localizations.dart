@@ -101,6 +101,12 @@ abstract class AppLocalizations {
   /// **'tomasick'**
   String get appTitle;
 
+  /// No description provided for @navHome.
+  ///
+  /// In id, this message translates to:
+  /// **'Beranda'**
+  String get navHome;
+
   /// No description provided for @navHistory.
   ///
   /// In id, this message translates to:
@@ -118,6 +124,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ensiklopedia'**
   String get navEncyclopedia;
+
+  /// No description provided for @navAbout.
+  ///
+  /// In id, this message translates to:
+  /// **'Tentang'**
+  String get navAbout;
 
   /// No description provided for @navScanSemantic.
   ///
@@ -1214,8 +1226,20 @@ abstract class AppLocalizations {
   /// No description provided for @aboutOfflineModeValue.
   ///
   /// In id, this message translates to:
-  /// **'100% offline tanpa internet'**
+  /// **'Offline penuh untuk scan; cuaca opsional saat online'**
   String get aboutOfflineModeValue;
+
+  /// No description provided for @aboutWeatherPrivacyLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Privasi cuaca'**
+  String get aboutWeatherPrivacyLabel;
+
+  /// No description provided for @aboutWeatherPrivacyValue.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya lokasi kasar (~1 km) atau kota pilihan yang dikirim ke Open-Meteo.'**
+  String get aboutWeatherPrivacyValue;
 
   /// No description provided for @aboutDisclaimerTitle.
   ///
@@ -1271,11 +1295,701 @@ abstract class AppLocalizations {
   /// **'Huruf antarmuka memakai Plus Jakarta Sans di bawah lisensi SIL OFL 1.1.'**
   String get aboutLicenseFont;
 
+  /// No description provided for @aboutLicenseOpenMeteo.
+  ///
+  /// In id, this message translates to:
+  /// **'Weather data by Open-Meteo.com (CC BY 4.0) digunakan saat fitur risiko cuaca aktif.'**
+  String get aboutLicenseOpenMeteo;
+
   /// No description provided for @aboutViewLicensesButton.
   ///
   /// In id, this message translates to:
   /// **'Lihat lisensi pustaka'**
   String get aboutViewLicensesButton;
+
+  /// No description provided for @locationChipNone.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah lokasi'**
+  String get locationChipNone;
+
+  /// No description provided for @locationChipValue.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi: {name}'**
+  String locationChipValue(String name);
+
+  /// No description provided for @locationFilterAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get locationFilterAll;
+
+  /// No description provided for @locationFilterNone.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanpa lokasi'**
+  String get locationFilterNone;
+
+  /// No description provided for @locationSheetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih lokasi tanaman'**
+  String get locationSheetTitle;
+
+  /// No description provided for @locationSheetSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tandai bedeng, pot, atau area kebun agar mudah dipantau.'**
+  String get locationSheetSubtitle;
+
+  /// No description provided for @locationCreateLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat lokasi baru'**
+  String get locationCreateLabel;
+
+  /// No description provided for @locationCreateHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh: Bedeng A atau Pot 1'**
+  String get locationCreateHint;
+
+  /// No description provided for @locationCreateButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah'**
+  String get locationCreateButton;
+
+  /// No description provided for @locationRenameTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah nama lokasi'**
+  String get locationRenameTooltip;
+
+  /// No description provided for @locationDeleteTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus lokasi'**
+  String get locationDeleteTooltip;
+
+  /// No description provided for @locationRenameTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah nama lokasi'**
+  String get locationRenameTitle;
+
+  /// No description provided for @locationRenameConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get locationRenameConfirm;
+
+  /// No description provided for @locationDeleteTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus lokasi ini?'**
+  String get locationDeleteTitle;
+
+  /// No description provided for @locationDeleteBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi {name} akan dihapus. Riwayat scan tetap ada dan berubah menjadi Tanpa lokasi.'**
+  String locationDeleteBody(String name);
+
+  /// No description provided for @locationDeleteConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus'**
+  String get locationDeleteConfirm;
+
+  /// No description provided for @locationEmptyValidation.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama lokasi tidak boleh kosong.'**
+  String get locationEmptyValidation;
+
+  /// No description provided for @locationTooLongValidation.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama lokasi maksimal 40 karakter.'**
+  String get locationTooLongValidation;
+
+  /// No description provided for @locationDuplicateValidation.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama lokasi sudah dipakai.'**
+  String get locationDuplicateValidation;
+
+  /// No description provided for @locationSavedSnack.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi diperbarui.'**
+  String get locationSavedSnack;
+
+  /// No description provided for @locationSaveErrorSnack.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi gagal disimpan. Coba lagi.'**
+  String get locationSaveErrorSnack;
+
+  /// No description provided for @locationCloseSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup pilihan lokasi'**
+  String get locationCloseSemantic;
+
+  /// No description provided for @dashboardTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Beranda'**
+  String get dashboardTitle;
+
+  /// No description provided for @dashboardSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan kondisi daun tomat Anda.'**
+  String get dashboardSubtitle;
+
+  /// No description provided for @dashboardEmptyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada scan'**
+  String get dashboardEmptyTitle;
+
+  /// No description provided for @dashboardEmptyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba foto daun pertamamu untuk memantau kesehatan tanaman di kebun.'**
+  String get dashboardEmptyBody;
+
+  /// No description provided for @dashboardEmptyScanButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Scan daun sekarang'**
+  String get dashboardEmptyScanButton;
+
+  /// No description provided for @dashboardLocationEmptyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada scan di lokasi ini'**
+  String get dashboardLocationEmptyTitle;
+
+  /// No description provided for @dashboardLocationEmptyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih lokasi lain atau mulai scan baru untuk area ini.'**
+  String get dashboardLocationEmptyBody;
+
+  /// No description provided for @dashboardShowAllLocations.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat semua lokasi'**
+  String get dashboardShowAllLocations;
+
+  /// No description provided for @dashboardHealthTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kesehatan tanaman'**
+  String get dashboardHealthTitle;
+
+  /// No description provided for @dashboardHealthSummary.
+  ///
+  /// In id, this message translates to:
+  /// **'{healthy} sehat, {sick} perlu dicek dari {total} scan'**
+  String dashboardHealthSummary(int healthy, int sick, int total);
+
+  /// No description provided for @dashboardHealthHealthyLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Sehat'**
+  String get dashboardHealthHealthyLabel;
+
+  /// No description provided for @dashboardHealthSickLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu dicek'**
+  String get dashboardHealthSickLabel;
+
+  /// No description provided for @dashboardHealthTotalLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} scan'**
+  String dashboardHealthTotalLabel(int count);
+
+  /// No description provided for @dashboardHealthDonutSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'{percent} persen scan menunjukkan daun sehat'**
+  String dashboardHealthDonutSemantic(int percent);
+
+  /// No description provided for @dashboardLatestTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Scan terakhir'**
+  String get dashboardLatestTitle;
+
+  /// No description provided for @dashboardLatestTreatButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat penanganan'**
+  String get dashboardLatestTreatButton;
+
+  /// No description provided for @dashboardLatestCareButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Tips perawatan'**
+  String get dashboardLatestCareButton;
+
+  /// No description provided for @dashboardLatestOpenSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka detail scan terakhir'**
+  String get dashboardLatestOpenSemantic;
+
+  /// No description provided for @dashboardAttentionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu perhatian'**
+  String get dashboardAttentionTitle;
+
+  /// No description provided for @dashboardAttentionSeeAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat semua'**
+  String get dashboardAttentionSeeAll;
+
+  /// No description provided for @dashboardAttentionEmptyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada yang perlu ditangani'**
+  String get dashboardAttentionEmptyTitle;
+
+  /// No description provided for @dashboardAttentionEmptyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada gejala berat yang menunggu tindak lanjut.'**
+  String get dashboardAttentionEmptyBody;
+
+  /// No description provided for @dashboardMarkHandledButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Tandai ditangani'**
+  String get dashboardMarkHandledButton;
+
+  /// No description provided for @dashboardRescanButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Scan ulang'**
+  String get dashboardRescanButton;
+
+  /// No description provided for @dashboardMarkedHandledSnack.
+  ///
+  /// In id, this message translates to:
+  /// **'Scan ditandai sudah ditangani.'**
+  String get dashboardMarkedHandledSnack;
+
+  /// No description provided for @dashboardUndoButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Batalkan'**
+  String get dashboardUndoButton;
+
+  /// No description provided for @dashboardHandledActionError.
+  ///
+  /// In id, this message translates to:
+  /// **'Status penanganan gagal diperbarui.'**
+  String get dashboardHandledActionError;
+
+  /// No description provided for @dashboardTrendTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tren 7 hari'**
+  String get dashboardTrendTitle;
+
+  /// No description provided for @dashboardTrendSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah scan harian di zona waktu perangkat.'**
+  String get dashboardTrendSubtitle;
+
+  /// No description provided for @dashboardTrendSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Grafik tren 7 hari: {healthy} scan sehat dan {sick} scan perlu dicek.'**
+  String dashboardTrendSemantic(int healthy, int sick);
+
+  /// No description provided for @dashboardTopDiseasesTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyakit paling sering'**
+  String get dashboardTopDiseasesTitle;
+
+  /// No description provided for @dashboardTopDiseasesCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} kali'**
+  String dashboardTopDiseasesCount(int count);
+
+  /// No description provided for @dashboardDailyTipTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tips hari ini'**
+  String get dashboardDailyTipTitle;
+
+  /// No description provided for @dashboardTipCategoryPhoto.
+  ///
+  /// In id, this message translates to:
+  /// **'Tips foto'**
+  String get dashboardTipCategoryPhoto;
+
+  /// No description provided for @dashboardTipCategoryCare.
+  ///
+  /// In id, this message translates to:
+  /// **'Tips perawatan'**
+  String get dashboardTipCategoryCare;
+
+  /// No description provided for @dashboardQuickActionsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Aksi cepat'**
+  String get dashboardQuickActionsTitle;
+
+  /// No description provided for @dashboardQuickScanButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Scan'**
+  String get dashboardQuickScanButton;
+
+  /// No description provided for @dashboardQuickGalleryButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Galeri'**
+  String get dashboardQuickGalleryButton;
+
+  /// No description provided for @historyFilterNeedsAttention.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu ditangani'**
+  String get historyFilterNeedsAttention;
+
+  /// No description provided for @historyFilterEmptyAttentionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada yang perlu ditangani'**
+  String get historyFilterEmptyAttentionTitle;
+
+  /// No description provided for @historyFilterEmptyLocationTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada riwayat untuk filter ini'**
+  String get historyFilterEmptyLocationTitle;
+
+  /// No description provided for @historyHandledBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah ditangani · {date}'**
+  String historyHandledBadge(String date);
+
+  /// No description provided for @historyMarkHandledButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Tandai sudah ditangani'**
+  String get historyMarkHandledButton;
+
+  /// No description provided for @historyUnmarkHandledButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Batalkan tanda ditangani'**
+  String get historyUnmarkHandledButton;
+
+  /// No description provided for @historyUnmarkedHandledSnack.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanda ditangani dibatalkan.'**
+  String get historyUnmarkedHandledSnack;
+
+  /// No description provided for @reminderCardTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ingatkan cek ulang dalam'**
+  String get reminderCardTitle;
+
+  /// No description provided for @reminderDayOption.
+  ///
+  /// In id, this message translates to:
+  /// **'{days} hari'**
+  String reminderDayOption(int days);
+
+  /// No description provided for @reminderScheduleButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Pasang pengingat'**
+  String get reminderScheduleButton;
+
+  /// No description provided for @reminderScheduledTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat dipasang untuk {days} hari lagi'**
+  String reminderScheduledTitle(int days);
+
+  /// No description provided for @reminderActiveTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat cek ulang aktif'**
+  String get reminderActiveTitle;
+
+  /// No description provided for @reminderCancelButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Batalkan'**
+  String get reminderCancelButton;
+
+  /// No description provided for @reminderPermissionDisabled.
+  ///
+  /// In id, this message translates to:
+  /// **'Notifikasi mati.'**
+  String get reminderPermissionDisabled;
+
+  /// No description provided for @reminderOpenSettings.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka pengaturan'**
+  String get reminderOpenSettings;
+
+  /// No description provided for @reminderNotificationTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktunya cek ulang daun tomat'**
+  String get reminderNotificationTitle;
+
+  /// No description provided for @reminderNotificationBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa kembali gejala {diseaseName} pada tanamanmu.'**
+  String reminderNotificationBody(String diseaseName);
+
+  /// No description provided for @reminderScheduleError.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memasang pengingat.'**
+  String get reminderScheduleError;
+
+  /// No description provided for @weatherAttribution.
+  ///
+  /// In id, this message translates to:
+  /// **'Weather data by Open-Meteo.com'**
+  String get weatherAttribution;
+
+  /// No description provided for @weatherForecastBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Perkiraan'**
+  String get weatherForecastBadge;
+
+  /// No description provided for @weatherCardTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Risiko cuaca'**
+  String get weatherCardTitle;
+
+  /// No description provided for @weatherSetupTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat risiko cuaca di tempatmu'**
+  String get weatherSetupTitle;
+
+  /// No description provided for @weatherSetupSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantau kelembapan dan hujan 3 hari ke depan tanpa lokasi presisi.'**
+  String get weatherSetupSubtitle;
+
+  /// No description provided for @weatherAutoDetectButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Deteksi lokasi'**
+  String get weatherAutoDetectButton;
+
+  /// No description provided for @weatherManualCityButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kota'**
+  String get weatherManualCityButton;
+
+  /// No description provided for @weatherAutoLocationLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi saat ini'**
+  String get weatherAutoLocationLabel;
+
+  /// No description provided for @weatherChangeLocationButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti'**
+  String get weatherChangeLocationButton;
+
+  /// No description provided for @weatherRiskLow.
+  ///
+  /// In id, this message translates to:
+  /// **'Rendah'**
+  String get weatherRiskLow;
+
+  /// No description provided for @weatherRiskMedium.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang'**
+  String get weatherRiskMedium;
+
+  /// No description provided for @weatherRiskHigh.
+  ///
+  /// In id, this message translates to:
+  /// **'Tinggi'**
+  String get weatherRiskHigh;
+
+  /// No description provided for @weatherReasonHigh.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelembapan tinggi dan hujan berturut-turut mendukung perkembangan jamur daun.'**
+  String get weatherReasonHigh;
+
+  /// No description provided for @weatherReasonMediumBoth.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelembapan cukup tinggi disertai hujan meningkatkan peluang infeksi ringan sampai sedang.'**
+  String get weatherReasonMediumBoth;
+
+  /// No description provided for @weatherReasonMediumHumidity.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelembapan udara cukup tinggi dalam beberapa hari ke depan.'**
+  String get weatherReasonMediumHumidity;
+
+  /// No description provided for @weatherReasonMediumRain.
+  ///
+  /// In id, this message translates to:
+  /// **'Hujan beberapa hari ke depan dapat memicu percikan spora pada daun.'**
+  String get weatherReasonMediumRain;
+
+  /// No description provided for @weatherReasonLow.
+  ///
+  /// In id, this message translates to:
+  /// **'Kondisi 3 hari ke depan cenderung stabil dan tidak terlalu lembap.'**
+  String get weatherReasonLow;
+
+  /// No description provided for @weatherMetricsSummary.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelembapan maks {humidity}% · {rainDays} hari hujan'**
+  String weatherMetricsSummary(int humidity, int rainDays);
+
+  /// No description provided for @weatherRelatedDiseasesLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Waspadai:'**
+  String get weatherRelatedDiseasesLabel;
+
+  /// No description provided for @weatherStaleUpdatedHours.
+  ///
+  /// In id, this message translates to:
+  /// **'Diperbarui {hours} jam lalu'**
+  String weatherStaleUpdatedHours(int hours);
+
+  /// No description provided for @weatherStaleUpdatedRecent.
+  ///
+  /// In id, this message translates to:
+  /// **'Diperbarui kurang dari 1 jam lalu'**
+  String get weatherStaleUpdatedRecent;
+
+  /// No description provided for @weatherSheetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi cuaca'**
+  String get weatherSheetTitle;
+
+  /// No description provided for @weatherSheetSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Deteksi posisi kasar atau cari nama kota. Kamu bisa berganti kapan saja.'**
+  String get weatherSheetSubtitle;
+
+  /// No description provided for @weatherAutoSectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Deteksi otomatis (lokasi kasar)'**
+  String get weatherAutoSectionTitle;
+
+  /// No description provided for @weatherAutoSectionBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Memakai perkiraan lokasi (~1 km) tanpa GPS presisi.'**
+  String get weatherAutoSectionBody;
+
+  /// No description provided for @weatherAutoNowButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan lokasi otomatis'**
+  String get weatherAutoNowButton;
+
+  /// No description provided for @weatherManualSectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kota manual'**
+  String get weatherManualSectionTitle;
+
+  /// No description provided for @weatherManualSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari kota atau kabupaten (mis. Bandung)'**
+  String get weatherManualSearchHint;
+
+  /// No description provided for @weatherManualSearchButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari'**
+  String get weatherManualSearchButton;
+
+  /// No description provided for @weatherManualEmptyResults.
+  ///
+  /// In id, this message translates to:
+  /// **'Kota tidak ditemukan. Coba nama lain.'**
+  String get weatherManualEmptyResults;
+
+  /// No description provided for @weatherPermissionDenied.
+  ///
+  /// In id, this message translates to:
+  /// **'Izin lokasi ditolak. Coba lagi atau pilih kota manual.'**
+  String get weatherPermissionDenied;
+
+  /// No description provided for @weatherPermissionPermanent.
+  ///
+  /// In id, this message translates to:
+  /// **'Izin lokasi diblokir di pengaturan.'**
+  String get weatherPermissionPermanent;
+
+  /// No description provided for @weatherServiceDisabled.
+  ///
+  /// In id, this message translates to:
+  /// **'Layanan lokasi perangkat belum aktif.'**
+  String get weatherServiceDisabled;
+
+  /// No description provided for @weatherLocationUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengambil perkiraan lokasi saat ini.'**
+  String get weatherLocationUnavailable;
+
+  /// No description provided for @weatherOpenAppSettings.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka pengaturan'**
+  String get weatherOpenAppSettings;
+
+  /// No description provided for @weatherOpenLocationSettings.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan lokasi'**
+  String get weatherOpenLocationSettings;
 }
 
 class _AppLocalizationsDelegate

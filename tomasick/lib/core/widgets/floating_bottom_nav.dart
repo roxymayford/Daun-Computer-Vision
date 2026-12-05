@@ -1,24 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n/app_localizations.dart';
+import '../../app/nav_branch.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 
-/// Floating 3-tab bottom navigation bar with center Scan FAB (`DESIGN.md` §4).
+/// Floating 4-tab bottom navigation bar with center Scan FAB (`DESIGN.md` §4).
 class FloatingBottomNav extends StatelessWidget {
-  /// Creates the floating 3-tab bottom navigation bar.
+  /// Creates the floating 4-tab bottom navigation bar.
   const FloatingBottomNav({
     super.key,
-    required this.currentIndex,
+    required this.currentBranch,
     required this.onSelectBranch,
   });
 
-  /// Active branch index: `0` = Riwayat, `1` = Scan, `2` = Ensiklopedia.
-  final int currentIndex;
+  /// Active navigation shell branch.
+  final NavBranch currentBranch;
 
-  /// Called when a user selects one of the 3 navigation branches.
-  final ValueChanged<int> onSelectBranch;
+  /// Called when a user selects one of the 5 navigation branches.
+  final ValueChanged<NavBranch> onSelectBranch;
 
   @override
   Widget build(BuildContext context) {
@@ -55,19 +56,35 @@ class FloatingBottomNav extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     child: _NavTabItem(
-                      label: l10n.navHistory,
-                      icon: Icons.history_rounded,
-                      selected: currentIndex == 0,
-                      onTap: () => onSelectBranch(0),
+                      label: l10n.navHome,
+                      icon: Icons.home_rounded,
+                      selected: currentBranch == NavBranch.home,
+                      onTap: () => onSelectBranch(NavBranch.home),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.navFabSize + AppSpacing.md),
+                  Expanded(
+                    child: _NavTabItem(
+                      label: l10n.navHistory,
+                      icon: Icons.history_rounded,
+                      selected: currentBranch == NavBranch.history,
+                      onTap: () => onSelectBranch(NavBranch.history),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.navFabSize + AppSpacing.sm),
                   Expanded(
                     child: _NavTabItem(
                       label: l10n.navEncyclopedia,
                       icon: Icons.menu_book_rounded,
-                      selected: currentIndex == 2,
-                      onTap: () => onSelectBranch(2),
+                      selected: currentBranch == NavBranch.encyclopedia,
+                      onTap: () => onSelectBranch(NavBranch.encyclopedia),
+                    ),
+                  ),
+                  Expanded(
+                    child: _NavTabItem(
+                      label: l10n.navAbout,
+                      icon: Icons.info_outline_rounded,
+                      selected: currentBranch == NavBranch.about,
+                      onTap: () => onSelectBranch(NavBranch.about),
                     ),
                   ),
                 ],
@@ -78,8 +95,8 @@ class FloatingBottomNav extends StatelessWidget {
               child: _CenterScanFab(
                 label: l10n.navScan,
                 semanticLabel: l10n.navScanSemantic,
-                selected: currentIndex == 1,
-                onTap: () => onSelectBranch(1),
+                selected: currentBranch == NavBranch.scan,
+                onTap: () => onSelectBranch(NavBranch.scan),
               ),
             ),
           ],
@@ -120,7 +137,7 @@ class _NavTabItem extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
+              horizontal: AppSpacing.xs,
               vertical: AppSpacing.sm,
             ),
             child: Column(
@@ -130,13 +147,18 @@ class _NavTabItem extends StatelessWidget {
                 Icon(icon, size: 22, color: foreground),
                 const SizedBox(height: 2),
                 Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.caption.copyWith(
-                      color: foreground,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: AppTextStyles.caption.copyWith(
+                        color: foreground,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),

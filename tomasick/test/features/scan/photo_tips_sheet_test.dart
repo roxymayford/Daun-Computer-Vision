@@ -45,6 +45,9 @@ void main() {
           ProviderScope(
             overrides: [
               onboardingDoneProvider.overrideWithValue(true),
+              dashboardScreenBuilderProvider.overrideWithValue(
+                (_, _) => const SizedBox.shrink(),
+              ),
               appConfigProvider.overrideWith((ref) => _testConfig),
               cameraPermissionRepositoryProvider.overrideWithValue(repo),
               cameraFeedBuilderProvider.overrideWithValue((
@@ -64,6 +67,9 @@ void main() {
             child: const TomasickApp(),
           ),
         );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('Scan'));
         await tester.pumpAndSettle();
 
         expect(lastFeedActive, isTrue);

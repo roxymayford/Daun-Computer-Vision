@@ -4,7 +4,7 @@
 |---|---|
 | Tujuan | Skema DB lokal, penyimpanan file, format JSON, migrasi |
 | Status | final |
-| Versi | 1.0 (2026-12-05) |
+| Versi | 2.0 (2026-12-05) |
 | Dirujuk | `PRD.md`, `USER-FLOWS.md`, `ARCHITECTURE.md`, `ML-INTEGRATION.md` |
 
 ## 1. Database (SQLite via drift, file `tomasick.sqlite`)
@@ -26,8 +26,12 @@
 | `candidates_json` | TEXT | tidak | JSON array ≤ 2 `{class_id, score}` |
 | `model_version` | TEXT | tidak | dari `app_config.json` |
 | `is_corrected` | INTEGER (bool) | tidak | default 0; 1 bila ada feedback |
+| `handled_at` | INTEGER (epoch ms, UTC) | ya | **v2**, waktu user menandai scan `tinggi` sudah ditangani (`NULL` = belum) |
+| `location_id` | INTEGER FK → `locations.id` ON DELETE SET NULL | ya | **v2**, tag lokasi/bedeng opsional |
 
-Index: `idx_scans_created_at (created_at DESC)`, `idx_scans_primary_class (primary_class_id)`.
+Index: `idx_scans_created_at (created_at DESC)`, `idx_scans_primary_class (primary_class_id)`, `idx_scans_location (location_id)`.
+
+> Catatan: `severity` tidak disimpan di SQLite; nilainya diturunkan saat runtime dari `primary_class_id` lewat `assets/data/diseases.json` agar tidak ada data ganda.
 
 ### 1.2 `detections`
 
@@ -52,9 +56,38 @@ Index: `idx_detections_scan (scan_id)`.
 | `note` | TEXT | ya | maks. 500 karakter |
 | `exported_at` | INTEGER | ya | terakhir kali ikut ekspor |
 
-### 1.4 Preferensi (bukan DB)
+### 1.4 `locations` (v2)
 
-`shared_preferences`: `onboarding_done` (bool).
+| Kolom | Tipe | Null | Keterangan |
+|---|---|---|---|
+| `id` | INTEGER PK AUTOINCREMENT | tidak | |
+| `name` | TEXT UNIQUE | tidak | 1–40 karakter, mis. `Bedeng A`, `Pot 1` |
+| `created_at` | INTEGER (epoch ms, UTC) | tidak | |
+
+### 1.5 `reminders` (v2)
+
+| Kolom | Tipe | Null | Keterangan |
+|---|---|---|---|
+| `id` | INTEGER PK AUTOINCREMENT | tidak | |
+| `scan_id` | INTEGER FK → `scans.id` ON DELETE CASCADE | tidak | Scan yang perlu di-scan ulang |
+| `fire_at` | INTEGER (epoch ms, UTC) | tidak | Jadwal notifikasi lokal |
+| `done` | INTEGER (bool) | tidak | default 0; 1 bila sudah lewat, dibatalkan, atau scan ditangani |
+
+Index: `idx_reminders_fire_at (fire_at)`.
+
+### 1.6 Preferensi (bukan DB)
+
+Disimpan di `shared_preferences`:
+
+- `onboarding_done` (bool)
+- `weather_location_mode` (`"auto"` \| `"manual"`)
+- `weather_location_lat` (double), `weather_location_lon` (double) — dibulatkan 2 desimal (±1 km)
+- `weather_location_name` (String) — nama kota manual atau label lokasi
+- `weather_cache_payload` (String JSON), `weather_cache_fetched_at` (int epoch ms UTC)
+
+### 1.7 Format `assets/data/tips.json`
+
+Daftar tips harian offline untuk section "Tips hari ini" (`FR-28`): array objek `{ "id", "category": "photo" | "care", "text" }`. Dipilih berdasarkan `dayOfYear` zona waktu lokal agar stabil seharian.
 
 ## 2. Penyimpanan gambar
 
@@ -140,7 +173,6 @@ Isi ZIP hanya scan yang punya feedback. Tidak ada data identitas/lokasi. `box_xy
 
 ## 6. Migrasi skema
 
-- drift `schemaVersion` mulai 1; setiap perubahan → naikkan versi + `MigrationStrategy.onUpgrade` per langkah.
-- Simpan snapshot skema (`drift_dev schema dump`) di `drift_schemas/` dan uji migrasi dengan `drift_dev schema generate` + test.
-- Perubahan skema = perlu persetujuan.
+- drift `schemaVersion` dimulai dari 1 (`M4`) lalu naik ke **2** (`M6`: tabel `locations`, `reminders`, kolom `scans.handled_at` dan `scans.location_id`). Setiap perubahan → naikkan versi + `MigrationStrategy.onUpgrade` dengan `stepByStep`.
+- Simpan snapshot skema (`drift_dev schema dump`) di `drift_schemas/` (`drift_schema_v1.json`, `drift_schema_v2.json`) dan uji migrasi dengan `drift_dev schema generate` + `migration_test.dart` (`TC-33`).
 - `diseases.json` diberi `schema_version`; parser menolak versi yang tidak dikenal (gagal di test, bukan di runtime).

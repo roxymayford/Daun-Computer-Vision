@@ -261,6 +261,66 @@ class DriftScanRepository implements ScanRepository {
     }
   }
 
+  @override
+  Future<Result<void, Failure>> markHandled(
+    int scanId, {
+    DateTime? handledAt,
+  }) async {
+    try {
+      final int epochMs = (handledAt ?? _nowProvider())
+          .toUtc()
+          .millisecondsSinceEpoch;
+      final int updated = await _db.scanDao.updateHandledAt(scanId, epochMs);
+      if (updated == 0) {
+        return const Err<void, Failure>(
+          StorageFailure('Riwayat yang akan ditandai tidak ditemukan.'),
+        );
+      }
+      return const Success<void, Failure>(null);
+    } catch (error) {
+      return Err<void, Failure>(
+        StorageFailure('Gagal menandai riwayat sudah ditangani.', error),
+      );
+    }
+  }
+
+  @override
+  Future<Result<void, Failure>> unmarkHandled(int scanId) async {
+    try {
+      final int updated = await _db.scanDao.updateHandledAt(scanId, null);
+      if (updated == 0) {
+        return const Err<void, Failure>(
+          StorageFailure('Riwayat yang akan dibatalkan tidak ditemukan.'),
+        );
+      }
+      return const Success<void, Failure>(null);
+    } catch (error) {
+      return Err<void, Failure>(
+        StorageFailure('Gagal membatalkan status penanganan.', error),
+      );
+    }
+  }
+
+  @override
+  Future<Result<void, Failure>> setLocation(int scanId, int? locationId) async {
+    try {
+      final int updated = await _db.scanDao.updateLocationId(
+        scanId,
+        locationId,
+      );
+      if (updated == 0) {
+        return const Err<void, Failure>(
+          StorageFailure('Riwayat yang akan diberi lokasi tidak ditemukan.'),
+        );
+      }
+      return const Success<void, Failure>(null);
+    } catch (error) {
+      return Err<void, Failure>(
+        StorageFailure('Gagal menyimpan lokasi pemeriksaan.', error),
+      );
+    }
+  }
+
   ScanDetail _mapJoinedRow(ScanWithDetectionsRow joined, String baseDir) {
     return ScanDetail(
       scan: _mapScanRow(joined.scan, baseDir),
@@ -307,6 +367,10 @@ class DriftScanRepository implements ScanRepository {
       candidates: _decodeCandidates(row.candidatesJson),
       modelVersion: row.modelVersion,
       isCorrected: row.isCorrected,
+      handledAt: row.handledAt == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(row.handledAt!, isUtc: true),
+      locationId: row.locationId,
     );
   }
 

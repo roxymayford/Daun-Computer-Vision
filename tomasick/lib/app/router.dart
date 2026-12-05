@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_colors.dart';
 import '../core/widgets/floating_bottom_nav.dart';
 import '../features/about/presentation/about_screen.dart';
+import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/disease_info/presentation/disease_detail_screen.dart';
 import '../features/disease_info/presentation/encyclopedia_screen.dart';
 import '../features/feedback/presentation/export_feedback_screen.dart';
@@ -15,13 +16,20 @@ import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/result/domain/still_scan_input.dart';
 import '../features/result/presentation/result_screen.dart';
 import '../features/scan/presentation/scan_screen.dart';
+import 'nav_branch.dart';
 
 /// Route paths defined in `TECH-DECISIONS.md` ADR-06.
 abstract final class AppRoutes {
   /// Onboarding flow (`SCR-01`, wired in M3).
   static const String onboarding = '/onboarding';
 
-  /// Default live camera scan tab (`SCR-02`).
+  /// Default Dashboard home tab (`SCR-12`).
+  static const String home = '/home';
+
+  /// Builds a concrete home route highlighting [scanId].
+  static String homeWithHighlight(int scanId) => '/home?highlight=$scanId';
+
+  /// Live camera scan tab (`SCR-02`).
   static const String scan = '/scan';
 
   /// Still image result screen (`SCR-04`).
@@ -49,32 +57,53 @@ abstract final class AppRoutes {
   static String diseaseDetail(String classId) =>
       '/diseases/${Uri.encodeComponent(classId)}';
 
-  /// About screen (`SCR-11`).
+  /// About screen tab (`SCR-11`).
   static const String about = '/about';
 }
 
-/// Tracks the currently active shell branch (`0=Riwayat, 1=Scan, 2=Ensiklopedia`).
-class ActiveNavBranchNotifier extends Notifier<int> {
+/// Tracks the currently active shell branch (`ADR-06`).
+class ActiveNavBranchNotifier extends Notifier<NavBranch> {
   @override
-  int build() => 1;
+  NavBranch build() => NavBranch.home;
 
-  /// Updates the active branch index.
-  void setBranch(int index) {
-    if (state != index) {
-      state = index;
+  /// Updates the active navigation shell [branch].
+  void setBranch(NavBranch branch) {
+    if (state != branch) {
+      state = branch;
     }
   }
 }
 
 /// Active navigation shell branch provider (`ARCHITECTURE.md` §6).
-final activeNavBranchProvider = NotifierProvider<ActiveNavBranchNotifier, int>(
-  ActiveNavBranchNotifier.new,
-);
+final activeNavBranchProvider =
+    NotifierProvider<ActiveNavBranchNotifier, NavBranch>(
+      ActiveNavBranchNotifier.new,
+    );
+
+/// Switches both [activeNavBranchProvider] and the enclosing shell to [branch].
+void goToNavBranch(
+  BuildContext context,
+  WidgetRef ref,
+  NavBranch branch, {
+  bool initialLocation = false,
+}) {
+  ref.read(activeNavBranchProvider.notifier).setBranch(branch);
+  StatefulNavigationShell.maybeOf(context)
+      ?.goBranch(branch.index, initialLocation: initialLocation);
+}
 
 /// Whether onboarding has been completed (`FR-14`, backed by `onboardingControllerProvider`).
 final onboardingDoneProvider = Provider<bool>(
   (ref) => ref.watch(onboardingControllerProvider),
 );
+
+/// Builder for the `/home` route so `SCR-12` can be overridden cleanly in tests.
+final dashboardScreenBuilderProvider =
+    Provider<Widget Function(BuildContext context, int? highlightScanId)>(
+      (ref) =>
+          (BuildContext _, int? highlightScanId) =>
+              DashboardScreen(highlightScanId: highlightScanId),
+    );
 
 /// Builder for the `/scan` route so `SCR-02` can be overridden cleanly in tests.
 final scanScreenBuilderProvider = Provider<WidgetBuilder>(
@@ -82,7 +111,7 @@ final scanScreenBuilderProvider = Provider<WidgetBuilder>(
       (_) => const ScanScreen(),
 );
 
-/// Application `GoRouter` with 3-tab `StatefulShellRoute.indexedStack` (ADR-06).
+/// Application `GoRouter` with 5-branch `StatefulShellRoute.indexedStack` (ADR-06).
 final routerProvider = Provider<GoRouter>((ref) {
   final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
     debugLabel: 'root',
@@ -97,7 +126,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: AppRoutes.scan,
+    initialLocation: AppRoutes.home,
     refreshListenable: onboardingListenable,
     redirect: (BuildContext context, GoRouterState state) {
       final bool done = onboardingListenable.value;
@@ -106,7 +135,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         return AppRoutes.onboarding;
       }
       if (done && atOnboarding) {
-        return AppRoutes.scan;
+        return AppRoutes.home;
       }
       return null;
     },
@@ -131,18 +160,35 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: <RouteBase>[
               GoRoute(
+                path: AppRoutes.home,
+                builder: (BuildContext context, GoRouterState state) {
+                  final int? highlightId = int.tryParse(
+                    state.uri.queryParameters['highlight'] ?? '',
+                  );
+                  return Consumer(
+                    builder:
+                        (BuildContext context, WidgetRef ref, Widget? child) {
+                          return ref.watch(dashboardScreenBuilderProvider)(
+                            context,
+                            highlightId,
+                          );
+                        },
+                  );
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
                 path: AppRoutes.history,
                 builder: (BuildContext context, GoRouterState state) {
                   return Consumer(
                     builder:
                         (BuildContext context, WidgetRef ref, Widget? child) {
                           return HistoryScreen(
-                            onGoToScan: () {
-                              ref
-                                  .read(activeNavBranchProvider.notifier)
-                                  .setBranch(1);
-                              StatefulNavigationShell.of(context).goBranch(1);
-                            },
+                            onGoToScan: () =>
+                                goToNavBranch(context, ref, NavBranch.scan),
                           );
                         },
                   );
@@ -171,6 +217,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.diseases,
                 builder: (BuildContext context, GoRouterState state) {
                   return const EncyclopediaScreen();
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.about,
+                builder: (BuildContext context, GoRouterState state) {
+                  return const AboutScreen(showBack: false);
                 },
               ),
             ],
@@ -210,13 +266,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           return DiseaseDetailScreen(classId: classId);
         },
       ),
-      GoRoute(
-        path: AppRoutes.about,
-        parentNavigatorKey: rootNavigatorKey,
-        builder: (BuildContext context, GoRouterState state) {
-          return const AboutScreen();
-        },
-      ),
     ],
   );
   ref.onDispose(router.dispose);
@@ -228,20 +277,23 @@ class _AppShellScaffold extends ConsumerWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  void _onSelectBranch(WidgetRef ref, int index) {
-    ref.read(activeNavBranchProvider.notifier).setBranch(index);
+  void _onSelectBranch(WidgetRef ref, NavBranch branch) {
+    ref.read(activeNavBranchProvider.notifier).setBranch(branch);
     navigationShell.goBranch(
-      index,
-      initialLocation: index == navigationShell.currentIndex,
+      branch.index,
+      initialLocation: branch.index == navigationShell.currentIndex,
     );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final int currentIndex = navigationShell.currentIndex;
-    if (ref.read(activeNavBranchProvider) != currentIndex) {
+    final NavBranch currentBranch =
+        NavBranch.values[navigationShell.currentIndex];
+    if (ref.read(activeNavBranchProvider) != currentBranch) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read(activeNavBranchProvider.notifier).setBranch(currentIndex);
+        if (context.mounted) {
+          ref.read(activeNavBranchProvider.notifier).setBranch(currentBranch);
+        }
       });
     }
 
@@ -256,8 +308,9 @@ class _AppShellScaffold extends ConsumerWidget {
             right: 0,
             bottom: 0,
             child: FloatingBottomNav(
-              currentIndex: currentIndex,
-              onSelectBranch: (int index) => _onSelectBranch(ref, index),
+              currentBranch: currentBranch,
+              onSelectBranch: (NavBranch branch) =>
+                  _onSelectBranch(ref, branch),
             ),
           ),
         ],

@@ -81,6 +81,8 @@ class ScanRecord {
     required this.candidates,
     required this.modelVersion,
     required this.isCorrected,
+    this.handledAt,
+    this.locationId,
   });
 
   /// Database primary key.
@@ -128,6 +130,15 @@ class ScanRecord {
   /// Whether user feedback exists for this scan (`FR-19`).
   final bool isCorrected;
 
+  /// UTC timestamp when a high-severity scan was marked handled (`FR-26`).
+  final DateTime? handledAt;
+
+  /// Optional garden bed or location tag ID (`FR-29`).
+  final int? locationId;
+
+  /// Whether this scan has been marked handled (`handledAt != null`).
+  bool get isHandled => handledAt != null;
+
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
@@ -146,6 +157,8 @@ class ScanRecord {
         other.primaryScore != primaryScore ||
         other.modelVersion != modelVersion ||
         other.isCorrected != isCorrected ||
+        other.handledAt != handledAt ||
+        other.locationId != locationId ||
         other.candidates.length != candidates.length) {
       return false;
     }
@@ -169,6 +182,8 @@ class ScanRecord {
     primaryScore,
     modelVersion,
     isCorrected,
+    handledAt,
+    locationId,
     Object.hashAll(candidates),
   );
 }

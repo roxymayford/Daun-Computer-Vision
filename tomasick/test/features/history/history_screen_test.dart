@@ -16,6 +16,7 @@ import 'package:tomasick/core/widgets/overlapping_card_motion.dart';
 import 'package:tomasick/features/history/data/drift_scan_repository.dart';
 import 'package:tomasick/features/history/domain/scan_record.dart';
 import 'package:tomasick/features/history/domain/scan_repository.dart';
+import 'package:tomasick/features/history/presentation/history_providers.dart';
 import 'package:tomasick/features/history/presentation/history_screen.dart';
 import 'package:tomasick/features/history/presentation/widgets/history_fanned_photo_carousel.dart';
 import 'package:tomasick/features/history/presentation/widgets/history_scan_calendar.dart';
@@ -574,6 +575,72 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('1 / 4'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'fanned gallery preserves active index when scrolling past overlapping card threshold and toggling sections',
+      (WidgetTester tester) async {
+        final List<ScanRecord> fixtures = <ScanRecord>[
+          for (int id = 6; id >= 1; id--)
+            _makeRecord(
+              id: id,
+              classId: id.isEven ? 'healthy' : 'early_blight',
+              createdAt: DateTime(2026, 12, 5, 8 + id, 0),
+              score: 0.85,
+            ),
+        ];
+
+        final _MockScanRepository repo = _MockScanRepository();
+        when(() => repo.watchScans(classId: any(named: 'classId')))
+            .thenAnswer((_) => Stream<List<ScanRecord>>.value(fixtures));
+
+        await tester.pumpWidget(
+          _buildHistoryHarness(repository: repo, onGoToScan: () {}),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('1 / 6'), findsOneWidget);
+        await tester.tap(find.byTooltip('Foto berikutnya'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Foto berikutnya'));
+        await tester.pumpAndSettle();
+        expect(find.text('3 / 6'), findsOneWidget);
+
+        // Scroll far down past top < 48.0 overlapping deck trigger, then back up.
+        final Finder verticalScrollable = find.byType(Scrollable).first;
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey<int>(1)),
+          180,
+          scrollable: verticalScrollable,
+        );
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text('Galeri foto scan'),
+          -180,
+          scrollable: verticalScrollable,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('3 / 6'), findsOneWidget);
+
+        // Toggle to calendar and back to gallery -> active index stays 3 / 6.
+        await tester.tap(
+          find.byKey(const Key('history-gallery-calendar-toggle')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Kalender scan'), findsOneWidget);
+
+        await tester.tap(
+          find.byKey(const Key('history-gallery-calendar-toggle')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('3 / 6'), findsOneWidget);
+
+        final ProviderContainer container = ProviderScope.containerOf(
+          tester.element(find.byType(HistoryScreen)),
+        );
+        expect(container.read(historyGalleryIndexProvider), 2);
       },
     );
   });

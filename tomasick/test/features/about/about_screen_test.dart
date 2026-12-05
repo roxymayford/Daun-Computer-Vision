@@ -87,6 +87,20 @@ void main() {
 
         expect(find.byKey(const Key('about-creator-avatar')), findsOneWidget);
         expect(
+          find.descendant(
+            of: find.byKey(const Key('about-creator-avatar')),
+            matching: find.byType(ClipRRect),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('about-creator-avatar')),
+            matching: find.byType(ClipOval),
+          ),
+          findsNothing,
+        );
+        expect(
           find.byWidgetPredicate(
             (Widget w) =>
                 w is Image &&
@@ -127,7 +141,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(InteractiveViewer), findsNothing);
 
-        // Tap creator avatar to open zoom dialog, then close.
+        // Tap creator avatar to open full uncropped zoom dialog, then close.
         await tester.ensureVisible(
           find.byKey(const Key('about-creator-avatar')),
         );
@@ -135,6 +149,19 @@ void main() {
         await tester.tap(find.byKey(const Key('about-creator-avatar')));
         await tester.pumpAndSettle();
         expect(find.byType(InteractiveViewer), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(InteractiveViewer),
+            matching: find.byWidgetPredicate(
+              (Widget w) =>
+                  w is Image &&
+                  w.image is AssetImage &&
+                  (w.image as AssetImage).assetName ==
+                      'assets/images/creator_photo_full.jpg',
+            ),
+          ),
+          findsOneWidget,
+        );
         await tester.tap(find.byKey(const Key('about-image-preview-close')));
         await tester.pumpAndSettle();
         expect(find.byType(InteractiveViewer), findsNothing);

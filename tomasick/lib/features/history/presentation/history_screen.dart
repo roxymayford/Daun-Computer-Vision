@@ -67,6 +67,7 @@ class HistoryScreen extends ConsumerWidget {
       success: (_) {
         unawaited(ref.read(reminderRepositoryProvider).cancelAll());
         ref.read(historyFilterProvider.notifier).clear();
+        ref.read(historyGalleryIndexProvider.notifier).setIndex(0);
         _showSnack(context, l10n.historyDeletedAllSnack);
       },
       failure: (_) => _showSnack(context, l10n.historyDeleteFailedSnack),
@@ -295,6 +296,12 @@ class HistoryScreen extends ConsumerWidget {
                               allScans: scans,
                               selectedDate: activeFilter.date,
                               topMargin: AppSpacing.sm,
+                              initialIndex: ref.read(
+                                historyGalleryIndexProvider,
+                              ),
+                              onPageChanged: (int index) => ref
+                                  .read(historyGalleryIndexProvider.notifier)
+                                  .setIndex(index),
                               l10n: l10n,
                               onOpenScan: (ScanRecord scan) => context.push(
                                 AppRoutes.historyDetail(scan.id),

@@ -136,7 +136,7 @@ class AboutScreen extends ConsumerWidget {
                         semanticLabel: l10n.aboutCreatorPhotoSemantic,
                         onTap: () => showAboutImagePreviewDialog(
                           context: context,
-                          assetPath: 'assets/images/creator_avatar.jpg',
+                          assetPath: 'assets/images/creator_photo_full.jpg',
                           title: l10n.aboutCreatorNameValue,
                           closeTooltip: l10n.aboutClosePreviewSemantic,
                         ),
@@ -239,24 +239,32 @@ class _CreatorAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final BorderRadius outerRadius = BorderRadius.circular(
+      AppSpacing.radiusSmallCard,
+    );
+    final BorderRadius innerRadius = BorderRadius.circular(
+      AppSpacing.radiusSmallCard - 2,
+    );
+
     return Semantics(
       button: true,
       label: semanticLabel,
       child: Material(
         color: AppColors.surfaceMuted,
-        shape: const CircleBorder(),
+        shape: RoundedRectangleBorder(borderRadius: outerRadius),
         child: InkWell(
           key: const Key('about-creator-avatar'),
           onTap: onTap,
-          customBorder: const CircleBorder(),
+          borderRadius: outerRadius,
           child: Container(
-            width: 72,
-            height: 72,
+            width: 76,
+            height: 76,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
+              borderRadius: outerRadius,
               border: Border.all(color: AppColors.divider, width: 2),
             ),
-            child: ClipOval(
+            child: ClipRRect(
+              borderRadius: innerRadius,
               child: Image.asset(
                 'assets/images/creator_avatar.jpg',
                 width: 72,

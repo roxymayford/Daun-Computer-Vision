@@ -152,6 +152,27 @@ final historyFilterProvider =
       HistoryFilterNotifier.new,
     );
 
+/// Persists the active photo index in `HistoryFannedPhotoCarousel` across
+/// scroll recycling and tab/route transitions (`SCR-06`).
+class HistoryGalleryIndexNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  /// Updates the active gallery photo index.
+  void setIndex(int index) {
+    final int next = index < 0 ? 0 : index;
+    if (state != next) {
+      state = next;
+    }
+  }
+}
+
+/// Persisted gallery photo index provider for `SCR-06`.
+final historyGalleryIndexProvider =
+    NotifierProvider<HistoryGalleryIndexNotifier, int>(
+      HistoryGalleryIndexNotifier.new,
+    );
+
 /// Watches all persisted scans newest-first (`FR-17`).
 final allHistoryScansProvider = StreamProvider.autoDispose<List<ScanRecord>>((
   Ref ref,

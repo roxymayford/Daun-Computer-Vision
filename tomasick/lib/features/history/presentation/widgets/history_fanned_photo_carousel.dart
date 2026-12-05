@@ -32,6 +32,8 @@ class HistoryFannedPhotoCarousel extends StatefulWidget {
     this.onSelectDate,
     this.now,
     this.topMargin = 0.0,
+    this.initialIndex = 0,
+    this.onPageChanged,
   });
 
   /// Filtered scans ordered newest-first.
@@ -58,6 +60,12 @@ class HistoryFannedPhotoCarousel extends StatefulWidget {
   /// Optional top spacing applied only when the card is visible.
   final double topMargin;
 
+  /// Initial active card index restored when the carousel mounts.
+  final int initialIndex;
+
+  /// Called whenever the settled active card index changes.
+  final ValueChanged<int>? onPageChanged;
+
   @override
   State<HistoryFannedPhotoCarousel> createState() =>
       _HistoryFannedPhotoCarouselState();
@@ -71,20 +79,64 @@ class _HistoryFannedPhotoCarouselState extends State<HistoryFannedPhotoCarousel>
 
   late final AnimationController _controller;
   int _dragStartPage = 0;
+  int _lastReportedIndex = 0;
   bool _showCalendar = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController.unbounded(vsync: this, value: 0.0);
+    final int initial = widget.scans.isEmpty
+        ? 0
+        : widget.initialIndex.clamp(0, widget.scans.length - 1);
+    _lastReportedIndex = initial;
+    _controller = AnimationController.unbounded(
+      vsync: this,
+      value: initial.toDouble(),
+    );
+  }
+
+  void _reportPage(int index) {
+    if (index == _lastReportedIndex) return;
+    _lastReportedIndex = index;
+    widget.onPageChanged?.call(index);
+  }
+
+  static bool _sameScanIds(List<ScanRecord> a, List<ScanRecord> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if (a[i].id != b[i].id) return false;
+    }
+    return true;
   }
 
   @override
   void didUpdateWidget(covariant HistoryFannedPhotoCarousel oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!_sameScanIds(oldWidget.scans, widget.scans)) {
+      _controller.value = 0.0;
+      if (_lastReportedIndex != 0) {
+        _lastReportedIndex = 0;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            widget.onPageChanged?.call(0);
+          }
+        });
+      }
+      return;
+    }
     final double maxPage = math.max(0, widget.scans.length - 1).toDouble();
     if (_controller.value > maxPage) {
       _controller.value = maxPage;
+      final int clamped = _clampedIndex(maxPage);
+      if (clamped != _lastReportedIndex) {
+        _lastReportedIndex = clamped;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            widget.onPageChanged?.call(clamped);
+          }
+        });
+      }
     } else if (_controller.value < 0.0) {
       _controller.value = 0.0;
     }
@@ -104,6 +156,7 @@ class _HistoryFannedPhotoCarouselState extends State<HistoryFannedPhotoCarousel>
   void _animateToPage(int target) {
     if (widget.scans.isEmpty) return;
     final int clamped = target.clamp(0, widget.scans.length - 1);
+    _reportPage(clamped);
     final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
     if (disableAnimations) {
       _controller.value = clamped.toDouble();
@@ -280,6 +333,7 @@ class _HistoryFannedPhotoCarouselState extends State<HistoryFannedPhotoCarousel>
                           onSelectDate: (DateTime day) {
                             widget.onSelectDate?.call(day);
                             _controller.value = 0.0;
+                            _reportPage(0);
                             setState(() => _showCalendar = false);
                           },
                         ),

@@ -180,38 +180,31 @@ class _OverlappingDeckCardState extends State<OverlappingDeckCard>
         final ({double dy, double scale, double rotateX}) xform =
             _computeTransform();
 
-        if ((xform.dy - 0.0).abs() < 0.01 &&
-            (xform.scale - 1.0).abs() < 0.0005 &&
-            (xform.rotateX - 0.0).abs() < 0.0005) {
-          return content;
+        final Matrix4 matrix = Matrix4.identity();
+        if (xform.dy.abs() >= 0.01) {
+          matrix.multiply(Matrix4.translationValues(0.0, xform.dy, 0.0));
         }
-
-        Widget result = content;
+        if ((xform.scale - 1.0).abs() >= 0.0005) {
+          matrix.multiply(
+            Matrix4.diagonal3Values(xform.scale, xform.scale, 1.0),
+          );
+        }
         if (xform.rotateX.abs() >= 0.0005) {
           final Matrix4 perspective = Matrix4.identity()
             ..setEntry(3, 2, 0.0008)
             ..rotateX(xform.rotateX);
-          result = Transform(
-            alignment: Alignment.center,
-            transform: perspective,
-            child: result,
-          );
-        }
-        if ((xform.scale - 1.0).abs() >= 0.0005) {
-          result = Transform.scale(
-            scale: xform.scale,
-            alignment: Alignment.center,
-            child: result,
-          );
-        }
-        if (xform.dy.abs() >= 0.01) {
-          result = Transform.translate(
-            offset: Offset(0, xform.dy),
-            child: result,
-          );
+          matrix.multiply(perspective);
         }
 
-        return RepaintBoundary(child: result);
+        // Keep a stable RepaintBoundary -> Transform topology across zero and
+        // non-zero transforms so stateful card children never unmount on scroll.
+        return RepaintBoundary(
+          child: Transform(
+            alignment: Alignment.center,
+            transform: matrix,
+            child: content,
+          ),
+        );
       },
     );
   }

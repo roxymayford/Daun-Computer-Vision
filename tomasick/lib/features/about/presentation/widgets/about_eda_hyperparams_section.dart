@@ -53,7 +53,7 @@ Future<void> showAboutImagePreviewDialog({
               const SizedBox(height: AppSpacing.sm),
               ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.68,
+                  maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.78,
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(

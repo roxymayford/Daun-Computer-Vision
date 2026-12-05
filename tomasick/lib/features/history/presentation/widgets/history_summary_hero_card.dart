@@ -39,13 +39,6 @@ class HistorySummaryHeroCard extends StatelessWidget {
         color: AppColors.bentoDarkSurface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
         border: Border.all(color: AppColors.bentoDarkBorder),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: AppColors.cardShadow,
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),

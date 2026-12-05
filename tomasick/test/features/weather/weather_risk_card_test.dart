@@ -14,6 +14,7 @@ import 'package:tomasick/features/weather/domain/weather_models.dart';
 import 'package:tomasick/features/weather/domain/weather_repository.dart';
 import 'package:tomasick/features/weather/domain/weather_risk_evaluator.dart';
 import 'package:tomasick/features/weather/presentation/weather_providers.dart';
+import 'package:tomasick/features/weather/presentation/widgets/weather_disease_icon_row.dart';
 import 'package:tomasick/features/weather/presentation/widgets/weather_location_sheet.dart';
 import 'package:tomasick/features/weather/presentation/widgets/weather_risk_card.dart';
 import 'package:tomasick/main.dart';
@@ -256,7 +257,7 @@ void main() {
     );
 
     testWidgets(
-      'renders stale timestamp caption and navigates to SCR-05 on disease chip tap',
+      'renders stale timestamp caption, expands inline disease description on icon tap, and navigates to SCR-05',
       (WidgetTester tester) async {
         final _FakeWeatherRepository repo = _FakeWeatherRepository(
           initialLocation: WeatherLocation(
@@ -281,10 +282,111 @@ void main() {
 
         expect(find.text('Diperbarui 3 jam lalu'), findsOneWidget);
         expect(find.text('Weather data by Open-Meteo.com'), findsOneWidget);
+        expect(find.byType(WeatherDiseaseIconRow), findsOneWidget);
+        expect(find.byType(ActionChip), findsOneWidget);
+        expect(find.text('Hawar daun'), findsOneWidget);
+        expect(find.byKey(const Key('weather-disease-more')), findsNothing);
 
-        await tester.tap(find.text('Hawar daun (late blight)'));
+        // Tap disease icon -> opens inline panel with cause, 2 symptoms, and detail CTA.
+        await tester.tap(
+          find.byKey(const Key('weather-disease-icon-late_blight')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('weather-disease-panel-late_blight')),
+          findsOneWidget,
+        );
+        expect(find.text('Hawar daun (late blight)'), findsOneWidget);
+        expect(find.text('Gejala utama'), findsOneWidget);
+        expect(find.text('Lihat detail'), findsOneWidget);
+
+        // Tapping same icon again collapses the inline panel.
+        await tester.tap(
+          find.byKey(const Key('weather-disease-icon-late_blight')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('weather-disease-panel-late_blight')),
+          findsNothing,
+        );
+
+        // Reopen and tap Lihat detail -> navigates to SCR-05.
+        await tester.tap(
+          find.byKey(const Key('weather-disease-icon-late_blight')),
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Lihat detail'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lihat detail'));
         await tester.pumpAndSettle();
         expect(find.text('Disease:late_blight'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'WeatherDiseaseIconRow caps collapsed icons at 3 and expands overflow on "..." tap',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.light,
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: appSupportedLocales,
+              locale: const Locale('id'),
+              home: Scaffold(
+                body: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: WeatherDiseaseIconRow(
+                    relatedClassIds: const <String>[
+                      'late_blight',
+                      'septoria_spot',
+                      'early_blight',
+                      'leaf_mold',
+                      'bacterial_spot',
+                    ],
+                    onOpenDisease: (_) {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('weather-disease-icon-late_blight')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('weather-disease-icon-septoria_spot')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('weather-disease-icon-early_blight')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('weather-disease-icon-leaf_mold')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const Key('weather-disease-icon-bacterial_spot')),
+          findsNothing,
+        );
+        expect(find.byKey(const Key('weather-disease-more')), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('weather-disease-more')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('weather-disease-more')), findsNothing);
+        expect(
+          find.byKey(const Key('weather-disease-icon-leaf_mold')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('weather-disease-icon-bacterial_spot')),
+          findsOneWidget,
+        );
       },
     );
 

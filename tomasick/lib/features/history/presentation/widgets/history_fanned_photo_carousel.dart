@@ -12,8 +12,10 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/history_formatters.dart';
 import '../../domain/scan_record.dart';
+import 'history_scan_calendar.dart';
 
-/// Overlapping horizontal fanned photo deck for `SCR-06` History.
+/// Overlapping horizontal fanned photo deck (with an in-place calendar view
+/// toggle) for `SCR-06` History.
 ///
 /// Uses a `Stack` + `GestureDetector` rather than `ListView`/`PageView` so
 /// center-front z-ordering fans cleanly on both sides and the filter strip
@@ -25,16 +27,36 @@ class HistoryFannedPhotoCarousel extends StatefulWidget {
     required this.scans,
     required this.l10n,
     required this.onOpenScan,
+    this.allScans,
+    this.selectedDate,
+    this.onSelectDate,
+    this.now,
+    this.topMargin = 0.0,
   });
 
   /// Filtered scans ordered newest-first.
   final List<ScanRecord> scans;
+
+  /// All saved scans shown inside the calendar view (defaults to [scans]).
+  final List<ScanRecord>? allScans;
+
+  /// Currently selected local calendar day filter, if any.
+  final DateTime? selectedDate;
 
   /// Localized strings.
   final AppLocalizations l10n;
 
   /// Opens `SCR-06a` detail view when the active front card is tapped.
   final ValueChanged<ScanRecord> onOpenScan;
+
+  /// Called when the user selects a day in calendar mode.
+  final ValueChanged<DateTime>? onSelectDate;
+
+  /// Optional clock override passed to [HistoryScanCalendar] in tests.
+  final DateTime? now;
+
+  /// Optional top spacing applied only when the card is visible.
+  final double topMargin;
 
   @override
   State<HistoryFannedPhotoCarousel> createState() =>
@@ -43,12 +65,13 @@ class HistoryFannedPhotoCarousel extends StatefulWidget {
 
 class _HistoryFannedPhotoCarouselState extends State<HistoryFannedPhotoCarousel>
     with SingleTickerProviderStateMixin {
-  static const double _dragStepPx = 88.0;
-  static const double _cardWidth = 84.0;
-  static const double _cardHeight = 96.0;
+  static const double _dragStepPx = 128.0;
+  static const double _cardWidth = 160.0;
+  static const double _cardHeight = 200.0;
 
   late final AnimationController _controller;
   int _dragStartPage = 0;
+  bool _showCalendar = false;
 
   @override
   void initState() {
@@ -130,220 +153,366 @@ class _HistoryFannedPhotoCarouselState extends State<HistoryFannedPhotoCarousel>
   @override
   Widget build(BuildContext context) {
     final List<ScanRecord> scans = widget.scans;
-    if (scans.isEmpty) {
+    if (!_showCalendar && scans.isEmpty) {
       return const SizedBox.shrink();
     }
 
     final AppLocalizations l10n = widget.l10n;
+    final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final Duration animDuration = disableAnimations
+        ? Duration.zero
+        : AppSpacing.transitionDuration;
 
-    return Container(
+    final Widget card = Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: AppColors.cardShadow,
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
       ),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.md,
         AppSpacing.xs,
       ),
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (BuildContext context, _) {
-          final double page = _controller.value.clamp(
-            -0.35,
-            math.max(0, scans.length - 1).toDouble() + 0.35,
-          );
-          final int activeIndex = _clampedIndex(page);
-          final ScanRecord activeScan = scans[activeIndex];
-          final String activeClassName = localizedClassName(
-            l10n,
-            activeScan.primaryClassId,
-          );
-          final String activeTimestamp = formatIndonesianDateTime(
-            activeScan.createdAt,
-          );
-
-          final int start = math.max(0, activeIndex - 2);
-          final int end = math.min(scans.length - 1, activeIndex + 2);
-          final List<int> paintOrder =
-              <int>[for (int i = start; i <= end; i++) i]..sort(
-                (int a, int b) => (b - page).abs().compareTo((a - page).abs()),
-              );
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      l10n.historyGalleryTitle,
-                      style: AppTextStyles.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.xs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryContainer,
-                      borderRadius: BorderRadius.circular(
-                        AppSpacing.radiusPill,
-                      ),
-                    ),
-                    child: Text(
-                      l10n.historyGalleryPosition(
-                        activeIndex + 1,
-                        scans.length,
-                      ),
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppColors.onPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
+              Expanded(
+                child: Text(
+                  _showCalendar
+                      ? l10n.historyCalendarTitle
+                      : l10n.historyGalleryTitle,
+                  style: AppTextStyles.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              const SizedBox(height: AppSpacing.xs),
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onHorizontalDragStart: _onDragStart,
-                onHorizontalDragUpdate: _onDragUpdate,
-                onHorizontalDragEnd: _onDragEnd,
-                child: SizedBox(
-                  height: 108,
-                  child: ClipRect(
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: <Widget>[
-                        for (final int index in paintOrder)
-                          _FannedCardItem(
-                            key: ValueKey<String>(
-                              'fanned-wrap-${scans[index].id}',
-                            ),
-                            cardKey: Key('fanned-photo-${scans[index].id}'),
-                            scan: scans[index],
-                            delta: (index - page).clamp(-2.4, 2.4),
-                            isCenter: index == activeIndex,
-                            cardWidth: _cardWidth,
-                            cardHeight: _cardHeight,
-                            semanticLabel: l10n
-                                .historyGalleryOpenDetailSemantic(
-                                  localizedClassName(
-                                    l10n,
-                                    scans[index].primaryClassId,
-                                  ),
-                                ),
-                            onTap: () {
-                              if (index == activeIndex) {
-                                widget.onOpenScan(scans[index]);
-                              } else {
-                                _animateToPage(index);
-                              }
-                            },
+              if (!_showCalendar && scans.isNotEmpty) ...<Widget>[
+                const SizedBox(width: AppSpacing.sm),
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (BuildContext context, _) {
+                    final int activeIndex = _clampedIndex(
+                      _controller.value.clamp(
+                        -0.35,
+                        math.max(0, scans.length - 1).toDouble() + 0.35,
+                      ),
+                    );
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.xs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryContainer,
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusPill,
+                        ),
+                      ),
+                      child: Text(
+                        l10n.historyGalleryPosition(
+                          activeIndex + 1,
+                          scans.length,
+                        ),
+                        style: AppTextStyles.caption.copyWith(
+                          color: AppColors.onPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+              const SizedBox(width: AppSpacing.xs),
+              _CalendarToggleButton(
+                showCalendar: _showCalendar,
+                tooltip: _showCalendar
+                    ? l10n.historyGalleryToggleSemantic
+                    : l10n.historyCalendarToggleSemantic,
+                onTap: () => setState(() => _showCalendar = !_showCalendar),
+              ),
+            ],
+          ),
+          AnimatedSize(
+            duration: animDuration,
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: ClipRect(
+              child: AnimatedSwitcher(
+                duration: animDuration,
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                layoutBuilder:
+                    (Widget? currentChild, List<Widget> previousChildren) {
+                      return Stack(
+                        alignment: Alignment.topCenter,
+                        children: <Widget>[...previousChildren, ?currentChild],
+                      );
+                    },
+                transitionBuilder: (Widget child, Animation<double> animation) {
+                  final bool isCalendar =
+                      child.key == const ValueKey<String>('calendar');
+                  final Offset begin = isCalendar
+                      ? const Offset(1.0, 0.0)
+                      : const Offset(-1.0, 0.0);
+                  return SlideTransition(
+                    position: Tween<Offset>(
+                      begin: begin,
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  );
+                },
+                child: _showCalendar
+                    ? Padding(
+                        key: const ValueKey<String>('calendar'),
+                        padding: const EdgeInsets.only(
+                          top: AppSpacing.xs,
+                          bottom: AppSpacing.sm,
+                        ),
+                        child: HistoryScanCalendar(
+                          allScans: widget.allScans ?? scans,
+                          selectedDate: widget.selectedDate,
+                          now: widget.now,
+                          l10n: l10n,
+                          onSelectDate: (DateTime day) {
+                            widget.onSelectDate?.call(day);
+                            _controller.value = 0.0;
+                            setState(() => _showCalendar = false);
+                          },
+                        ),
+                      )
+                    : _buildGalleryBody(l10n, scans),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (widget.topMargin <= 0.0) {
+      return card;
+    }
+    return Padding(
+      padding: EdgeInsets.only(top: widget.topMargin),
+      child: card,
+    );
+  }
+
+  Widget _buildGalleryBody(AppLocalizations l10n, List<ScanRecord> scans) {
+    return AnimatedBuilder(
+      key: const ValueKey<String>('gallery'),
+      animation: _controller,
+      builder: (BuildContext context, _) {
+        final double page = _controller.value.clamp(
+          -0.35,
+          math.max(0, scans.length - 1).toDouble() + 0.35,
+        );
+        final int activeIndex = _clampedIndex(page);
+        final ScanRecord activeScan = scans[activeIndex];
+        final String activeClassName = localizedClassName(
+          l10n,
+          activeScan.primaryClassId,
+        );
+        final String activeTimestamp = formatIndonesianDateTime(
+          activeScan.createdAt,
+        );
+
+        final int start = math.max(0, activeIndex - 2);
+        final int end = math.min(scans.length - 1, activeIndex + 2);
+        final List<int> paintOrder = <int>[
+          for (int i = start; i <= end; i++) i,
+        ]..sort((int a, int b) => (b - page).abs().compareTo((a - page).abs()));
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            const SizedBox(height: AppSpacing.xs),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: _onDragStart,
+              onHorizontalDragUpdate: _onDragUpdate,
+              onHorizontalDragEnd: _onDragEnd,
+              child: SizedBox(
+                height: 224,
+                child: ClipRect(
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      for (final int index in paintOrder)
+                        _FannedCardItem(
+                          key: ValueKey<String>(
+                            'fanned-wrap-${scans[index].id}',
                           ),
-                      ],
-                    ),
+                          cardKey: Key('fanned-photo-${scans[index].id}'),
+                          scan: scans[index],
+                          delta: (index - page).clamp(-2.4, 2.4),
+                          isCenter: index == activeIndex,
+                          cardWidth: _cardWidth,
+                          cardHeight: _cardHeight,
+                          semanticLabel: l10n.historyGalleryOpenDetailSemantic(
+                            localizedClassName(
+                              l10n,
+                              scans[index].primaryClassId,
+                            ),
+                          ),
+                          onTap: () {
+                            if (index == activeIndex) {
+                              widget.onOpenScan(scans[index]);
+                            } else {
+                              _animateToPage(index);
+                            }
+                          },
+                        ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Row(
-                children: <Widget>[
-                  Semantics(
-                    button: true,
-                    enabled: activeIndex > 0,
-                    label: l10n.historyGalleryPrevSemantic,
-                    child: IconButton(
-                      onPressed: activeIndex > 0
-                          ? () => _animateToPage(activeIndex - 1)
-                          : null,
-                      tooltip: l10n.historyGalleryPrevSemantic,
-                      constraints: const BoxConstraints(
-                        minWidth: AppSpacing.minTouchTarget,
-                        minHeight: AppSpacing.minTouchTarget,
-                      ),
-                      icon: Icon(
-                        Icons.chevron_left_rounded,
-                        color: activeIndex > 0
-                            ? AppColors.ink
-                            : AppColors.inkFaint,
-                      ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Row(
+              children: <Widget>[
+                Semantics(
+                  button: true,
+                  enabled: activeIndex > 0,
+                  label: l10n.historyGalleryPrevSemantic,
+                  child: IconButton(
+                    onPressed: activeIndex > 0
+                        ? () => _animateToPage(activeIndex - 1)
+                        : null,
+                    tooltip: l10n.historyGalleryPrevSemantic,
+                    constraints: const BoxConstraints(
+                      minWidth: AppSpacing.minTouchTarget,
+                      minHeight: AppSpacing.minTouchTarget,
+                    ),
+                    icon: Icon(
+                      Icons.chevron_left_rounded,
+                      color: activeIndex > 0
+                          ? AppColors.ink
+                          : AppColors.inkFaint,
                     ),
                   ),
-                  Expanded(
-                    child: InkWell(
-                      onTap: () => widget.onOpenScan(activeScan),
-                      borderRadius: BorderRadius.circular(
-                        AppSpacing.radiusSmallCard,
+                ),
+                Expanded(
+                  child: InkWell(
+                    onTap: () => widget.onOpenScan(activeScan),
+                    borderRadius: BorderRadius.circular(
+                      AppSpacing.radiusSmallCard,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xs,
+                        vertical: AppSpacing.xs,
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xs,
-                          vertical: AppSpacing.xs,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Text(
-                              activeClassName,
-                              style: AppTextStyles.body.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            activeClassName,
+                            style: AppTextStyles.body.copyWith(
+                              fontWeight: FontWeight.w600,
                             ),
-                            Text(
-                              activeTimestamp,
-                              style: AppTextStyles.caption,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                          ),
+                          Text(
+                            activeTimestamp,
+                            style: AppTextStyles.caption,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  Semantics(
-                    button: true,
-                    enabled: activeIndex < scans.length - 1,
-                    label: l10n.historyGalleryNextSemantic,
-                    child: IconButton(
-                      onPressed: activeIndex < scans.length - 1
-                          ? () => _animateToPage(activeIndex + 1)
-                          : null,
-                      tooltip: l10n.historyGalleryNextSemantic,
-                      constraints: const BoxConstraints(
-                        minWidth: AppSpacing.minTouchTarget,
-                        minHeight: AppSpacing.minTouchTarget,
-                      ),
-                      icon: Icon(
-                        Icons.chevron_right_rounded,
-                        color: activeIndex < scans.length - 1
-                            ? AppColors.ink
-                            : AppColors.inkFaint,
-                      ),
+                ),
+                Semantics(
+                  button: true,
+                  enabled: activeIndex < scans.length - 1,
+                  label: l10n.historyGalleryNextSemantic,
+                  child: IconButton(
+                    onPressed: activeIndex < scans.length - 1
+                        ? () => _animateToPage(activeIndex + 1)
+                        : null,
+                    tooltip: l10n.historyGalleryNextSemantic,
+                    constraints: const BoxConstraints(
+                      minWidth: AppSpacing.minTouchTarget,
+                      minHeight: AppSpacing.minTouchTarget,
+                    ),
+                    icon: Icon(
+                      Icons.chevron_right_rounded,
+                      color: activeIndex < scans.length - 1
+                          ? AppColors.ink
+                          : AppColors.inkFaint,
                     ),
                   ),
-                ],
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CalendarToggleButton extends StatelessWidget {
+  const _CalendarToggleButton({
+    required this.showCalendar,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final bool showCalendar;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: showCalendar,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          child: InkWell(
+            key: const Key('history-gallery-calendar-toggle'),
+            onTap: onTap,
+            customBorder: const CircleBorder(),
+            child: SizedBox(
+              width: AppSpacing.minTouchTarget,
+              height: AppSpacing.minTouchTarget,
+              child: Center(
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: showCalendar
+                        ? AppColors.primaryContainer
+                        : AppColors.surfaceMuted,
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    showCalendar
+                        ? Icons.photo_library_rounded
+                        : Icons.calendar_month_rounded,
+                    size: 20,
+                    color: showCalendar ? AppColors.onPrimary : AppColors.ink,
+                  ),
+                ),
               ),
-            ],
-          );
-        },
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -374,10 +543,10 @@ class _FannedCardItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double absDelta = delta.abs();
-    final double dx = delta * 46.0;
-    final double dy = absDelta * absDelta * 4.0;
-    final double angle = delta * 0.11;
-    final double scale = (1.0 - absDelta * 0.085).clamp(0.76, 1.0);
+    final double dx = delta * 76.0;
+    final double dy = absDelta * absDelta * 6.0;
+    final double angle = delta * 0.10;
+    final double scale = (1.0 - absDelta * 0.14).clamp(0.72, 1.0);
     final int percent = (scan.primaryScore * 100).round().clamp(0, 100);
 
     final _PhotoStatusColors status = _photoStatusFor(scan);
@@ -406,13 +575,6 @@ class _FannedCardItem extends StatelessWidget {
                     color: AppColors.surface,
                     width: AppSpacing.xs,
                   ),
-                  boxShadow: const <BoxShadow>[
-                    BoxShadow(
-                      color: AppColors.navShadow,
-                      blurRadius: 12,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(
@@ -435,31 +597,31 @@ class _FannedCardItem extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        top: AppSpacing.xs + 2,
-                        right: AppSpacing.xs + 2,
+                        top: AppSpacing.sm,
+                        right: AppSpacing.sm,
                         child: Container(
-                          width: 22,
-                          height: 22,
+                          width: 28,
+                          height: 28,
                           decoration: BoxDecoration(
                             color: status.bg,
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: AppColors.surface,
-                              width: 1.5,
+                              width: 2,
                             ),
                           ),
                           alignment: Alignment.center,
-                          child: Icon(status.icon, size: 13, color: status.fg),
+                          child: Icon(status.icon, size: 16, color: status.fg),
                         ),
                       ),
                       if (isCenter)
                         Positioned(
-                          left: AppSpacing.xs + 2,
-                          bottom: AppSpacing.xs + 2,
+                          left: AppSpacing.sm,
+                          bottom: AppSpacing.sm,
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.sm,
-                              vertical: 2,
+                              horizontal: AppSpacing.md,
+                              vertical: AppSpacing.xs,
                             ),
                             decoration: BoxDecoration(
                               color: AppColors.bentoDarkSurface,

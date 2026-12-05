@@ -1140,4 +1140,88 @@ class AppLocalizationsId extends AppLocalizations {
   String historyGalleryOpenDetailSemantic(String className) {
     return 'Buka detail foto $className';
   }
+
+  @override
+  String get weatherDiseaseMoreSemantic => 'Tampilkan penyakit lainnya';
+
+  @override
+  String get weatherDiseaseLessSemantic => 'Ringkas daftar penyakit';
+
+  @override
+  String get weatherDiseaseMoreLabel => 'Lainnya';
+
+  @override
+  String get weatherDiseaseSymptomsLabel => 'Gejala utama';
+
+  @override
+  String get weatherDiseaseSeeDetail => 'Lihat detail';
+
+  @override
+  String get historyCalendarTitle => 'Kalender scan';
+
+  @override
+  String get historyCalendarToggleSemantic => 'Buka kalender scan';
+
+  @override
+  String get historyGalleryToggleSemantic => 'Kembali ke galeri foto';
+
+  @override
+  String get historyCalendarPrevMonthSemantic => 'Bulan sebelumnya';
+
+  @override
+  String get historyCalendarNextMonthSemantic => 'Bulan berikutnya';
+
+  @override
+  String historyCalendarDaySemantic(String date, int count) {
+    return '$date, $count scan';
+  }
+
+  @override
+  String historyFilterEmptyDateTitle(String date) {
+    return 'Belum ada riwayat pada $date';
+  }
+
+  @override
+  String get aboutCreatorPhotoSemantic => 'Foto pembuat aplikasi';
+
+  @override
+  String get aboutClosePreviewSemantic => 'Tutup pratinjau';
+
+  @override
+  String get aboutEdaSectionTitle => 'EDA dan evaluasi model';
+
+  @override
+  String get aboutEdaPlotsHeading => 'Grafik pelatihan dan evaluasi';
+
+  @override
+  String get aboutEdaSplitHeading => 'Komposisi split dataset';
+
+  @override
+  String get aboutEdaSourceHeading => 'Sumber dataset';
+
+  @override
+  String get aboutEdaClassHeading => 'Distribusi instance per kelas';
+
+  @override
+  String get aboutEdaMetricsHeading => 'Ringkasan metrik';
+
+  @override
+  String aboutEdaZoomSemantic(String title) {
+    return 'Perbesar grafik $title';
+  }
+
+  @override
+  String get aboutEdaCloseZoomSemantic => 'Tutup pratinjau grafik';
+
+  @override
+  String get aboutHyperparamsSectionTitle => 'Hyperparameter';
+
+  @override
+  String get aboutHyperparamsTrainingHeading => 'Pelatihan';
+
+  @override
+  String get aboutHyperparamsAugmentHeading => 'Augmentasi';
+
+  @override
+  String get aboutHyperparamsExportHeading => 'Ekspor model';
 }

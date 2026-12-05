@@ -2,13 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/l10n/app_localizations.dart';
-import '../../../../core/detection/localized_class_name.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../dashboard/presentation/dashboard_providers.dart';
 import '../../domain/weather_models.dart';
 import '../weather_providers.dart';
+import 'weather_disease_icon_row.dart';
 import 'weather_location_sheet.dart';
 
 /// Optional Section 6 on `SCR-12` Beranda (`FR-31`, `TC-40`).
@@ -233,19 +233,10 @@ class _WeatherLoadedCard extends ConsumerWidget {
               l10n.weatherRelatedDiseasesLabel,
               style: AppTextStyles.caption,
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.xs,
-              children: <Widget>[
-                for (final String classId in risk.relatedClassIds)
-                  ActionChip(
-                    label: Text(localizedClassName(l10n, classId)),
-                    onPressed: onOpenDisease == null
-                        ? null
-                        : () => onOpenDisease!(classId),
-                  ),
-              ],
+            const SizedBox(height: AppSpacing.sm),
+            WeatherDiseaseIconRow(
+              relatedClassIds: risk.relatedClassIds,
+              onOpenDisease: onOpenDisease,
             ),
           ],
           const SizedBox(height: AppSpacing.md),

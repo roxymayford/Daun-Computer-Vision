@@ -639,9 +639,16 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('1 dari 2 daun tampak sehat'), findsOneWidget);
-        expect(find.byKey(ValueKey<int>(secondSaved.scan.id)), findsOneWidget);
 
-        // Open newest entry (secondSaved) in SCR-06a.
+        // Open newest entry (secondSaved) in SCR-06a (scroll past enlarged gallery card).
+        final Finder historyScrollable = find.byType(Scrollable).first;
+        await tester.scrollUntilVisible(
+          find.byKey(ValueKey<int>(secondSaved.scan.id)),
+          120,
+          scrollable: historyScrollable,
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(ValueKey<int>(secondSaved.scan.id)), findsOneWidget);
         await tester.tap(find.byKey(ValueKey<int>(secondSaved.scan.id)));
         await _pumpUntilFound(tester, find.text('Hapus riwayat'));
 
@@ -656,6 +663,13 @@ void main() {
 
         // Back on SCR-06 with 1 remaining scan and secondSaved files deleted.
         expect(find.text('0 dari 1 daun tampak sehat'), findsOneWidget);
+        final Finder returnScrollable = find.byType(Scrollable).first;
+        await tester.scrollUntilVisible(
+          find.byKey(ValueKey<int>(firstSaved.scan.id)),
+          120,
+          scrollable: returnScrollable,
+        );
+        await tester.pumpAndSettle();
         expect(find.byKey(ValueKey<int>(firstSaved.scan.id)), findsOneWidget);
         expect(find.byKey(ValueKey<int>(secondSaved.scan.id)), findsNothing);
         expect(File(secondSaved.scan.resolvedImagePath).existsSync(), isFalse);
@@ -664,6 +678,12 @@ void main() {
         expect(repo.totalBytes, firstSaved.scan.imageBytes);
 
         // Now delete all remaining history from SCR-06.
+        await tester.scrollUntilVisible(
+          find.byTooltip('Hapus semua riwayat'),
+          -200,
+          scrollable: returnScrollable,
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Hapus semua riwayat'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Hapus semua'));

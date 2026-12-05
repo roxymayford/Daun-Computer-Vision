@@ -9,6 +9,7 @@ import '../../dashboard/domain/scan_severity.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
 import '../../result/data/still_image_normalizer.dart';
 import '../data/drift_scan_repository.dart';
+import '../domain/history_calendar_helper.dart';
 import '../domain/scan_record.dart';
 
 /// Combined filter criteria for `SCR-06` History (`FR-17`, `FR-26`, `FR-29`).
@@ -19,6 +20,7 @@ class HistoryFilter {
     this.needsAttentionOnly = false,
     this.locationId,
     this.unassignedLocationOnly = false,
+    this.date,
   });
 
   /// Optional canonical `class_id` filter.
@@ -33,12 +35,16 @@ class HistoryFilter {
   /// When `true`, only shows scans with `locationId == null`.
   final bool unassignedLocationOnly;
 
+  /// Optional local calendar day filter (`DateTime(year, month, day)`).
+  final DateTime? date;
+
   /// Whether any filter criterion is active.
   bool get hasActiveFilter =>
       classId != null ||
       needsAttentionOnly ||
       locationId != null ||
-      unassignedLocationOnly;
+      unassignedLocationOnly ||
+      date != null;
 
   @override
   bool operator ==(Object other) {
@@ -47,7 +53,8 @@ class HistoryFilter {
         other.classId == classId &&
         other.needsAttentionOnly == needsAttentionOnly &&
         other.locationId == locationId &&
-        other.unassignedLocationOnly == unassignedLocationOnly;
+        other.unassignedLocationOnly == unassignedLocationOnly &&
+        other.date == date;
   }
 
   @override
@@ -56,6 +63,7 @@ class HistoryFilter {
     needsAttentionOnly,
     locationId,
     unassignedLocationOnly,
+    date,
   );
 }
 
@@ -64,13 +72,14 @@ class HistoryFilterNotifier extends Notifier<HistoryFilter> {
   @override
   HistoryFilter build() => const HistoryFilter();
 
-  /// Sets or clears the selected [classId] while preserving attention/location flags.
+  /// Sets or clears the selected [classId] while preserving other active flags.
   void setClassFilter(String? classId) {
     final HistoryFilter next = HistoryFilter(
       classId: classId,
       needsAttentionOnly: state.needsAttentionOnly,
       locationId: state.locationId,
       unassignedLocationOnly: state.unassignedLocationOnly,
+      date: state.date,
     );
     if (state != next) {
       state = next;
@@ -91,6 +100,7 @@ class HistoryFilterNotifier extends Notifier<HistoryFilter> {
             needsAttentionOnly: value,
             locationId: state.locationId,
             unassignedLocationOnly: state.unassignedLocationOnly,
+            date: state.date,
           );
     if (state != next) {
       state = next;
@@ -104,7 +114,25 @@ class HistoryFilterNotifier extends Notifier<HistoryFilter> {
       needsAttentionOnly: state.needsAttentionOnly,
       locationId: unassignedOnly ? null : locationId,
       unassignedLocationOnly: unassignedOnly,
+      date: state.date,
     );
+    if (state != next) {
+      state = next;
+    }
+  }
+
+  /// Sets or clears the local calendar day filter on `SCR-06`.
+  void setDateFilter(DateTime? date, {bool resetOthers = false}) {
+    final DateTime? normalizedDate = date == null ? null : localDayOf(date);
+    final HistoryFilter next = resetOthers
+        ? HistoryFilter(date: normalizedDate)
+        : HistoryFilter(
+            classId: state.classId,
+            needsAttentionOnly: state.needsAttentionOnly,
+            locationId: state.locationId,
+            unassignedLocationOnly: state.unassignedLocationOnly,
+            date: normalizedDate,
+          );
     if (state != next) {
       state = next;
     }
@@ -145,6 +173,9 @@ final filteredHistoryScansProvider =
       final DiseaseSeverityLookup? lookup = filter.needsAttentionOnly
           ? ref.watch(diseaseSeverityLookupProvider)
           : null;
+      final DateTime? filterDay = filter.date == null
+          ? null
+          : localDayOf(filter.date!);
 
       return allAsync.whenData(
         (List<ScanRecord> scans) => scans
@@ -163,6 +194,10 @@ final filteredHistoryScansProvider =
               }
               if (filter.locationId != null &&
                   scan.locationId != filter.locationId) {
+                return false;
+              }
+              if (filterDay != null &&
+                  localDayOf(scan.createdAt) != filterDay) {
                 return false;
               }
               return true;

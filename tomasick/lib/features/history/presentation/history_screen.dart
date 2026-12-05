@@ -214,6 +214,7 @@ class HistoryScreen extends ConsumerWidget {
                                   flex: 6,
                                   child: OverlappingDeckCard(
                                     index: 0,
+                                    enableEntrySlide: false,
                                     child: HistorySummaryHeroCard(
                                       stats: stats,
                                       l10n: l10n,
@@ -228,6 +229,7 @@ class HistoryScreen extends ConsumerWidget {
                                   flex: 4,
                                   child: OverlappingDeckCard(
                                     index: 1,
+                                    enableEntrySlide: false,
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
@@ -285,19 +287,23 @@ class HistoryScreen extends ConsumerWidget {
                               ],
                             ),
                           ),
-                          if (filteredScans.isNotEmpty) ...<Widget>[
-                            const SizedBox(height: AppSpacing.sm),
-                            OverlappingDeckCard(
-                              index: 2,
-                              child: HistoryFannedPhotoCarousel(
-                                scans: filteredScans,
-                                l10n: l10n,
-                                onOpenScan: (ScanRecord scan) => context.push(
-                                  AppRoutes.historyDetail(scan.id),
-                                ),
+                          OverlappingDeckCard(
+                            index: 2,
+                            enableEntrySlide: false,
+                            child: HistoryFannedPhotoCarousel(
+                              scans: filteredScans,
+                              allScans: scans,
+                              selectedDate: activeFilter.date,
+                              topMargin: AppSpacing.sm,
+                              l10n: l10n,
+                              onOpenScan: (ScanRecord scan) => context.push(
+                                AppRoutes.historyDetail(scan.id),
                               ),
+                              onSelectDate: (DateTime day) => ref
+                                  .read(historyFilterProvider.notifier)
+                                  .setDateFilter(day, resetOthers: true),
                             ),
-                          ],
+                          ),
                           const SizedBox(height: AppSpacing.sm),
                         ],
                       ),
@@ -307,6 +313,9 @@ class HistoryScreen extends ConsumerWidget {
                     child: _FilterStrip(
                       activeFilter: activeFilter,
                       activeLocationLabel: activeLocationLabel,
+                      activeDateLabel: activeFilter.date == null
+                          ? null
+                          : formatIndonesianShortLocalDate(activeFilter.date!),
                       l10n: l10n,
                       onSelectAll: () =>
                           ref.read(historyFilterProvider.notifier).clear(),
@@ -319,6 +328,9 @@ class HistoryScreen extends ConsumerWidget {
                             locationId: null,
                             unassignedOnly: false,
                           ),
+                      onClearDateFilter: () => ref
+                          .read(historyFilterProvider.notifier)
+                          .setDateFilter(null),
                       onSelectClass: (String classId) {
                         final String? next = activeFilter.classId == classId
                             ? null
@@ -372,6 +384,7 @@ class HistoryScreen extends ConsumerWidget {
                             ),
                             child: OverlappingDeckCard(
                               index: index,
+                              enableEntrySlide: false,
                               child: HistoryEntryCard(
                                 key: ValueKey<int>(scan.id),
                                 scan: scan,
@@ -404,6 +417,11 @@ class HistoryScreen extends ConsumerWidget {
         localizedClassName(l10n, activeFilter.classId!),
       );
     }
+    if (activeFilter.date != null) {
+      return l10n.historyFilterEmptyDateTitle(
+        formatIndonesianShortLocalDate(activeFilter.date!),
+      );
+    }
     if (activeFilter.needsAttentionOnly &&
         activeFilter.locationId == null &&
         !activeFilter.unassignedLocationOnly) {
@@ -432,17 +450,8 @@ class _HeaderCircleButton extends StatelessWidget {
       button: true,
       enabled: onTap != null,
       label: tooltip,
-      child: Container(
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: AppColors.cardShadow,
-              blurRadius: 8,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(shape: BoxShape.circle),
         child: Material(
           color: AppColors.surface,
           shape: const CircleBorder(),
@@ -539,13 +548,6 @@ class _StatCard extends StatelessWidget {
         color: backgroundColor,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
         border: selected ? Border.all(color: AppColors.tomato, width: 2) : null,
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: AppColors.cardShadow,
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
       ),
       child: onTap == null
           ? content
@@ -571,19 +573,23 @@ class _FilterStrip extends StatelessWidget {
   const _FilterStrip({
     required this.activeFilter,
     required this.activeLocationLabel,
+    required this.activeDateLabel,
     required this.l10n,
     required this.onSelectAll,
     required this.onToggleNeedsAttention,
     required this.onClearLocationFilter,
+    required this.onClearDateFilter,
     required this.onSelectClass,
   });
 
   final HistoryFilter activeFilter;
   final String? activeLocationLabel;
+  final String? activeDateLabel;
   final AppLocalizations l10n;
   final VoidCallback onSelectAll;
   final VoidCallback onToggleNeedsAttention;
   final VoidCallback onClearLocationFilter;
+  final VoidCallback onClearDateFilter;
   final ValueChanged<String> onSelectClass;
 
   @override
@@ -599,6 +605,13 @@ class _FilterStrip extends StatelessWidget {
         selected: activeFilter.needsAttentionOnly,
         onTap: onToggleNeedsAttention,
       ),
+      if (activeDateLabel != null)
+        _FilterPill(
+          label: activeDateLabel!,
+          selected: true,
+          trailingIcon: Icons.close_rounded,
+          onTap: onClearDateFilter,
+        ),
       if (activeLocationLabel != null)
         _FilterPill(
           label: activeLocationLabel!,
@@ -709,13 +722,6 @@ class _FilteredEmptyCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: AppColors.cardShadow,
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -756,13 +762,6 @@ class _HistoryErrorCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: AppColors.cardShadow,
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

@@ -94,6 +94,11 @@ flutter:
     - assets/images/onboarding_hero_1.jpg
     - assets/images/onboarding_hero_2.jpg
     - assets/images/onboarding_hero_3.jpg
+    - assets/images/creator_avatar.jpg
+    - assets/images/ml/results.png
+    - assets/images/ml/confusion_matrix_normalized.png
+    - assets/images/ml/pr_curve.png
+    - assets/images/ml/f1_curve.png
     - assets/icon/icon_1024.png
 
   fonts:

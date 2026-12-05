@@ -84,6 +84,60 @@ void main() {
         expect(find.text('Lisensi dan atribusi'), findsNothing);
         expect(find.textContaining('AGPL-3.0'), findsNothing);
         expect(find.text('Lihat lisensi pustaka'), findsNothing);
+
+        expect(find.byKey(const Key('about-creator-avatar')), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (Widget w) =>
+                w is Image &&
+                w.image is AssetImage &&
+                (w.image as AssetImage).assetName ==
+                    'assets/images/creator_avatar.jpg',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('EDA dan evaluasi model'), findsOneWidget);
+        expect(find.byKey(const Key('about-eda-plot-results')), findsOneWidget);
+        expect(
+          find.byKey(const Key('about-eda-plot-confusion')),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('about-eda-plot-pr')), findsOneWidget);
+        expect(find.byKey(const Key('about-eda-plot-f1')), findsOneWidget);
+        expect(
+          find.text('14.237 (16.541 eff) · field 3.456 · neg 800'),
+          findsOneWidget,
+        );
+        expect(find.text('4.698 / 322 / 102'), findsOneWidget);
+        expect(find.text('Hyperparameter'), findsOneWidget);
+        expect(find.text('E4_merged_n_640'), findsOneWidget);
+        expect(find.text('model: yolo26n.pt'), findsOneWidget);
+        expect(find.text('cos_lr: true'), findsOneWidget);
+        expect(find.text('erasing: 0.3'), findsOneWidget);
+
+        // Tap EDA plot to open fullscreen InteractiveViewer dialog, then close.
+        await tester.ensureVisible(
+          find.byKey(const Key('about-eda-plot-results')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('about-eda-plot-results')));
+        await tester.pumpAndSettle();
+        expect(find.byType(InteractiveViewer), findsOneWidget);
+        await tester.tap(find.byKey(const Key('about-image-preview-close')));
+        await tester.pumpAndSettle();
+        expect(find.byType(InteractiveViewer), findsNothing);
+
+        // Tap creator avatar to open zoom dialog, then close.
+        await tester.ensureVisible(
+          find.byKey(const Key('about-creator-avatar')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('about-creator-avatar')));
+        await tester.pumpAndSettle();
+        expect(find.byType(InteractiveViewer), findsOneWidget);
+        await tester.tap(find.byKey(const Key('about-image-preview-close')));
+        await tester.pumpAndSettle();
+        expect(find.byType(InteractiveViewer), findsNothing);
       },
     );
 
@@ -139,6 +193,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Raihan Shandi Adrida Meilano'), findsOneWidget);
+        await tester.ensureVisible(find.text('Hyperparameter'));
+        await tester.pumpAndSettle();
+        expect(find.text('erasing: 0.3'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

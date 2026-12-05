@@ -13,6 +13,21 @@ const List<String> _indonesianShortMonths = <String>[
   'Des',
 ];
 
+const List<String> _indonesianFullMonths = <String>[
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
 /// Formats a byte count into readable Indonesian storage units (`0 B`, `512 B`, `124 KB`, `3,4 MB`).
 String formatStorageBytes(int bytes) {
   if (bytes <= 0) return '0 B';
@@ -68,4 +83,24 @@ String formatIndonesianShortDate(DateTime utcDateTime) {
 /// Formats a local [DateTime] into a 3-letter Indonesian weekday (`Sen`..`Min`).
 String formatIndonesianShortWeekday(DateTime localDate) {
   return _indonesianShortWeekdays[localDate.weekday - 1];
+}
+
+/// Formats a calendar month header in Indonesian (`Desember 2026`).
+String formatIndonesianMonthYear(int year, int month) {
+  final String monthName = _indonesianFullMonths[month - 1];
+  return '$monthName $year';
+}
+
+/// Formats a local day into full Indonesian date (`5 Desember 2026`).
+String formatIndonesianFullDayMonth(DateTime localDay) {
+  final DateTime local = localDay.toLocal();
+  final String monthName = _indonesianFullMonths[local.month - 1];
+  return '${local.day} $monthName ${local.year}';
+}
+
+/// Formats a local day into concise Indonesian date (`5 Des 2026`).
+String formatIndonesianShortLocalDate(DateTime localDay) {
+  final DateTime local = localDay.toLocal();
+  final String monthName = _indonesianShortMonths[local.month - 1];
+  return '${local.day} $monthName ${local.year}';
 }

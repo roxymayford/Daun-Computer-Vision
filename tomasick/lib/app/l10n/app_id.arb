@@ -614,5 +614,55 @@
         "type": "String"
       }
     }
-  }
+  },
+  "weatherDiseaseMoreSemantic": "Tampilkan penyakit lainnya",
+  "weatherDiseaseLessSemantic": "Ringkas daftar penyakit",
+  "weatherDiseaseMoreLabel": "Lainnya",
+  "weatherDiseaseSymptomsLabel": "Gejala utama",
+  "weatherDiseaseSeeDetail": "Lihat detail",
+  "historyCalendarTitle": "Kalender scan",
+  "historyCalendarToggleSemantic": "Buka kalender scan",
+  "historyGalleryToggleSemantic": "Kembali ke galeri foto",
+  "historyCalendarPrevMonthSemantic": "Bulan sebelumnya",
+  "historyCalendarNextMonthSemantic": "Bulan berikutnya",
+  "historyCalendarDaySemantic": "{date}, {count} scan",
+  "@historyCalendarDaySemantic": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyFilterEmptyDateTitle": "Belum ada riwayat pada {date}",
+  "@historyFilterEmptyDateTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutCreatorPhotoSemantic": "Foto pembuat aplikasi",
+  "aboutClosePreviewSemantic": "Tutup pratinjau",
+  "aboutEdaSectionTitle": "EDA dan evaluasi model",
+  "aboutEdaPlotsHeading": "Grafik pelatihan dan evaluasi",
+  "aboutEdaSplitHeading": "Komposisi split dataset",
+  "aboutEdaSourceHeading": "Sumber dataset",
+  "aboutEdaClassHeading": "Distribusi instance per kelas",
+  "aboutEdaMetricsHeading": "Ringkasan metrik",
+  "aboutEdaZoomSemantic": "Perbesar grafik {title}",
+  "@aboutEdaZoomSemantic": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutEdaCloseZoomSemantic": "Tutup pratinjau grafik",
+  "aboutHyperparamsSectionTitle": "Hyperparameter",
+  "aboutHyperparamsTrainingHeading": "Pelatihan",
+  "aboutHyperparamsAugmentHeading": "Augmentasi",
+  "aboutHyperparamsExportHeading": "Ekspor model"
 }

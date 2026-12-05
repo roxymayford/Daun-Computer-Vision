@@ -2092,6 +2092,162 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Buka detail foto {className}'**
   String historyGalleryOpenDetailSemantic(String className);
+
+  /// No description provided for @weatherDiseaseMoreSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan penyakit lainnya'**
+  String get weatherDiseaseMoreSemantic;
+
+  /// No description provided for @weatherDiseaseLessSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkas daftar penyakit'**
+  String get weatherDiseaseLessSemantic;
+
+  /// No description provided for @weatherDiseaseMoreLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get weatherDiseaseMoreLabel;
+
+  /// No description provided for @weatherDiseaseSymptomsLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Gejala utama'**
+  String get weatherDiseaseSymptomsLabel;
+
+  /// No description provided for @weatherDiseaseSeeDetail.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat detail'**
+  String get weatherDiseaseSeeDetail;
+
+  /// No description provided for @historyCalendarTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kalender scan'**
+  String get historyCalendarTitle;
+
+  /// No description provided for @historyCalendarToggleSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka kalender scan'**
+  String get historyCalendarToggleSemantic;
+
+  /// No description provided for @historyGalleryToggleSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali ke galeri foto'**
+  String get historyGalleryToggleSemantic;
+
+  /// No description provided for @historyCalendarPrevMonthSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Bulan sebelumnya'**
+  String get historyCalendarPrevMonthSemantic;
+
+  /// No description provided for @historyCalendarNextMonthSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Bulan berikutnya'**
+  String get historyCalendarNextMonthSemantic;
+
+  /// No description provided for @historyCalendarDaySemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'{date}, {count} scan'**
+  String historyCalendarDaySemantic(String date, int count);
+
+  /// No description provided for @historyFilterEmptyDateTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada riwayat pada {date}'**
+  String historyFilterEmptyDateTitle(String date);
+
+  /// No description provided for @aboutCreatorPhotoSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto pembuat aplikasi'**
+  String get aboutCreatorPhotoSemantic;
+
+  /// No description provided for @aboutClosePreviewSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup pratinjau'**
+  String get aboutClosePreviewSemantic;
+
+  /// No description provided for @aboutEdaSectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'EDA dan evaluasi model'**
+  String get aboutEdaSectionTitle;
+
+  /// No description provided for @aboutEdaPlotsHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Grafik pelatihan dan evaluasi'**
+  String get aboutEdaPlotsHeading;
+
+  /// No description provided for @aboutEdaSplitHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Komposisi split dataset'**
+  String get aboutEdaSplitHeading;
+
+  /// No description provided for @aboutEdaSourceHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber dataset'**
+  String get aboutEdaSourceHeading;
+
+  /// No description provided for @aboutEdaClassHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Distribusi instance per kelas'**
+  String get aboutEdaClassHeading;
+
+  /// No description provided for @aboutEdaMetricsHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan metrik'**
+  String get aboutEdaMetricsHeading;
+
+  /// No description provided for @aboutEdaZoomSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Perbesar grafik {title}'**
+  String aboutEdaZoomSemantic(String title);
+
+  /// No description provided for @aboutEdaCloseZoomSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup pratinjau grafik'**
+  String get aboutEdaCloseZoomSemantic;
+
+  /// No description provided for @aboutHyperparamsSectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hyperparameter'**
+  String get aboutHyperparamsSectionTitle;
+
+  /// No description provided for @aboutHyperparamsTrainingHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Pelatihan'**
+  String get aboutHyperparamsTrainingHeading;
+
+  /// No description provided for @aboutHyperparamsAugmentHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Augmentasi'**
+  String get aboutHyperparamsAugmentHeading;
+
+  /// No description provided for @aboutHyperparamsExportHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor model'**
+  String get aboutHyperparamsExportHeading;
 }
 
 class _AppLocalizationsDelegate

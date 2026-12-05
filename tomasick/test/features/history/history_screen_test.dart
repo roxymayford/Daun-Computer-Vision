@@ -12,11 +12,13 @@ import 'package:tomasick/core/detection/scan_summary.dart';
 import 'package:tomasick/core/errors/failure.dart';
 import 'package:tomasick/core/errors/result.dart';
 import 'package:tomasick/core/theme/app_theme.dart';
+import 'package:tomasick/core/widgets/overlapping_card_motion.dart';
 import 'package:tomasick/features/history/data/drift_scan_repository.dart';
 import 'package:tomasick/features/history/domain/scan_record.dart';
 import 'package:tomasick/features/history/domain/scan_repository.dart';
 import 'package:tomasick/features/history/presentation/history_screen.dart';
 import 'package:tomasick/features/history/presentation/widgets/history_fanned_photo_carousel.dart';
+import 'package:tomasick/features/history/presentation/widgets/history_scan_calendar.dart';
 import 'package:tomasick/features/result/domain/still_scan_input.dart';
 
 class _MockScanRepository extends Mock implements ScanRepository {}
@@ -177,10 +179,16 @@ void main() {
         expect(find.text('Perlu penanganan'), findsOneWidget);
         expect(find.text('4'), findsOneWidget);
         expect(find.text('Penyimpanan lokal: 15 KB'), findsOneWidget);
-        expect(find.text('Dikoreksi'), findsOneWidget);
 
         // Verify newest-first card order in list (scrolling reveals lazily built SliverList items).
         final Finder verticalScrollable = find.byType(Scrollable).first;
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey<int>(4)),
+          120,
+          scrollable: verticalScrollable,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Dikoreksi'), findsOneWidget);
         final double yId5 = tester
             .getTopLeft(find.byKey(const ValueKey<int>(5)))
             .dy;
@@ -214,6 +222,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey<int>(1)),
+          120,
+          scrollable: verticalScrollable,
+        );
+        await tester.pumpAndSettle();
+
         expect(find.byKey(const ValueKey<int>(4)), findsOneWidget);
         expect(find.byKey(const ValueKey<int>(1)), findsOneWidget);
         expect(find.byKey(const ValueKey<int>(5)), findsNothing);
@@ -225,6 +240,12 @@ void main() {
         );
 
         // Filter to class with 0 scans -> shows filtered-empty state & reset button.
+        await tester.scrollUntilVisible(
+          filterList,
+          -120,
+          scrollable: verticalScrollable,
+        );
+        await tester.pumpAndSettle();
         await tester.tap(
           find.descendant(
             of: filterList,
@@ -240,11 +261,15 @@ void main() {
         await tester.ensureVisible(find.text('Tampilkan semua'));
         await tester.tap(find.text('Tampilkan semua'));
         await tester.pumpAndSettle();
-        expect(find.byKey(const ValueKey<int>(5)), findsOneWidget);
 
         // Tapping entry navigates to SCR-06a detail route.
-        await tester.ensureVisible(find.byKey(const ValueKey<int>(5)));
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey<int>(5)),
+          120,
+          scrollable: verticalScrollable,
+        );
         await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey<int>(5)), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey<int>(5)));
         await tester.pumpAndSettle();
         expect(openedId, '5');
@@ -383,6 +408,172 @@ void main() {
         expect(find.text('Semua riwayat berhasil dihapus.'), findsOneWidget);
         expect(find.text('Belum ada riwayat scan'), findsOneWidget);
         await controller.close();
+      },
+    );
+
+    testWidgets(
+      'disables entry slide and removes all shadows on History screen, enlarges carousel cards, and toggles custom scan calendar with global date filtering',
+      (WidgetTester tester) async {
+        final List<ScanRecord> fixtures = <ScanRecord>[
+          _makeRecord(
+            id: 4,
+            classId: 'late_blight',
+            createdAt: DateTime(2026, 12, 5, 14, 0),
+            score: 0.90,
+          ),
+          _makeRecord(
+            id: 3,
+            classId: 'healthy',
+            createdAt: DateTime(2026, 12, 5, 10, 0),
+            score: 0.95,
+          ),
+          _makeRecord(
+            id: 2,
+            classId: 'early_blight',
+            createdAt: DateTime(2026, 12, 3, 15, 0),
+            score: 0.88,
+          ),
+          _makeRecord(
+            id: 1,
+            classId: 'septoria_spot',
+            createdAt: DateTime(2026, 12, 3, 9, 0),
+            score: 0.82,
+          ),
+        ];
+
+        final _MockScanRepository repo = _MockScanRepository();
+        when(() => repo.watchScans(classId: any(named: 'classId')))
+            .thenAnswer((_) => Stream<List<ScanRecord>>.value(fixtures));
+
+        await tester.pumpWidget(
+          _buildHistoryHarness(repository: repo, onGoToScan: () {}),
+        );
+        await tester.pumpAndSettle();
+
+        // 1. Entry slide disabled on every OverlappingDeckCard on History.
+        final List<OverlappingDeckCard> deckCards = tester
+            .widgetList<OverlappingDeckCard>(find.byType(OverlappingDeckCard))
+            .toList();
+        expect(deckCards, isNotEmpty);
+        for (final OverlappingDeckCard card in deckCards) {
+          expect(card.enableEntrySlide, isFalse);
+        }
+
+        // 2. Zero BoxShadows across HistoryScreen descendants.
+        for (final Container container in tester.widgetList<Container>(
+          find.descendant(
+            of: find.byType(HistoryScreen),
+            matching: find.byType(Container),
+          ),
+        )) {
+          final Decoration? dec = container.decoration;
+          if (dec is BoxDecoration) {
+            expect(dec.boxShadow ?? const <BoxShadow>[], isEmpty);
+          }
+        }
+
+        // 3. Fanned carousel cards are enlarged to 160x200 dp.
+        final Size frontPhotoSize = tester.getSize(
+          find.byKey(const Key('fanned-photo-4')),
+        );
+        expect(frontPhotoSize, const Size(160, 200));
+
+        // 4. Apply a class filter for early_blight (only on Dec 3), then toggle calendar -> calendar ignores class filter and still shows Dec 5 and Dec 3.
+        final Finder filterList = find.byType(ListView);
+        await tester.ensureVisible(filterList);
+        await tester.tap(
+          find.descendant(
+            of: filterList,
+            matching: find.text('Bercak kering (early blight)'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('1 / 1'), findsOneWidget);
+
+        await tester.ensureVisible(
+          find.byKey(const Key('history-gallery-calendar-toggle')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('history-gallery-calendar-toggle')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Kalender scan'), findsOneWidget);
+        expect(find.byType(HistoryScanCalendar), findsOneWidget);
+        expect(find.text('Desember 2026'), findsOneWidget);
+        expect(find.text('Sen'), findsOneWidget);
+
+        // Dec 5 and Dec 3 have scans -> photo stack replaces day number text; Dec 4 has none -> day number visible.
+        expect(find.byKey(const Key('calendar-day-2026-12-5')), findsOneWidget);
+        expect(find.byKey(const Key('calendar-day-2026-12-3')), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(HistoryScanCalendar),
+            matching: find.text('3'),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(HistoryScanCalendar),
+            matching: find.text('5'),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(HistoryScanCalendar),
+            matching: find.text('4'),
+          ),
+          findsOneWidget,
+        );
+
+        // Month navigation arrows shift visible month backward and forward.
+        await tester.tap(find.byKey(const Key('calendar-prev-month')));
+        await tester.pumpAndSettle();
+        expect(find.text('November 2026'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('calendar-next-month')));
+        await tester.pumpAndSettle();
+        expect(find.text('Desember 2026'), findsOneWidget);
+
+        // Tap Dec 5 (which had 0 early_blight scans) -> switches back to gallery, resets class filter, filters both gallery & list to Dec 5 (2 scans).
+        await tester.tap(find.byKey(const Key('calendar-day-2026-12-5')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Galeri foto scan'), findsOneWidget);
+        expect(find.text('1 / 2'), findsOneWidget);
+
+        // Date chip appears in filter strip; verify Dec 5 items in list after scrolling into view.
+        final Finder dateChip = find.descendant(
+          of: find.byType(ListView),
+          matching: find.text('5 Des 2026'),
+        );
+        expect(dateChip, findsOneWidget);
+
+        final Finder verticalScrollable = find.byType(Scrollable).first;
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey<int>(3)),
+          120,
+          scrollable: verticalScrollable,
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey<int>(4)), findsOneWidget);
+        expect(find.byKey(const ValueKey<int>(3)), findsOneWidget);
+        expect(find.byKey(const ValueKey<int>(2)), findsNothing);
+        expect(find.byKey(const ValueKey<int>(1)), findsNothing);
+
+        // Scroll back to date chip and tap to clear date filter -> restores all 4 scans.
+        await tester.scrollUntilVisible(
+          dateChip,
+          -120,
+          scrollable: verticalScrollable,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(dateChip);
+        await tester.pumpAndSettle();
+
+        expect(find.text('1 / 4'), findsOneWidget);
       },
     );
   });

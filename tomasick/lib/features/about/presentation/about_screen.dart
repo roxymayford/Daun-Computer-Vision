@@ -10,6 +10,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_logo_mark.dart';
+import 'widgets/about_eda_hyperparams_section.dart';
 
 /// `SCR-11`: App version, creator details, model version, disclaimer, and dataset screen (`FR-24`, `TC-28`).
 class AboutScreen extends ConsumerWidget {
@@ -128,19 +129,41 @@ class AboutScreen extends ConsumerWidget {
                     style: AppTextStyles.title,
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  _InfoRow(
-                    label: l10n.aboutCreatorNameLabel,
-                    value: l10n.aboutCreatorNameValue,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _InfoRow(
-                    label: l10n.aboutCreatorNimLabel,
-                    value: l10n.aboutCreatorNimValue,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _InfoRow(
-                    label: l10n.aboutCreatorClassLabel,
-                    value: l10n.aboutCreatorClassValue,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      _CreatorAvatar(
+                        semanticLabel: l10n.aboutCreatorPhotoSemantic,
+                        onTap: () => showAboutImagePreviewDialog(
+                          context: context,
+                          assetPath: 'assets/images/creator_avatar.jpg',
+                          title: l10n.aboutCreatorNameValue,
+                          closeTooltip: l10n.aboutClosePreviewSemantic,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            _InfoRow(
+                              label: l10n.aboutCreatorNameLabel,
+                              value: l10n.aboutCreatorNameValue,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            _InfoRow(
+                              label: l10n.aboutCreatorNimLabel,
+                              value: l10n.aboutCreatorNimValue,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            _InfoRow(
+                              label: l10n.aboutCreatorClassLabel,
+                              value: l10n.aboutCreatorClassValue,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -199,7 +222,57 @@ class AboutScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            const SizedBox(height: AppSpacing.cardGap),
+            const AboutEdaHyperparamsSection(),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CreatorAvatar extends StatelessWidget {
+  const _CreatorAvatar({required this.semanticLabel, required this.onTap});
+
+  final String semanticLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: Material(
+        color: AppColors.surfaceMuted,
+        shape: const CircleBorder(),
+        child: InkWell(
+          key: const Key('about-creator-avatar'),
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.divider, width: 2),
+            ),
+            child: ClipOval(
+              child: Image.asset(
+                'assets/images/creator_avatar.jpg',
+                width: 72,
+                height: 72,
+                fit: BoxFit.cover,
+                semanticLabel: semanticLabel,
+                errorBuilder: (_, _, _) => const Center(
+                  child: Icon(
+                    Icons.person_outline_rounded,
+                    size: 32,
+                    color: AppColors.inkMuted,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

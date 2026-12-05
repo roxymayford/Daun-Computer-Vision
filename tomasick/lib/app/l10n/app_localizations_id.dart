@@ -679,22 +679,28 @@ class AppLocalizationsId extends AppLocalizations {
       'Dataset latih gabungan: 17.936 gambar unik dari sumber terbuka Kaggle dan PlantDoc';
 
   @override
-  String get aboutLicenseSectionTitle => 'Lisensi dan atribusi';
+  String get aboutCreatorSectionTitle => 'Pembuat aplikasi';
 
   @override
-  String get aboutLicenseUltralytics =>
-      'Mesin deteksi Ultralytics YOLO dan plugin ultralytics_yolo berlisensi AGPL-3.0.';
+  String get aboutCreatorNameLabel => 'Nama';
 
   @override
-  String get aboutLicenseFont =>
-      'Huruf antarmuka memakai Plus Jakarta Sans di bawah lisensi SIL OFL 1.1.';
+  String get aboutCreatorNameValue => 'Raihan Shandi Adrida Meilano';
 
   @override
-  String get aboutLicenseOpenMeteo =>
-      'Weather data by Open-Meteo.com (CC BY 4.0) digunakan saat fitur risiko cuaca aktif.';
+  String get aboutCreatorNimLabel => 'NIM';
 
   @override
-  String get aboutViewLicensesButton => 'Lihat lisensi pustaka';
+  String get aboutCreatorNimValue => '241011401315';
+
+  @override
+  String get aboutCreatorClassLabel => 'Kelas';
+
+  @override
+  String get aboutCreatorClassValue => '05TPLP023';
+
+  @override
+  String get introSubtitle => 'Deteksi daun tomat offline';
 
   @override
   String get locationChipNone => 'Tambah lokasi';

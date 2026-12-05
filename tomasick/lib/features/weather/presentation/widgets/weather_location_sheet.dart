@@ -20,7 +20,9 @@ Future<void> showWeatherLocationSheet(
 }) {
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
@@ -134,122 +136,129 @@ class _WeatherLocationSheetState extends ConsumerState<WeatherLocationSheet> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final double bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    final double bottomSafe = MediaQuery.paddingOf(context).bottom;
 
     return SafeArea(
       top: false,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.screenPadding,
-          AppSpacing.md,
-          AppSpacing.screenPadding,
-          AppSpacing.xl + bottomInset + bottomSafe,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Center(
-              child: Container(
-                width: AppSpacing.xxxl + AppSpacing.sm,
-                height: AppSpacing.xs,
-                decoration: BoxDecoration(
-                  color: AppColors.divider,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: bottomInset),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenPadding,
+            AppSpacing.md,
+            AppSpacing.screenPadding,
+            AppSpacing.xxl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Center(
+                child: Container(
+                  width: AppSpacing.xxxl + AppSpacing.sm,
+                  height: AppSpacing.xs,
+                  decoration: BoxDecoration(
+                    color: AppColors.divider,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(l10n.weatherSheetTitle, style: AppTextStyles.title),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.weatherSheetSubtitle,
-              style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            _AutoDetectSection(
-              l10n: l10n,
-              busy: _autoBusy,
-              error: _autoError,
-              onDetect: () => _detectAuto(l10n),
-              onOpenAppSettings: () =>
-                  ref.read(deviceLocationServiceProvider).openAppSettings(),
-              onOpenLocationSettings: () => ref
-                  .read(deviceLocationServiceProvider)
-                  .openLocationSettings(),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              l10n.weatherManualSectionTitle,
-              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    autofocus: widget.focusManualSearch,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: (_) => _runCitySearch(),
-                    decoration: InputDecoration(
-                      hintText: l10n.weatherManualSearchHint,
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(
-                          AppSpacing.radiusSmallCard,
-                        ),
-                      ),
-                      isDense: true,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                FilledButton(
-                  onPressed: _searchBusy ? null : _runCitySearch,
-                  child: Text(l10n.weatherManualSearchButton),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (_searchBusy)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                child: Center(
-                  child: CircularProgressIndicator(color: AppColors.primary),
-                ),
-              )
-            else if (_searchError != null)
+              const SizedBox(height: AppSpacing.lg),
+              Text(l10n.weatherSheetTitle, style: AppTextStyles.title),
+              const SizedBox(height: AppSpacing.xs),
               Text(
-                _searchError!,
-                style: AppTextStyles.caption.copyWith(color: AppColors.tomato),
-              )
-            else if (_hasSearched && _results.isEmpty)
-              Text(l10n.weatherManualEmptyResults, style: AppTextStyles.caption)
-            else
-              for (final GeocodingPlace place in _results) ...<Widget>[
-                ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      AppSpacing.radiusSmallCard,
+                l10n.weatherSheetSubtitle,
+                style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              _AutoDetectSection(
+                l10n: l10n,
+                busy: _autoBusy,
+                error: _autoError,
+                onDetect: () => _detectAuto(l10n),
+                onOpenAppSettings: () =>
+                    ref.read(deviceLocationServiceProvider).openAppSettings(),
+                onOpenLocationSettings: () => ref
+                    .read(deviceLocationServiceProvider)
+                    .openLocationSettings(),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                l10n.weatherManualSectionTitle,
+                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      autofocus: widget.focusManualSearch,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: (_) => _runCitySearch(),
+                      decoration: InputDecoration(
+                        hintText: l10n.weatherManualSearchHint,
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusSmallCard,
+                          ),
+                        ),
+                        isDense: true,
+                      ),
                     ),
                   ),
-                  leading: const Icon(
-                    Icons.location_city_rounded,
-                    color: AppColors.primary,
+                  const SizedBox(width: AppSpacing.sm),
+                  FilledButton(
+                    onPressed: _searchBusy ? null : _runCitySearch,
+                    child: Text(l10n.weatherManualSearchButton),
                   ),
-                  title: Text(place.name, style: AppTextStyles.body),
-                  subtitle: place.regionLabel.isEmpty
-                      ? null
-                      : Text(place.regionLabel, style: AppTextStyles.caption),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => _pickManualPlace(place),
-                ),
-              ],
-          ],
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              if (_searchBusy)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  child: Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  ),
+                )
+              else if (_searchError != null)
+                Text(
+                  _searchError!,
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.tomato,
+                  ),
+                )
+              else if (_hasSearched && _results.isEmpty)
+                Text(
+                  l10n.weatherManualEmptyResults,
+                  style: AppTextStyles.caption,
+                )
+              else
+                for (final GeocodingPlace place in _results) ...<Widget>[
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.radiusSmallCard,
+                      ),
+                    ),
+                    leading: const Icon(
+                      Icons.location_city_rounded,
+                      color: AppColors.primary,
+                    ),
+                    title: Text(place.name, style: AppTextStyles.body),
+                    subtitle: place.regionLabel.isEmpty
+                        ? null
+                        : Text(place.regionLabel, style: AppTextStyles.caption),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _pickManualPlace(place),
+                  ),
+                ],
+            ],
+          ),
         ),
       ),
     );

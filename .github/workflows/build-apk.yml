@@ -95,9 +95,17 @@ jobs:
       - name: Build universal release APK
         run: |
           set -euo pipefail
-          VERSION_NAME=$(grep -E '^version:' pubspec.yaml | head -n1 | sed -E 's/^version:[[:space:]]*([^+]+).*/\1/' | tr -d '[:space:]')
+          MAJOR=$(grep -E '^version:' pubspec.yaml | head -n1 | sed -E 's/^version:[[:space:]]*([0-9]+).*/\1/' | tr -d '[:space:]')
+          BUILD_NUM="${{ github.run_number }}"
+          MINOR=$(( 10#${BUILD_NUM} / 10 ))
+          PATCH=$(( 10#${BUILD_NUM} % 10 ))
+          VERSION_NAME="${MAJOR}.${MINOR}.${PATCH}"
           echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
-          flutter build apk --release --target-platform android-arm,android-arm64 --build-name="${VERSION_NAME}" --build-number=${{ github.run_number }}
+          flutter build apk --release --target-platform android-arm,android-arm64 \
+            --build-name="${VERSION_NAME}" \
+            --build-number="${BUILD_NUM}" \
+            --dart-define="APP_VERSION=${VERSION_NAME}" \
+            --dart-define="APP_BUILD_NUMBER=${BUILD_NUM}"
 
       - name: Verify APK size, permissions, and signature
         run: |

@@ -7,13 +7,16 @@ import 'package:tomasick/app/router.dart';
 import 'package:tomasick/core/errors/failure.dart';
 import 'package:tomasick/core/errors/result.dart';
 import 'package:tomasick/core/theme/app_theme.dart';
+import 'package:tomasick/core/widgets/floating_bottom_nav.dart';
 import 'package:tomasick/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:tomasick/features/weather/domain/device_location_service.dart';
 import 'package:tomasick/features/weather/domain/weather_models.dart';
 import 'package:tomasick/features/weather/domain/weather_repository.dart';
 import 'package:tomasick/features/weather/domain/weather_risk_evaluator.dart';
 import 'package:tomasick/features/weather/presentation/weather_providers.dart';
+import 'package:tomasick/features/weather/presentation/widgets/weather_location_sheet.dart';
 import 'package:tomasick/features/weather/presentation/widgets/weather_risk_card.dart';
+import 'package:tomasick/main.dart';
 
 class _FakeWeatherRepository implements WeatherRepository {
   _FakeWeatherRepository({
@@ -282,6 +285,62 @@ void main() {
         await tester.tap(find.text('Hawar daun (late blight)'));
         await tester.pumpAndSettle();
         expect(find.text('Disease:late_blight'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'opens WeatherLocationSheet above FloatingBottomNav on root navigator so search controls remain interactive',
+      (WidgetTester tester) async {
+        final _FakeWeatherRepository repo = _FakeWeatherRepository(
+          online: true,
+        );
+        final _FakeLocationService loc = _FakeLocationService(
+          const DeviceLocationResult.success(
+            latitude: -6.92,
+            longitude: 107.61,
+          ),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              onboardingDoneProvider.overrideWithValue(true),
+              weatherRepositoryProvider.overrideWithValue(repo),
+              deviceLocationServiceProvider.overrideWithValue(loc),
+              dashboardScreenBuilderProvider.overrideWithValue(
+                (_, _) => Scaffold(
+                  body: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: WeatherRiskCard(onOpenDisease: (_) {}),
+                  ),
+                ),
+              ),
+              scanScreenBuilderProvider.overrideWithValue(
+                (_) => const SizedBox.shrink(),
+              ),
+            ],
+            child: const TomasickApp(showIntro: false),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(FloatingBottomNav), findsOneWidget);
+        await tester.tap(find.text('Pilih kota'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(WeatherLocationSheet), findsOneWidget);
+        await tester.enterText(find.byType(TextField), 'Bandung');
+        await tester.tap(find.text('Cari'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.descendant(
+            of: find.byType(ListTile),
+            matching: find.text('Bandung'),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
       },
     );
   });

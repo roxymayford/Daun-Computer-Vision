@@ -20,6 +20,7 @@ import 'features/feedback/data/drift_feedback_repository.dart';
 import 'features/feedback/domain/feedback_repository.dart';
 import 'features/history/data/drift_scan_repository.dart';
 import 'features/history/domain/scan_repository.dart';
+import 'features/intro/presentation/intro_reveal_overlay.dart';
 import 'features/locations/data/drift_location_repository.dart';
 import 'features/locations/domain/location_repository.dart';
 import 'features/onboarding/data/shared_preferences_onboarding_repository.dart';
@@ -105,7 +106,10 @@ Future<void> main() async {
 /// Root widget for the offline tomato leaf disease detection app.
 class TomasickApp extends ConsumerStatefulWidget {
   /// Creates [TomasickApp].
-  const TomasickApp({super.key});
+  const TomasickApp({super.key, this.showIntro = true});
+
+  /// Whether to show the expanding hero reveal intro on startup.
+  final bool showIntro;
 
   @override
   ConsumerState<TomasickApp> createState() => _TomasickAppState();
@@ -113,6 +117,7 @@ class TomasickApp extends ConsumerStatefulWidget {
 
 class _TomasickAppState extends ConsumerState<TomasickApp> {
   StreamSubscription<int>? _reminderTapSub;
+  late bool _showIntro = widget.showIntro;
 
   @override
   void initState() {
@@ -159,6 +164,23 @@ class _TomasickAppState extends ConsumerState<TomasickApp> {
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: appSupportedLocales,
       locale: const Locale('id'),
+      builder: (BuildContext context, Widget? child) {
+        final Widget content = child ?? const SizedBox.shrink();
+        if (!_showIntro) return content;
+        return Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            content,
+            IntroRevealOverlay(
+              onFinished: () {
+                if (mounted) {
+                  setState(() => _showIntro = false);
+                }
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 }

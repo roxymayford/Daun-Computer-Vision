@@ -1277,35 +1277,53 @@ abstract class AppLocalizations {
   /// **'Dataset latih gabungan: 17.936 gambar unik dari sumber terbuka Kaggle dan PlantDoc'**
   String get aboutDatasetMerged;
 
-  /// No description provided for @aboutLicenseSectionTitle.
+  /// No description provided for @aboutCreatorSectionTitle.
   ///
   /// In id, this message translates to:
-  /// **'Lisensi dan atribusi'**
-  String get aboutLicenseSectionTitle;
+  /// **'Pembuat aplikasi'**
+  String get aboutCreatorSectionTitle;
 
-  /// No description provided for @aboutLicenseUltralytics.
+  /// No description provided for @aboutCreatorNameLabel.
   ///
   /// In id, this message translates to:
-  /// **'Mesin deteksi Ultralytics YOLO dan plugin ultralytics_yolo berlisensi AGPL-3.0.'**
-  String get aboutLicenseUltralytics;
+  /// **'Nama'**
+  String get aboutCreatorNameLabel;
 
-  /// No description provided for @aboutLicenseFont.
+  /// No description provided for @aboutCreatorNameValue.
   ///
   /// In id, this message translates to:
-  /// **'Huruf antarmuka memakai Plus Jakarta Sans di bawah lisensi SIL OFL 1.1.'**
-  String get aboutLicenseFont;
+  /// **'Raihan Shandi Adrida Meilano'**
+  String get aboutCreatorNameValue;
 
-  /// No description provided for @aboutLicenseOpenMeteo.
+  /// No description provided for @aboutCreatorNimLabel.
   ///
   /// In id, this message translates to:
-  /// **'Weather data by Open-Meteo.com (CC BY 4.0) digunakan saat fitur risiko cuaca aktif.'**
-  String get aboutLicenseOpenMeteo;
+  /// **'NIM'**
+  String get aboutCreatorNimLabel;
 
-  /// No description provided for @aboutViewLicensesButton.
+  /// No description provided for @aboutCreatorNimValue.
   ///
   /// In id, this message translates to:
-  /// **'Lihat lisensi pustaka'**
-  String get aboutViewLicensesButton;
+  /// **'241011401315'**
+  String get aboutCreatorNimValue;
+
+  /// No description provided for @aboutCreatorClassLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelas'**
+  String get aboutCreatorClassLabel;
+
+  /// No description provided for @aboutCreatorClassValue.
+  ///
+  /// In id, this message translates to:
+  /// **'05TPLP023'**
+  String get aboutCreatorClassValue;
+
+  /// No description provided for @introSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Deteksi daun tomat offline'**
+  String get introSubtitle;
 
   /// No description provided for @locationChipNone.
   ///

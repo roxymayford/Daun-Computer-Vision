@@ -22,6 +22,7 @@ Future<bool> showFeedbackSheet(
 }) async {
   final bool? saved = await showModalBottomSheet<bool>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.transparent,

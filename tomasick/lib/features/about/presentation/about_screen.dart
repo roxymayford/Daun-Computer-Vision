@@ -9,9 +9,9 @@ import '../../../../core/config/app_version.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../onboarding/presentation/widgets/tomato_onboarding_art.dart';
+import '../../../../core/widgets/app_logo_mark.dart';
 
-/// `SCR-11`: App version, model version, disclaimer, dataset, and license screen (`FR-24`, `TC-28`).
+/// `SCR-11`: App version, creator details, model version, disclaimer, and dataset screen (`FR-24`, `TC-28`).
 class AboutScreen extends ConsumerWidget {
   /// Creates an [AboutScreen].
   const AboutScreen({super.key, this.showBack = true});
@@ -33,7 +33,7 @@ class AboutScreen extends ConsumerWidget {
         : MediaQuery.paddingOf(context).bottom +
               AppSpacing.navHeight +
               AppSpacing.navFabRaise +
-              AppSpacing.xxl;
+              AppSpacing.xxxl;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -74,20 +74,7 @@ class AboutScreen extends ConsumerWidget {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      Container(
-                        width: 56,
-                        height: 56,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primaryContainer,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Center(
-                          child: TomatoBrandMark(
-                            size: 32,
-                            color: AppColors.onPrimary,
-                          ),
-                        ),
-                      ),
+                      const AppLogoMark(size: 56),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Column(
@@ -127,6 +114,33 @@ class AboutScreen extends ConsumerWidget {
                   _InfoRow(
                     label: l10n.aboutWeatherPrivacyLabel,
                     value: l10n.aboutWeatherPrivacyValue,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.cardGap),
+            _SurfaceCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    l10n.aboutCreatorSectionTitle,
+                    style: AppTextStyles.title,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _InfoRow(
+                    label: l10n.aboutCreatorNameLabel,
+                    value: l10n.aboutCreatorNameValue,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _InfoRow(
+                    label: l10n.aboutCreatorNimLabel,
+                    value: l10n.aboutCreatorNimValue,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _InfoRow(
+                    label: l10n.aboutCreatorClassLabel,
+                    value: l10n.aboutCreatorClassValue,
                   ),
                 ],
               ),
@@ -182,49 +196,6 @@ class AboutScreen extends ConsumerWidget {
                   _BulletLine(text: l10n.aboutDatasetRoboflow),
                   const SizedBox(height: AppSpacing.sm),
                   _BulletLine(text: l10n.aboutDatasetMerged),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.cardGap),
-            _SurfaceCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text(
-                    l10n.aboutLicenseSectionTitle,
-                    style: AppTextStyles.title,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _BulletLine(text: l10n.aboutLicenseUltralytics),
-                  const SizedBox(height: AppSpacing.sm),
-                  _BulletLine(text: l10n.aboutLicenseFont),
-                  const SizedBox(height: AppSpacing.sm),
-                  _BulletLine(text: l10n.aboutLicenseOpenMeteo),
-                  const SizedBox(height: AppSpacing.lg),
-                  OutlinedButton(
-                    onPressed: () {
-                      showLicensePage(
-                        context: context,
-                        applicationName: l10n.appTitle,
-                        applicationVersion: appVersionName,
-                        applicationIcon: Container(
-                          width: AppSpacing.minTouchTarget,
-                          height: AppSpacing.minTouchTarget,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primaryContainer,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Center(
-                            child: TomatoBrandMark(
-                              size: 28,
-                              color: AppColors.onPrimary,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                    child: Text(l10n.aboutViewLicensesButton),
-                  ),
                 ],
               ),
             ),

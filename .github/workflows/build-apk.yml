@@ -135,6 +135,15 @@ jobs:
               exit 1
             fi
           done
+          for REQUIRED in \
+            "android.permission.INTERNET" \
+            "android.permission.CAMERA" \
+            "android.permission.ACCESS_COARSE_LOCATION"; do
+            if ! echo "$PERMS" | grep -q "$REQUIRED"; then
+              echo "::error::APK missing required permission $REQUIRED (NFR-01/NFR-02)"
+              exit 1
+            fi
+          done
 
           if [[ -f android/key.properties ]]; then
             echo "--- APK Signature ---"

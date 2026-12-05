@@ -108,16 +108,19 @@ class ResultScreen extends ConsumerWidget {
             return _buildScaffold(
               context: context,
               l10n: l10n,
-              topContent: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.xxxl + AppSpacing.xl,
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                ),
-                child: StillDetectionImage(
-                  output: data.output,
-                  config: data.config,
+              topContent: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.minTouchTarget + AppSpacing.xl,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                  ),
+                  child: StillDetectionImage(
+                    output: data.output,
+                    config: data.config,
+                  ),
                 ),
               ),
               sheetContent: _SuccessSheetBody(

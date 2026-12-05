@@ -93,5 +93,51 @@
       "postprocess": 1.53
     },
     "batch_used": 16
+  },
+  "E4": {
+    "id": "E4",
+    "run_name": "E4_merged_n_640",
+    "model": "yolo26n",
+    "imgsz": 640,
+    "note": "dataset gabungan 4 sumber (17.936 gambar unik, 3x upsampling foto lapangan, 800 negatif non-tomat)",
+    "size_mb": 5.19,
+    "map50": 0.9467,
+    "map50_95": 0.8943,
+    "precision": 0.9609,
+    "recall": 0.8995,
+    "weakest_cls": "mosaic_virus (0.7794 mAP50-95 val)",
+    "per_class_val_map50": {
+      "bacterial_spot": 0.9522,
+      "early_blight": 0.9328,
+      "healthy": 0.9385,
+      "late_blight": 0.9705,
+      "leaf_mold": 0.894,
+      "mosaic_virus": 0.8664,
+      "septoria_spot": 0.9523,
+      "spotted_spider_mites": 0.9901,
+      "target_spot": 0.99,
+      "yellow_leaf_curl": 0.9806
+    },
+    "merged_test_pt": {
+      "map50": 0.958,
+      "map50_95": 0.8694,
+      "precision": 0.9392,
+      "recall": 0.9139
+    },
+    "merged_test_tflite_w8a32": {
+      "map50": 0.9526,
+      "map50_95": 0.7472,
+      "precision": 0.9487,
+      "recall": 0.8827
+    },
+    "v4_test_tflite_w8a32_map50": 0.9995,
+    "field_test_tflite_w8a32_map50": 0.5904,
+    "negative_fpr_w8a32": {
+      "conf_035": 0.0833,
+      "conf_065": 0.0583
+    },
+    "epochs_configured": 60,
+    "patience": 12,
+    "batch_used": 32
   }
 }

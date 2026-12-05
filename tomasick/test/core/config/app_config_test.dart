@@ -37,7 +37,10 @@ void main() {
         final AppConfig config = await loader.load();
 
         expect(config.modelAsset, 'assets/models/best.tflite');
-        expect(config.modelVersion, 'yolo26n-E3_n_640-e2e-w8a32-2026-12-04');
+        expect(
+          config.modelVersion,
+          'yolo26n-E4_merged_640-e2e-w8a32-2026-12-05',
+        );
         expect(config.pluginConfThreshold, 0.35);
         expect(config.tierConfidentMin, 0.65);
         expect(config.tierUncertainMin, 0.35);
@@ -55,7 +58,7 @@ void main() {
         final AppConfig config = await const AppConfigLoader().load();
 
         final ByteData modelData = await rootBundle.load(config.modelAsset);
-        expect(modelData.lengthInBytes, 2822032);
+        expect(modelData.lengthInBytes, 2822037);
 
         final String rawLabels = await rootBundle.loadString(
           'assets/models/labels.txt',

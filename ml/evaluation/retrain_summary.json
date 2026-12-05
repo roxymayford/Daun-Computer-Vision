@@ -1,0 +1,394 @@
+{
+  "run_name": "E4_merged_n_640",
+  "batch_used": 32,
+  "epochs_configured": 60,
+  "ultralytics_version": "8.4.227",
+  "model_sizes_bytes": {
+    "best_pt": 5443845,
+    "best_onnx": 9873035,
+    "best_e2e_fp32_tflite": 9869106,
+    "best_tflite_w8a32": 2822037
+  },
+  "dataset_audit": {
+    "stats": {
+      "test": {
+        "v4": 100,
+        "farukalam": 31,
+        "yusuf_tomato": 304,
+        "neg_plantdoc": 120
+      },
+      "val": {
+        "yusuf_tomato": 2737,
+        "farukalam": 57,
+        "v4": 200,
+        "neg_plantdoc": 150
+      },
+      "train": {
+        "yusuf_tomato_unique": 12152,
+        "yusuf_tomato_effective": 13288,
+        "farukalam_unique": 584,
+        "farukalam_effective": 1752,
+        "v4_unique": 701,
+        "v4_effective": 701,
+        "neg_plantdoc": 800
+      }
+    },
+    "class_instances": {
+      "train": {
+        "bacterial_spot": 2446,
+        "early_blight": 4698,
+        "healthy": 2811,
+        "late_blight": 3009,
+        "leaf_mold": 1848,
+        "mosaic_virus": 1022,
+        "septoria_spot": 2539,
+        "spotted_spider_mites": 1419,
+        "target_spot": 1311,
+        "yellow_leaf_curl": 2435
+      },
+      "val": {
+        "bacterial_spot": 417,
+        "early_blight": 322,
+        "healthy": 385,
+        "late_blight": 424,
+        "leaf_mold": 234,
+        "mosaic_virus": 129,
+        "septoria_spot": 409,
+        "spotted_spider_mites": 322,
+        "target_spot": 284,
+        "yellow_leaf_curl": 404
+      },
+      "test": {
+        "bacterial_spot": 54,
+        "early_blight": 102,
+        "healthy": 53,
+        "late_blight": 65,
+        "leaf_mold": 39,
+        "mosaic_virus": 17,
+        "septoria_spot": 59,
+        "spotted_spider_mites": 44,
+        "target_spot": 41,
+        "yellow_leaf_curl": 51
+      }
+    },
+    "field_counts": {
+      "test": 43,
+      "val": 176,
+      "train_effective": 3456
+    }
+  },
+  "metrics": {
+    "pt_merged_val": {
+      "map50": 0.9467,
+      "map50_95": 0.8943,
+      "precision": 0.9609,
+      "recall": 0.8995,
+      "per_class_map50": {
+        "bacterial_spot": 0.9522,
+        "early_blight": 0.9328,
+        "healthy": 0.9385,
+        "late_blight": 0.9705,
+        "leaf_mold": 0.894,
+        "mosaic_virus": 0.8664,
+        "septoria_spot": 0.9523,
+        "spotted_spider_mites": 0.9901,
+        "target_spot": 0.99,
+        "yellow_leaf_curl": 0.9806
+      },
+      "per_class_map50_95": {
+        "bacterial_spot": 0.9189,
+        "early_blight": 0.8076,
+        "healthy": 0.8937,
+        "late_blight": 0.9145,
+        "leaf_mold": 0.8315,
+        "mosaic_virus": 0.7794,
+        "septoria_spot": 0.8997,
+        "spotted_spider_mites": 0.9812,
+        "target_spot": 0.9759,
+        "yellow_leaf_curl": 0.9404
+      }
+    },
+    "pt_merged_test": {
+      "map50": 0.958,
+      "map50_95": 0.8694,
+      "precision": 0.9392,
+      "recall": 0.9139,
+      "per_class_map50": {
+        "bacterial_spot": 0.9071,
+        "early_blight": 0.876,
+        "healthy": 0.9715,
+        "late_blight": 0.9648,
+        "leaf_mold": 0.947,
+        "mosaic_virus": 1.0,
+        "septoria_spot": 0.9145,
+        "spotted_spider_mites": 1.0,
+        "target_spot": 0.9988,
+        "yellow_leaf_curl": 1.0
+      },
+      "per_class_map50_95": {
+        "bacterial_spot": 0.8675,
+        "early_blight": 0.6411,
+        "healthy": 0.9376,
+        "late_blight": 0.8491,
+        "leaf_mold": 0.811,
+        "mosaic_virus": 0.8977,
+        "septoria_spot": 0.8132,
+        "spotted_spider_mites": 0.9803,
+        "target_spot": 0.9473,
+        "yellow_leaf_curl": 0.9495
+      }
+    },
+    "pt_field_test": {
+      "map50": 0.608,
+      "map50_95": 0.3995,
+      "precision": 0.47,
+      "recall": 0.6801,
+      "per_class_map50": {
+        "bacterial_spot": 0.0908,
+        "early_blight": 0.7338,
+        "healthy": 0.7868,
+        "late_blight": 0.8607,
+        "leaf_mold": 0.4237,
+        "mosaic_virus": 0.4593,
+        "septoria_spot": 0.901
+      },
+      "per_class_map50_95": {
+        "bacterial_spot": 0.0507,
+        "early_blight": 0.4182,
+        "healthy": 0.7152,
+        "late_blight": 0.6015,
+        "leaf_mold": 0.1844,
+        "mosaic_virus": 0.3995,
+        "septoria_spot": 0.2989,
+        "spotted_spider_mites": 0.3995,
+        "target_spot": 0.5273,
+        "yellow_leaf_curl": 0.3995
+      }
+    },
+    "pt_v4_test": {
+      "map50": 1.0,
+      "map50_95": 0.8306,
+      "precision": 0.9867,
+      "recall": 0.9936,
+      "per_class_map50": {
+        "bacterial_spot": 1.0,
+        "early_blight": 1.0,
+        "healthy": 1.0,
+        "late_blight": 1.0,
+        "leaf_mold": 1.0,
+        "mosaic_virus": 1.0,
+        "septoria_spot": 1.0,
+        "spotted_spider_mites": 1.0,
+        "target_spot": 1.0,
+        "yellow_leaf_curl": 1.0
+      },
+      "per_class_map50_95": {
+        "bacterial_spot": 0.8656,
+        "early_blight": 0.8137,
+        "healthy": 0.9199,
+        "late_blight": 0.7715,
+        "leaf_mold": 0.7673,
+        "mosaic_virus": 0.8132,
+        "septoria_spot": 0.7839,
+        "spotted_spider_mites": 0.9121,
+        "target_spot": 0.9126,
+        "yellow_leaf_curl": 0.7456
+      }
+    },
+    "tflite_e2e_fp32_merged_test": {
+      "map50": 0.954,
+      "map50_95": 0.7556,
+      "precision": 0.9708,
+      "recall": 0.8781,
+      "per_class_map50": {
+        "bacterial_spot": 0.8983,
+        "early_blight": 0.8816,
+        "healthy": 0.9716,
+        "late_blight": 0.9562,
+        "leaf_mold": 0.9132,
+        "mosaic_virus": 1.0,
+        "septoria_spot": 0.9195,
+        "spotted_spider_mites": 1.0,
+        "target_spot": 1.0,
+        "yellow_leaf_curl": 1.0
+      },
+      "per_class_map50_95": {
+        "bacterial_spot": 0.7748,
+        "early_blight": 0.5523,
+        "healthy": 0.7744,
+        "late_blight": 0.7568,
+        "leaf_mold": 0.7254,
+        "mosaic_virus": 0.7934,
+        "septoria_spot": 0.74,
+        "spotted_spider_mites": 0.8081,
+        "target_spot": 0.8267,
+        "yellow_leaf_curl": 0.804
+      }
+    },
+    "tflite_e2e_w8a32_merged_test": {
+      "map50": 0.9526,
+      "map50_95": 0.7472,
+      "precision": 0.9487,
+      "recall": 0.8827,
+      "per_class_map50": {
+        "bacterial_spot": 0.8986,
+        "early_blight": 0.8784,
+        "healthy": 0.9694,
+        "late_blight": 0.9518,
+        "leaf_mold": 0.9138,
+        "mosaic_virus": 1.0,
+        "septoria_spot": 0.9154,
+        "spotted_spider_mites": 1.0,
+        "target_spot": 0.9988,
+        "yellow_leaf_curl": 1.0
+      },
+      "per_class_map50_95": {
+        "bacterial_spot": 0.7648,
+        "early_blight": 0.5462,
+        "healthy": 0.7667,
+        "late_blight": 0.7435,
+        "leaf_mold": 0.7162,
+        "mosaic_virus": 0.7767,
+        "septoria_spot": 0.7327,
+        "spotted_spider_mites": 0.8035,
+        "target_spot": 0.8303,
+        "yellow_leaf_curl": 0.7914
+      }
+    },
+    "tflite_e2e_w8a32_field_test": {
+      "map50": 0.5904,
+      "map50_95": 0.3393,
+      "precision": 0.5267,
+      "recall": 0.5518,
+      "per_class_map50": {
+        "bacterial_spot": 0.0711,
+        "early_blight": 0.7773,
+        "healthy": 0.793,
+        "late_blight": 0.806,
+        "leaf_mold": 0.2944,
+        "mosaic_virus": 0.4405,
+        "septoria_spot": 0.9505
+      },
+      "per_class_map50_95": {
+        "bacterial_spot": 0.0403,
+        "early_blight": 0.3515,
+        "healthy": 0.5324,
+        "late_blight": 0.4943,
+        "leaf_mold": 0.1216,
+        "mosaic_virus": 0.3393,
+        "septoria_spot": 0.2787,
+        "spotted_spider_mites": 0.3393,
+        "target_spot": 0.5564,
+        "yellow_leaf_curl": 0.3393
+      }
+    },
+    "tflite_e2e_w8a32_v4_test": {
+      "map50": 0.9995,
+      "map50_95": 0.7896,
+      "precision": 0.9792,
+      "recall": 0.958,
+      "per_class_map50": {
+        "bacterial_spot": 1.0,
+        "early_blight": 0.9947,
+        "healthy": 1.0,
+        "late_blight": 1.0,
+        "leaf_mold": 1.0,
+        "mosaic_virus": 1.0,
+        "septoria_spot": 1.0,
+        "spotted_spider_mites": 1.0,
+        "target_spot": 1.0,
+        "yellow_leaf_curl": 1.0
+      },
+      "per_class_map50_95": {
+        "bacterial_spot": 0.8087,
+        "early_blight": 0.7529,
+        "healthy": 0.8118,
+        "late_blight": 0.8629,
+        "leaf_mold": 0.794,
+        "mosaic_virus": 0.7794,
+        "septoria_spot": 0.745,
+        "spotted_spider_mites": 0.8425,
+        "target_spot": 0.8183,
+        "yellow_leaf_curl": 0.681
+      }
+    },
+    "negative_fpr_pt": {
+      "count": 120,
+      "fp_images_conf_035": 10,
+      "fpr_conf_035": 0.0833,
+      "fp_images_conf_065": 7,
+      "fpr_conf_065": 0.0583,
+      "top_hallucinated_035": {
+        "healthy": 13,
+        "septoria_spot": 4,
+        "yellow_leaf_curl": 3,
+        "bacterial_spot": 2,
+        "leaf_mold": 2
+      },
+      "top_hallucinated_065": {
+        "bacterial_spot": 2,
+        "healthy": 2,
+        "septoria_spot": 2,
+        "early_blight": 2,
+        "yellow_leaf_curl": 1
+      }
+    },
+    "negative_fpr_w8a32": {
+      "count": 120,
+      "fp_images_conf_035": 10,
+      "fpr_conf_035": 0.0833,
+      "fp_images_conf_065": 7,
+      "fpr_conf_065": 0.0583,
+      "top_hallucinated_035": {
+        "healthy": 13,
+        "septoria_spot": 5,
+        "bacterial_spot": 2,
+        "early_blight": 2,
+        "yellow_leaf_curl": 1
+      },
+      "top_hallucinated_065": {
+        "septoria_spot": 4,
+        "healthy": 4,
+        "bacterial_spot": 2,
+        "early_blight": 2,
+        "yellow_leaf_curl": 1
+      }
+    }
+  },
+  "embedded_metadata": {
+    "description": "Ultralytics YOLO26n model trained on /tmp/merged_dataset/data.yaml",
+    "author": "Ultralytics",
+    "date": "2026-12-05T03:43:32.689413+00:00",
+    "version": "8.4.227",
+    "license": "AGPL-3.0 License (https://ultralytics.com/license)",
+    "docs": "https://docs.ultralytics.com",
+    "stride": 32,
+    "task": "detect",
+    "head": "Detect",
+    "batch": 1,
+    "imgsz": [
+      640,
+      640
+    ],
+    "names": {
+      "0": "bacterial_spot",
+      "1": "early_blight",
+      "2": "healthy",
+      "3": "late_blight",
+      "4": "leaf_mold",
+      "5": "mosaic_virus",
+      "6": "septoria_spot",
+      "7": "spotted_spider_mites",
+      "8": "target_spot",
+      "9": "yellow_leaf_curl"
+    },
+    "args": {
+      "data": null,
+      "batch": 1,
+      "fraction": 1.0,
+      "quantize": "w8a32"
+    },
+    "channels": 3,
+    "end2end": true
+  }
+}

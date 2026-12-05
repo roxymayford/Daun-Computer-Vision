@@ -11,11 +11,11 @@
 
 | Item | Nilai |
 |---|---|
-| Arsitektur | Ultralytics YOLO26n, run `E3_n_640` (pretrained COCO) |
-| Ultralytics | 8.4.226 |
-| Dataset | Roboflow `tomato-leaf-diseases-0n4pp/tomato-n9beu` v4, Public Domain (701 train / 200 valid / 100 test) |
+| Arsitektur | Ultralytics YOLO26n, run `E4_merged_n_640` (pretrained COCO) |
+| Ultralytics | 8.4.227 |
+| Dataset | Gabungan 4 sumber Kaggle (`17.936` gambar unik: `14.237` unik / `16.541` efektif `train`, `3.144` `val`, `555` `test`; termasuk `800`/`150`/`120` citra negatif non-tomat PlantDoc & *upsampling* 3x foto lapangan); detail di `../../ml/docs/eda_and_hyperparameters.md` |
 | File app | `best.tflite` = varian `tflite_e2e_w8a32` (NMS-free / `end2end`, weight int8, aktivasi float32) |
-| Ukuran | 2.69 MB (2 822 032 byte) |
+| Ukuran | 2.69 MB (2 822 037 byte) |
 | Sumber file | `ml/models/flutter/best.tflite` + `labels.txt` |
 | Fallback | `variants/best_e2e_fp32.tflite` (9.41 MB) bila w8a32 bermasalah di delegate |
 | Lisensi | AGPL-3.0 (metadata model) |
@@ -73,7 +73,7 @@ Disimpan di `assets/config/app_config.json`:
 ```json
 {
   "model_asset": "assets/models/best.tflite",
-  "model_version": "yolo26n-E3_n_640-e2e-w8a32-2026-12-04",
+  "model_version": "yolo26n-E4_merged_640-e2e-w8a32-2026-12-05",
   "plugin_conf_threshold": 0.35,
   "tier_confident_min": 0.65,
   "tier_uncertain_min": 0.35,
@@ -89,7 +89,7 @@ Disimpan di `assets/config/app_config.json`:
 | IoU | Tidak dipakai (end2end tanpa NMS) |
 | Tier | Lihat FR-08; skor acuan = skor hasil utama setelah FR-09 |
 | Ringkasan multi-kotak | FR-09, FR-10 diimplementasi di `ResultSummarizer` |
-| Asal angka | 0.687 = puncak F1 split valid; 0.65/0.35 = titik awal, **disetel ulang** dari set foto lapangan (TC kualitas) |
+| Asal angka | 0.513 = puncak F1 split valid E4 (0.93); 0.65/0.35 = titik awal konservatif anti-FP, **disetel ulang** dari set foto lapangan (TC kualitas) |
 
 ## 7. Target latensi di Poco M5
 
@@ -109,7 +109,7 @@ Delegate: GPU dulu, fallback CPU (XNNPACK) bila GPU gagal/lebih lambat. Pilihan 
 
 ## 9. Uji parity Python vs on-device
 
-1. Python: `YOLO("best.tflite").val(data=..., split="test")` → mAP50 harus ≥ `.pt` − 0.03 (G-07). Status saat ini: 0.9666 vs 0.9411 (lolos).
+1. Python: `YOLO("best.tflite").val(data=..., split="test")` → mAP50 harus ≥ `.pt` − 0.03 (G-07). Status saat ini (`E4_merged_n_640`): `0.9526` vs `0.9580` di `merged_test` (selisih `-0.0054`, lolos); `0.9995` pada `v4_test`.
 2. Siapkan 20 foto acuan (`test/fixtures/parity/`) + `expected.json` dari `YOLO("best.tflite").predict(conf=0.35)`.
 3. Integration test di Poco M5 menjalankan `YOLO.predict` pada 20 foto itu.
 4. Lulus bila: kelas hasil utama sama pada ≥ 19/20 foto dan selisih skor ≤ 0.05.

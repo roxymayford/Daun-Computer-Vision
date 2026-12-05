@@ -2008,6 +2008,90 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Aktifkan lokasi'**
   String get weatherOpenLocationSettings;
+
+  /// No description provided for @dashboardHealthStatusGood.
+  ///
+  /// In id, this message translates to:
+  /// **'Kondisi terjaga'**
+  String get dashboardHealthStatusGood;
+
+  /// No description provided for @dashboardHealthStatusWatch.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu dipantau'**
+  String get dashboardHealthStatusWatch;
+
+  /// No description provided for @dashboardHealthDonutCenterHealthy.
+  ///
+  /// In id, this message translates to:
+  /// **'Daun sehat'**
+  String get dashboardHealthDonutCenterHealthy;
+
+  /// No description provided for @dashboardHealthDonutCenterSick.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu dicek'**
+  String get dashboardHealthDonutCenterSick;
+
+  /// No description provided for @dashboardBentoHealthySubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil sehat'**
+  String get dashboardBentoHealthySubtitle;
+
+  /// No description provided for @dashboardBentoAttentionSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Risiko tinggi'**
+  String get dashboardBentoAttentionSubtitle;
+
+  /// No description provided for @dashboardTrendFilterAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get dashboardTrendFilterAll;
+
+  /// No description provided for @dashboardTrendTooltipCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} scan'**
+  String dashboardTrendTooltipCount(int count);
+
+  /// No description provided for @dashboardTrendDayBreakdown.
+  ///
+  /// In id, this message translates to:
+  /// **'{day}: {healthy} sehat, {sick} perlu dicek'**
+  String dashboardTrendDayBreakdown(String day, int healthy, int sick);
+
+  /// No description provided for @historyGalleryTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Galeri foto scan'**
+  String get historyGalleryTitle;
+
+  /// No description provided for @historyGalleryPosition.
+  ///
+  /// In id, this message translates to:
+  /// **'{current} / {total}'**
+  String historyGalleryPosition(int current, int total);
+
+  /// No description provided for @historyGalleryPrevSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto sebelumnya'**
+  String get historyGalleryPrevSemantic;
+
+  /// No description provided for @historyGalleryNextSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto berikutnya'**
+  String get historyGalleryNextSemantic;
+
+  /// No description provided for @historyGalleryOpenDetailSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka detail foto {className}'**
+  String historyGalleryOpenDetailSemantic(String className);
 }
 
 class _AppLocalizationsDelegate

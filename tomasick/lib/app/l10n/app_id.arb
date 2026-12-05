@@ -562,5 +562,57 @@
   "weatherServiceDisabled": "Layanan lokasi perangkat belum aktif.",
   "weatherLocationUnavailable": "Gagal mengambil perkiraan lokasi saat ini.",
   "weatherOpenAppSettings": "Buka pengaturan",
-  "weatherOpenLocationSettings": "Aktifkan lokasi"
+  "weatherOpenLocationSettings": "Aktifkan lokasi",
+
+  "dashboardHealthStatusGood": "Kondisi terjaga",
+  "dashboardHealthStatusWatch": "Perlu dipantau",
+  "dashboardHealthDonutCenterHealthy": "Daun sehat",
+  "dashboardHealthDonutCenterSick": "Perlu dicek",
+  "dashboardBentoHealthySubtitle": "Hasil sehat",
+  "dashboardBentoAttentionSubtitle": "Risiko tinggi",
+  "dashboardTrendFilterAll": "Semua",
+  "dashboardTrendTooltipCount": "{count} scan",
+  "@dashboardTrendTooltipCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardTrendDayBreakdown": "{day}: {healthy} sehat, {sick} perlu dicek",
+  "@dashboardTrendDayBreakdown": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "healthy": {
+        "type": "int"
+      },
+      "sick": {
+        "type": "int"
+      }
+    }
+  },
+  "historyGalleryTitle": "Galeri foto scan",
+  "historyGalleryPosition": "{current} / {total}",
+  "@historyGalleryPosition": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "historyGalleryPrevSemantic": "Foto sebelumnya",
+  "historyGalleryNextSemantic": "Foto berikutnya",
+  "historyGalleryOpenDetailSemantic": "Buka detail foto {className}",
+  "@historyGalleryOpenDetailSemantic": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -13,9 +13,13 @@ import 'package:tomasick/core/detection/scan_summary.dart';
 import 'package:tomasick/core/errors/failure.dart';
 import 'package:tomasick/core/errors/result.dart';
 import 'package:tomasick/core/theme/app_theme.dart';
+import 'package:tomasick/core/widgets/overlapping_card_motion.dart';
+import 'package:tomasick/features/dashboard/domain/daily_trend.dart';
+import 'package:tomasick/features/dashboard/domain/dashboard_summary.dart';
 import 'package:tomasick/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:tomasick/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:tomasick/features/dashboard/presentation/widgets/daily_tip_card.dart';
+import 'package:tomasick/features/dashboard/presentation/widgets/dashboard_bento_kpi_row.dart';
 import 'package:tomasick/features/dashboard/presentation/widgets/health_summary_card.dart';
 import 'package:tomasick/features/dashboard/presentation/widgets/latest_scan_card.dart';
 import 'package:tomasick/features/dashboard/presentation/widgets/needs_attention_section.dart';
@@ -464,5 +468,208 @@ void main() {
       expect(container.read(activeNavBranchProvider), NavBranch.scan);
       expect(find.text('Fake Scan Screen'), findsOneWidget);
     });
+
+    testWidgets(
+      'HealthSummaryCard dark Bento donut toggles center focus on breakdown tap',
+      (WidgetTester tester) async {
+        final DashboardSummary summary = DashboardSummary(
+          total: 4,
+          healthy: 3,
+          sick: 1,
+          latest: null,
+          needsAttention: const <ScanRecord>[],
+          trend7d: const <DailyTrend>[],
+          topDiseases: const <DiseaseCount>[],
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: appSupportedLocales,
+            locale: const Locale('id'),
+            home: Scaffold(body: HealthSummaryCard(summary: summary)),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Perlu dipantau'), findsOneWidget);
+        expect(find.text('4 scan'), findsOneWidget);
+        expect(find.text('75%'), findsOneWidget);
+        expect(find.text('Daun sehat'), findsOneWidget);
+
+        await tester.tap(find.text('Perlu dicek'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('25%'), findsOneWidget);
+        expect(find.text('Perlu dicek'), findsNWidgets(2));
+      },
+    );
+
+    testWidgets(
+      'Trend7dCard modern pill bar chart switches modes and shows day breakdown',
+      (WidgetTester tester) async {
+        final List<DailyTrend> trend = <DailyTrend>[
+          for (int i = 0; i < 6; i++)
+            DailyTrend(
+              localDate: DateTime(2026, 11, 29 + i),
+              healthyCount: i == 4 ? 2 : 0,
+              sickCount: i == 4 ? 1 : 0,
+            ),
+          DailyTrend(
+            localDate: DateTime(2026, 12, 5),
+            healthyCount: 1,
+            sickCount: 3,
+          ),
+        ];
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: appSupportedLocales,
+            locale: const Locale('id'),
+            home: Scaffold(body: Trend7dCard(trend7d: trend)),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.widget<Text>(find.byKey(const Key('trend-mode-total'))).data,
+          '7',
+        );
+        expect(find.textContaining('1 sehat, 3 perlu dicek'), findsOneWidget);
+
+        await tester.tap(find.text('Sehat').first);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<Text>(find.byKey(const Key('trend-mode-total'))).data,
+          '3',
+        );
+
+        await tester.tap(find.text('Perlu dicek').first);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<Text>(find.byKey(const Key('trend-mode-total'))).data,
+          '4',
+        );
+      },
+    );
+
+    testWidgets(
+      'DashboardBentoKpiRow renders healthy and attention tiles and triggers callbacks',
+      (WidgetTester tester) async {
+        bool healthyOpened = false;
+        bool attentionOpened = false;
+        final DashboardSummary summary = DashboardSummary(
+          total: 3,
+          healthy: 2,
+          sick: 1,
+          latest: null,
+          needsAttention: <ScanRecord>[
+            _scan(
+              id: 2,
+              classId: 'late_blight',
+              createdAt: DateTime.utc(2026, 12, 5),
+            ),
+          ],
+          trend7d: const <DailyTrend>[],
+          topDiseases: const <DiseaseCount>[],
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: appSupportedLocales,
+            locale: const Locale('id'),
+            home: Scaffold(
+              body: DashboardBentoKpiRow(
+                summary: summary,
+                onOpenHealthy: () => healthyOpened = true,
+                onOpenNeedsAttention: () => attentionOpened = true,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Hasil sehat'), findsOneWidget);
+        expect(find.text('Risiko tinggi'), findsOneWidget);
+
+        await tester.tap(find.text('Hasil sehat'));
+        await tester.pump();
+        await tester.tap(find.text('Risiko tinggi'));
+        await tester.pump();
+
+        expect(healthyOpened, isTrue);
+        expect(attentionOpened, isTrue);
+      },
+    );
+
+    testWidgets(
+      'OverlappingDeckCard uses geometric motion without Opacity/FadeTransition and respects disableAnimations',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: OverlappingDeckCard(
+                  index: 1,
+                  child: SizedBox(height: 120, child: Text('Kartu Bento')),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(
+          find.descendant(
+            of: find.byType(OverlappingDeckCard),
+            matching: find.byType(Opacity),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(OverlappingDeckCard),
+            matching: find.byType(FadeTransition),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(OverlappingDeckCard),
+            matching: find.byType(AnimatedOpacity),
+          ),
+          findsNothing,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Kartu Bento'), findsOneWidget);
+
+        await tester.pumpWidget(
+          const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: MaterialApp(
+              home: Scaffold(
+                body: OverlappingDeckCard(
+                  index: 2,
+                  child: SizedBox(height: 120, child: Text('Tanpa Animasi')),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(
+          find.descendant(
+            of: find.byType(OverlappingDeckCard),
+            matching: find.byType(Transform),
+          ),
+          findsNothing,
+        );
+        expect(find.text('Tanpa Animasi'), findsOneWidget);
+      },
+    );
   });
 }

@@ -67,4 +67,28 @@ abstract final class AppColors {
 
   /// Floating navigation bar shadow (`rgba(0,0,0,0.08)`).
   static const Color navShadow = Color(0x14000000);
+
+  /// Deep botanical charcoal surface for Bento hero cards (`#171C15`).
+  static const Color bentoDarkSurface = Color(0xFF171C15);
+
+  /// Elevated dark surface for Bento icon wells and donut tracks (`#242B21`).
+  static const Color bentoDarkSurfaceElevated = Color(0xFF242B21);
+
+  /// Subtle rim border on dark Bento cards (`rgba(255,255,255,0.10)`).
+  static const Color bentoDarkBorder = Color(0x1AFFFFFF);
+
+  /// High-contrast primary foreground on dark Bento cards (`#FFFFFF`).
+  static const Color bentoDarkOnSurface = Color(0xFFFFFFFF);
+
+  /// Muted secondary caption foreground on dark Bento cards (`#B5BEB0`).
+  static const Color bentoDarkOnSurfaceMuted = Color(0xFFB5BEB0);
+
+  /// Subtle translucent vertical pill silhouette on dark Bento cards (`rgba(255,255,255,0.08)`).
+  static const Color bentoDarkDecorBar = Color(0x14FFFFFF);
+
+  /// Soft neutral pill bar fill for inactive days in `Trend7dCard` (`#E6E8E2`).
+  static const Color barInactive = Color(0xFFE6E8E2);
+
+  /// Subtle full-height vertical slot track behind pill bars (`#F3F4F0`).
+  static const Color barTrack = Color(0xFFF3F4F0);
 }

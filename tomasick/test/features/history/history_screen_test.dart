@@ -16,6 +16,7 @@ import 'package:tomasick/features/history/data/drift_scan_repository.dart';
 import 'package:tomasick/features/history/domain/scan_record.dart';
 import 'package:tomasick/features/history/domain/scan_repository.dart';
 import 'package:tomasick/features/history/presentation/history_screen.dart';
+import 'package:tomasick/features/history/presentation/widgets/history_fanned_photo_carousel.dart';
 import 'package:tomasick/features/result/domain/still_scan_input.dart';
 
 class _MockScanRepository extends Mock implements ScanRepository {}
@@ -242,9 +243,99 @@ void main() {
         expect(find.byKey(const ValueKey<int>(5)), findsOneWidget);
 
         // Tapping entry navigates to SCR-06a detail route.
+        await tester.ensureVisible(find.byKey(const ValueKey<int>(5)));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey<int>(5)));
         await tester.pumpAndSettle();
         expect(openedId, '5');
+      },
+    );
+
+    testWidgets(
+      'fanned photo carousel fans horizontally, updates counter on next/drag, opens detail, and responds to class filters',
+      (WidgetTester tester) async {
+        final List<ScanRecord> fixtures = <ScanRecord>[
+          _makeRecord(
+            id: 5,
+            classId: 'late_blight',
+            createdAt: DateTime.utc(2026, 12, 5, 14, 0),
+            tier: ConfidenceTier.uncertain,
+            score: 0.54,
+          ),
+          _makeRecord(
+            id: 4,
+            classId: 'early_blight',
+            createdAt: DateTime.utc(2026, 12, 5, 12, 0),
+            score: 0.91,
+          ),
+          _makeRecord(
+            id: 3,
+            classId: 'septoria_spot',
+            createdAt: DateTime.utc(2026, 12, 5, 11, 0),
+            score: 0.80,
+          ),
+          _makeRecord(
+            id: 2,
+            classId: 'healthy',
+            createdAt: DateTime.utc(2026, 12, 5, 10, 0),
+            score: 0.95,
+          ),
+          _makeRecord(
+            id: 1,
+            classId: 'early_blight',
+            createdAt: DateTime.utc(2026, 12, 5, 9, 0),
+            score: 0.78,
+          ),
+        ];
+
+        final _MockScanRepository repo = _MockScanRepository();
+        when(() => repo.watchScans(classId: any(named: 'classId')))
+            .thenAnswer((_) => Stream<List<ScanRecord>>.value(fixtures));
+
+        String? openedId;
+        await tester.pumpWidget(
+          _buildHistoryHarness(
+            repository: repo,
+            onGoToScan: () {},
+            onOpenDetail: (String id) => openedId = id,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(HistoryFannedPhotoCarousel), findsOneWidget);
+        expect(find.byType(ListView), findsOneWidget);
+        expect(find.text('Galeri foto scan'), findsOneWidget);
+        expect(find.text('1 / 5'), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Foto berikutnya'));
+        await tester.pumpAndSettle();
+        expect(find.text('2 / 5'), findsOneWidget);
+
+        await tester.drag(
+          find.byKey(const Key('fanned-photo-4')),
+          const Offset(-120, 0),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('3 / 5'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('fanned-photo-3')));
+        await tester.pumpAndSettle();
+        expect(openedId, '3');
+
+        // Return from detail route and filter to early_blight (2 items).
+        tester.state<NavigatorState>(find.byType(Navigator)).pop();
+        await tester.pumpAndSettle();
+
+        final Finder filterList = find.byType(ListView);
+        await tester.ensureVisible(filterList);
+        await tester.tap(
+          find.descendant(
+            of: filterList,
+            matching: find.text('Bercak kering (early blight)'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('1 / 2'), findsOneWidget);
       },
     );
 

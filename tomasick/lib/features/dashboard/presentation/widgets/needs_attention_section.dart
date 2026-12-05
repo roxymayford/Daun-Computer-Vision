@@ -7,6 +7,7 @@ import '../../../../core/detection/localized_class_name.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/overlapping_card_motion.dart';
 import '../../../history/domain/history_formatters.dart';
 import '../../../history/domain/scan_record.dart';
 
@@ -64,25 +65,31 @@ class NeedsAttentionSection extends StatelessWidget {
             if (items.isNotEmpty)
               TextButton(
                 onPressed: onSeeAll,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(AppSpacing.minTouchTarget, 36),
+                ),
                 child: Text(l10n.dashboardAttentionSeeAll),
               ),
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         if (visible.isEmpty)
-          _EmptyAttentionCard(l10n: l10n)
+          OverlappingDeckCard(index: 0, child: _EmptyAttentionCard(l10n: l10n))
         else
           for (int i = 0; i < visible.length; i++) ...<Widget>[
-            _AttentionItemCard(
-              key: visible[i].id == highlightScanId
-                  ? highlightedItemKey
-                  : ValueKey<int>(visible[i].id),
-              scan: visible[i],
-              highlighted: visible[i].id == highlightScanId,
-              l10n: l10n,
-              onTap: () => onOpenDetail(visible[i]),
-              onMarkHandled: () => onMarkHandled(visible[i]),
-              onRescan: onRescan,
+            OverlappingDeckCard(
+              index: i,
+              child: _AttentionItemCard(
+                key: visible[i].id == highlightScanId
+                    ? highlightedItemKey
+                    : ValueKey<int>(visible[i].id),
+                scan: visible[i],
+                highlighted: visible[i].id == highlightScanId,
+                l10n: l10n,
+                onTap: () => onOpenDetail(visible[i]),
+                onMarkHandled: () => onMarkHandled(visible[i]),
+                onRescan: onRescan,
+              ),
             ),
             if (i + 1 < visible.length)
               const SizedBox(height: AppSpacing.cardGap),
@@ -181,7 +188,7 @@ class _AttentionItemCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
@@ -231,7 +238,7 @@ class _AttentionItemCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: <Widget>[
                     Expanded(
@@ -240,6 +247,13 @@ class _AttentionItemCard extends StatelessWidget {
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.primaryContainer,
                           foregroundColor: AppColors.onPrimary,
+                          minimumSize: const Size(
+                            AppSpacing.minTouchTarget,
+                            44,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                          ),
                         ),
                         child: Text(l10n.dashboardMarkHandledButton),
                       ),
@@ -248,6 +262,15 @@ class _AttentionItemCard extends StatelessWidget {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: onRescan,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(
+                            AppSpacing.minTouchTarget,
+                            44,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                          ),
+                        ),
                         child: Text(l10n.dashboardRescanButton),
                       ),
                     ),

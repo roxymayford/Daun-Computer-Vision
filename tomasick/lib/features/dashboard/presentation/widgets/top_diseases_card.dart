@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/l10n/app_localizations.dart';
@@ -29,6 +31,10 @@ class TopDiseasesCard extends StatelessWidget {
     }
 
     final AppLocalizations l10n = AppLocalizations.of(context);
+    int maxCount = 1;
+    for (final DiseaseCount item in diseases) {
+      maxCount = math.max(maxCount, item.count);
+    }
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -52,6 +58,7 @@ class TopDiseasesCard extends StatelessWidget {
             _TopDiseaseRow(
               rank: i + 1,
               item: diseases[i],
+              fraction: (diseases[i].count / maxCount).clamp(0.08, 1.0),
               l10n: l10n,
               onTap: () => onOpenDisease(diseases[i].classId),
             ),
@@ -68,12 +75,14 @@ class _TopDiseaseRow extends StatelessWidget {
   const _TopDiseaseRow({
     required this.rank,
     required this.item,
+    required this.fraction,
     required this.l10n,
     required this.onTap,
   });
 
   final int rank;
   final DiseaseCount item;
+  final double fraction;
   final AppLocalizations l10n;
   final VoidCallback onTap;
 
@@ -108,13 +117,40 @@ class _TopDiseaseRow extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Text(
-                  name,
-                  style: AppTextStyles.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(
+                      name,
+                      style: AppTextStyles.body.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.radiusPill,
+                      ),
+                      child: Container(
+                        height: 6,
+                        color: AppColors.surfaceMuted,
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: fraction,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.tomato,
+                              borderRadius: BorderRadius.circular(
+                                AppSpacing.radiusPill,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),

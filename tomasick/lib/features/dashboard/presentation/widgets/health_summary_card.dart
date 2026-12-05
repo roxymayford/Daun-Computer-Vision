@@ -5,10 +5,14 @@ import '../../../../app/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/overlapping_card_motion.dart';
 import '../../domain/dashboard_summary.dart';
 
-/// Section 1: Lime hero summary card with `fl_chart` donut (`FR-25`, `DESIGN.md`).
-class HealthSummaryCard extends StatelessWidget {
+enum _DonutSliceKind { healthy, sick, empty }
+
+/// Section 1: Botanical dark Bento hero card with interactive `fl_chart` donut
+/// (`FR-25`, `DESIGN.md`).
+class HealthSummaryCard extends StatefulWidget {
   /// Creates a [HealthSummaryCard].
   const HealthSummaryCard({super.key, required this.summary});
 
@@ -16,41 +20,82 @@ class HealthSummaryCard extends StatelessWidget {
   final DashboardSummary summary;
 
   @override
+  State<HealthSummaryCard> createState() => _HealthSummaryCardState();
+}
+
+class _HealthSummaryCardState extends State<HealthSummaryCard> {
+  _DonutSliceKind? _selectedSlice;
+
+  void _toggleSlice(_DonutSliceKind kind) {
+    setState(() {
+      _selectedSlice = _selectedSlice == kind ? null : kind;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final int percent = (summary.healthyRatio * 100).round().clamp(0, 100);
+    final DashboardSummary summary = widget.summary;
     final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
 
-    final List<PieChartSectionData> sections = <PieChartSectionData>[
-      if (summary.healthy > 0)
+    final int healthyPercent = (summary.healthyRatio * 100).round().clamp(
+      0,
+      100,
+    );
+    final int sickPercent = summary.total == 0
+        ? 0
+        : (100 - healthyPercent).clamp(0, 100);
+
+    final bool showSickFocus = _selectedSlice == _DonutSliceKind.sick;
+    final int centerPercent = showSickFocus ? sickPercent : healthyPercent;
+    final String centerLabel = showSickFocus
+        ? l10n.dashboardHealthDonutCenterSick
+        : l10n.dashboardHealthDonutCenterHealthy;
+
+    final List<_DonutSliceKind> sliceKinds = <_DonutSliceKind>[];
+    final List<PieChartSectionData> sections = <PieChartSectionData>[];
+    if (summary.healthy > 0) {
+      sliceKinds.add(_DonutSliceKind.healthy);
+      sections.add(
         PieChartSectionData(
           value: summary.healthy.toDouble(),
-          color: AppColors.onPrimary,
-          radius: 10,
+          color: AppColors.primary,
+          radius: _selectedSlice == _DonutSliceKind.healthy ? 17 : 14,
           showTitle: false,
         ),
-      if (summary.sick > 0)
+      );
+    }
+    if (summary.sick > 0) {
+      sliceKinds.add(_DonutSliceKind.sick);
+      sections.add(
         PieChartSectionData(
           value: summary.sick.toDouble(),
           color: AppColors.tomato,
-          radius: 10,
+          radius: _selectedSlice == _DonutSliceKind.sick ? 17 : 14,
           showTitle: false,
         ),
-      if (summary.total == 0)
+      );
+    }
+    if (summary.total == 0) {
+      sliceKinds.add(_DonutSliceKind.empty);
+      sections.add(
         PieChartSectionData(
           value: 1,
-          color: AppColors.onPrimary.withValues(alpha: 0.16),
-          radius: 10,
+          color: AppColors.bentoDarkSurfaceElevated,
+          radius: 14,
           showTitle: false,
         ),
-    ];
+      );
+    }
+
+    final bool allGood = summary.sick == 0;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.primaryContainer,
+        color: AppColors.bentoDarkSurface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        border: Border.all(color: AppColors.bentoDarkBorder),
         boxShadow: const <BoxShadow>[
           BoxShadow(
             color: AppColors.cardShadow,
@@ -59,123 +104,326 @@ class HealthSummaryCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  l10n.dashboardHealthTitle,
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.onPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.dashboardHealthTotalLabel(summary.total),
-                  style: AppTextStyles.h2.copyWith(color: AppColors.onPrimary),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.dashboardHealthSummary(
-                    summary.healthy,
-                    summary.sick,
-                    summary.total,
-                  ),
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.onPrimary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.md,
-                  runSpacing: AppSpacing.xs,
-                  children: <Widget>[
-                    _DonutLegend(
-                      color: AppColors.onPrimary,
-                      label:
-                          '${l10n.dashboardHealthHealthyLabel}: ${summary.healthy}',
-                    ),
-                    _DonutLegend(
-                      color: AppColors.tomato,
-                      label:
-                          '${l10n.dashboardHealthSickLabel}: ${summary.sick}',
-                    ),
-                  ],
-                ),
-              ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        child: Stack(
+          children: <Widget>[
+            const Positioned(
+              right: AppSpacing.lg,
+              bottom: 0,
+              child: BentoHeroDecorBars(),
             ),
-          ),
-          const SizedBox(width: AppSpacing.lg),
-          Semantics(
-            label: l10n.dashboardHealthDonutSemantic(percent),
-            child: ExcludeSemantics(
-              child: SizedBox(
-                width: 84,
-                height: 84,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: <Widget>[
-                    PieChart(
-                      PieChartData(
-                        startDegreeOffset: -90,
-                        sectionsSpace: summary.healthy > 0 && summary.sick > 0
-                            ? 2
-                            : 0,
-                        centerSpaceRadius: 28,
-                        sections: sections,
-                        pieTouchData: PieTouchData(enabled: false),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.md,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          l10n.dashboardHealthTitle,
+                          style: AppTextStyles.title.copyWith(
+                            color: AppColors.bentoDarkOnSurface,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      duration: disableAnimations
-                          ? Duration.zero
-                          : AppSpacing.transitionDuration,
-                    ),
-                    Text(
-                      '$percent%',
-                      style: AppTextStyles.title.copyWith(
-                        color: AppColors.onPrimary,
-                        fontWeight: FontWeight.w700,
+                      const SizedBox(width: AppSpacing.sm),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: allGood
+                              ? AppColors.primaryContainer
+                              : AppColors.tomatoContainer,
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusPill,
+                          ),
+                        ),
+                        child: Text(
+                          allGood
+                              ? l10n.dashboardHealthStatusGood
+                              : l10n.dashboardHealthStatusWatch,
+                          style: AppTextStyles.caption.copyWith(
+                            color: allGood
+                                ? AppColors.onPrimary
+                                : AppColors.onTomatoContainer,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      Semantics(
+                        label: l10n.dashboardHealthDonutSemantic(
+                          healthyPercent,
+                        ),
+                        child: ExcludeSemantics(
+                          child: SizedBox(
+                            width: 100,
+                            height: 100,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: <Widget>[
+                                const CustomPaint(
+                                  size: Size.square(100),
+                                  painter: _DonutTrackPainter(),
+                                ),
+                                PieChart(
+                                  PieChartData(
+                                    startDegreeOffset: -90,
+                                    sectionsSpace:
+                                        summary.healthy > 0 && summary.sick > 0
+                                        ? 4
+                                        : 0,
+                                    centerSpaceRadius: 31,
+                                    sections: sections,
+                                    pieTouchData: PieTouchData(
+                                      enabled: true,
+                                      touchCallback:
+                                          (
+                                            FlTouchEvent event,
+                                            PieTouchResponse? response,
+                                          ) {
+                                            if (event is! FlTapUpEvent) return;
+                                            final int? index = response
+                                                ?.touchedSection
+                                                ?.touchedSectionIndex;
+                                            if (index == null ||
+                                                index < 0 ||
+                                                index >= sliceKinds.length) {
+                                              if (_selectedSlice != null) {
+                                                setState(
+                                                  () => _selectedSlice = null,
+                                                );
+                                              }
+                                              return;
+                                            }
+                                            final _DonutSliceKind tapped =
+                                                sliceKinds[index];
+                                            if (tapped ==
+                                                _DonutSliceKind.empty) {
+                                              return;
+                                            }
+                                            _toggleSlice(tapped);
+                                          },
+                                    ),
+                                  ),
+                                  duration: disableAnimations
+                                      ? Duration.zero
+                                      : AppSpacing.transitionDuration,
+                                ),
+                                SizedBox(
+                                  width: 56,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          '$centerPercent%',
+                                          style: AppTextStyles.h2.copyWith(
+                                            color: AppColors.bentoDarkOnSurface,
+                                          ),
+                                        ),
+                                      ),
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          centerLabel,
+                                          style: AppTextStyles.caption.copyWith(
+                                            color: AppColors
+                                                .bentoDarkOnSurfaceMuted,
+                                          ),
+                                          maxLines: 1,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: Row(
+                                children: <Widget>[
+                                  const _DarkIconWell(
+                                    icon: Icons.document_scanner_rounded,
+                                    iconColor: AppColors.primaryContainer,
+                                  ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.dashboardHealthTotalLabel(
+                                        summary.total,
+                                      ),
+                                      style: AppTextStyles.title.copyWith(
+                                        color: AppColors.bentoDarkOnSurface,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            _BreakdownActionRow(
+                              icon: Icons.eco_rounded,
+                              iconColor: AppColors.primary,
+                              countText: '${summary.healthy}',
+                              label: l10n.dashboardHealthHealthyLabel,
+                              selected:
+                                  _selectedSlice == _DonutSliceKind.healthy,
+                              onTap: () =>
+                                  _toggleSlice(_DonutSliceKind.healthy),
+                            ),
+                            _BreakdownActionRow(
+                              icon: Icons.warning_amber_rounded,
+                              iconColor: AppColors.tomato,
+                              countText: '${summary.sick}',
+                              label: l10n.dashboardHealthSickLabel,
+                              selected: _selectedSlice == _DonutSliceKind.sick,
+                              onTap: () => _toggleSlice(_DonutSliceKind.sick),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _DonutLegend extends StatelessWidget {
-  const _DonutLegend({required this.color, required this.label});
+class _DonutTrackPainter extends CustomPainter {
+  const _DonutTrackPainter();
 
-  final Color color;
-  final String label;
+  @override
+  void paint(Canvas canvas, Size size) {
+    const double strokeWidth = 14;
+    final Offset center = Offset(size.width / 2, size.height / 2);
+    const double ringRadius = 31 + strokeWidth / 2;
+    final Paint paint = Paint()
+      ..color = AppColors.bentoDarkSurfaceElevated
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth;
+    canvas.drawCircle(center, ringRadius, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _DonutTrackPainter oldDelegate) => false;
+}
+
+class _DarkIconWell extends StatelessWidget {
+  const _DarkIconWell({required this.icon, required this.iconColor});
+
+  final IconData icon;
+  final Color iconColor;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: AppSpacing.xs),
-        Text(
-          label,
-          style: AppTextStyles.caption.copyWith(
-            color: AppColors.onPrimary,
-            fontWeight: FontWeight.w600,
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: const BoxDecoration(
+        color: AppColors.bentoDarkSurfaceElevated,
+        shape: BoxShape.circle,
+      ),
+      alignment: Alignment.center,
+      child: Icon(icon, size: 15, color: iconColor),
+    );
+  }
+}
+
+class _BreakdownActionRow extends StatelessWidget {
+  const _BreakdownActionRow({
+    required this.icon,
+    required this.iconColor,
+    required this.countText,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String countText;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$label: $countText',
+      child: Material(
+        color: selected
+            ? AppColors.bentoDarkSurfaceElevated
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 38),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xs,
+                vertical: 2,
+              ),
+              child: Row(
+                children: <Widget>[
+                  _DarkIconWell(icon: icon, iconColor: iconColor),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    countText,
+                    style: AppTextStyles.title.copyWith(
+                      color: AppColors.bentoDarkOnSurface,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.bentoDarkOnSurfaceMuted,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

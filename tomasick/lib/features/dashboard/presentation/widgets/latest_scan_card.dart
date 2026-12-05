@@ -9,12 +9,13 @@ import '../../../../core/detection/localized_class_name.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/overlapping_card_motion.dart';
 import '../../../disease_info/domain/disease_info.dart';
 import '../../../disease_info/presentation/widgets/severity_badge.dart';
 import '../../../history/domain/history_formatters.dart';
 import '../../../history/domain/scan_record.dart';
 
-/// Section 2: Latest scan card on `SCR-12` Beranda (`FR-25`).
+/// Section 2: Latest scan Bento card on `SCR-12` Beranda (`FR-25`).
 class LatestScanCard extends StatelessWidget {
   /// Creates a [LatestScanCard].
   const LatestScanCard({
@@ -46,96 +47,59 @@ class LatestScanCard extends StatelessWidget {
     final bool isUncertain = scan.tier != ConfidenceTier.confident;
     final bool isHealthy = isHealthyClass(scan.primaryClassId);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Text(l10n.dashboardLatestTitle, style: AppTextStyles.title),
-        const SizedBox(height: AppSpacing.md),
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-            boxShadow: const <BoxShadow>[
-              BoxShadow(
-                color: AppColors.cardShadow,
-                blurRadius: 8,
-                offset: Offset(0, 2),
-              ),
-            ],
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: AppColors.cardShadow,
+            blurRadius: 8,
+            offset: Offset(0, 2),
           ),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-            child: InkWell(
-              onTap: onOpenDetail,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-              child: Semantics(
-                button: true,
-                label: l10n.dashboardLatestOpenSemantic,
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        child: InkWell(
+          onTap: onOpenDetail,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+          child: Semantics(
+            button: true,
+            label: l10n.dashboardLatestOpenSemantic,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Row(
                     children: <Widget>[
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          _LatestThumbnail(path: scan.resolvedThumbPath),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  nameId,
-                                  style: AppTextStyles.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                if (nameCommon != null &&
-                                    nameCommon.isNotEmpty) ...<Widget>[
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    nameCommon,
-                                    style: AppTextStyles.caption,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                                const SizedBox(height: AppSpacing.sm),
-                                Wrap(
-                                  spacing: AppSpacing.sm,
-                                  runSpacing: AppSpacing.xs,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: <Widget>[
-                                    if (isUncertain)
-                                      _UncertainBadge(
-                                        label: l10n.historyStatusUncertain,
-                                      )
-                                    else if (diseaseInfo != null)
-                                      SeverityBadge(
-                                        severity: diseaseInfo!.severity,
-                                        compact: true,
-                                      ),
-                                    Text(
-                                      formatIndonesianDateTime(scan.createdAt),
-                                      style: AppTextStyles.caption,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          const Icon(
-                            Icons.chevron_right_rounded,
+                      Expanded(
+                        child: Text(
+                          l10n.dashboardLatestTitle,
+                          style: AppTextStyles.caption.copyWith(
                             color: AppColors.inkMuted,
+                            fontWeight: FontWeight.w700,
                           ),
-                        ],
+                        ),
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(width: AppSpacing.sm),
                       OutlinedButton(
                         onPressed: onOpenDiseaseInfo,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(
+                            AppSpacing.minTouchTarget,
+                            34,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.xs,
+                          ),
+                          textStyle: AppTextStyles.caption.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         child: Text(
                           isHealthy
                               ? l10n.dashboardLatestCareButton
@@ -144,12 +108,70 @@ class LatestScanCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      _LatestThumbnail(path: scan.resolvedThumbPath),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              nameId,
+                              style: AppTextStyles.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            if (nameCommon != null &&
+                                nameCommon.isNotEmpty) ...<Widget>[
+                              const SizedBox(height: 1),
+                              Text(
+                                nameCommon,
+                                style: AppTextStyles.caption,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                            const SizedBox(height: AppSpacing.xs),
+                            Wrap(
+                              spacing: AppSpacing.sm,
+                              runSpacing: AppSpacing.xs,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: <Widget>[
+                                if (isUncertain)
+                                  _UncertainBadge(
+                                    label: l10n.historyStatusUncertain,
+                                  )
+                                else if (diseaseInfo != null)
+                                  SeverityBadge(
+                                    severity: diseaseInfo!.severity,
+                                    compact: true,
+                                  ),
+                                Text(
+                                  formatIndonesianDateTime(scan.createdAt),
+                                  style: AppTextStyles.caption,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      const BentoActionBadge(
+                        backgroundColor: AppColors.surfaceMuted,
+                        iconColor: AppColors.ink,
+                        size: 28,
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -164,13 +186,13 @@ class _LatestThumbnail extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
       child: Container(
-        width: 64,
-        height: 64,
+        width: 56,
+        height: 56,
         color: AppColors.surfaceMuted,
         child: Image.file(
           File(path),
-          width: 64,
-          height: 64,
+          width: 56,
+          height: 56,
           fit: BoxFit.cover,
           errorBuilder: (_, _, _) => const Center(
             child: Icon(Icons.eco_rounded, color: AppColors.inkMuted, size: 26),

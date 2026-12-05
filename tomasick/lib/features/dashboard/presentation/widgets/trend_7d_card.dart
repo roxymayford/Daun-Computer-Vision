@@ -10,8 +10,10 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../history/domain/history_formatters.dart';
 import '../../domain/daily_trend.dart';
 
-/// Section 4: 7-day healthy vs needs-attention bar chart (`FR-27`).
-class Trend7dCard extends StatelessWidget {
+enum _TrendMode { all, healthy, sick }
+
+/// Section 4: Modern 7-day pill bar chart with floating active indicator (`FR-27`).
+class Trend7dCard extends StatefulWidget {
   /// Creates a [Trend7dCard].
   const Trend7dCard({super.key, required this.trend7d});
 
@@ -19,20 +21,76 @@ class Trend7dCard extends StatelessWidget {
   final List<DailyTrend> trend7d;
 
   @override
+  State<Trend7dCard> createState() => _Trend7dCardState();
+}
+
+class _Trend7dCardState extends State<Trend7dCard> {
+  late int _selectedIndex;
+  _TrendMode _mode = _TrendMode.all;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = _defaultSelectedIndex(widget.trend7d, _mode);
+  }
+
+  @override
+  void didUpdateWidget(covariant Trend7dCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.trend7d.isEmpty) {
+      _selectedIndex = 0;
+    } else if (_selectedIndex >= widget.trend7d.length) {
+      _selectedIndex = widget.trend7d.length - 1;
+    }
+  }
+
+  int _defaultSelectedIndex(List<DailyTrend> items, _TrendMode mode) {
+    if (items.isEmpty) return 0;
+    int bestIndex = items.length - 1;
+    int bestValue = -1;
+    for (int i = 0; i < items.length; i++) {
+      final int value = _valueFor(items[i], mode);
+      if (value > 0 && value >= bestValue) {
+        bestValue = value;
+        bestIndex = i;
+      }
+    }
+    return bestIndex;
+  }
+
+  int _valueFor(DailyTrend day, _TrendMode mode) {
+    return switch (mode) {
+      _TrendMode.all => day.healthyCount + day.sickCount,
+      _TrendMode.healthy => day.healthyCount,
+      _TrendMode.sick => day.sickCount,
+    };
+  }
+
+  @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final List<DailyTrend> trend = widget.trend7d;
 
-    int maxCount = 0;
     int totalHealthy = 0;
     int totalSick = 0;
-    for (final DailyTrend day in trend7d) {
+    int modeTotal = 0;
+    int maxVal = 0;
+    for (final DailyTrend day in trend) {
       totalHealthy += day.healthyCount;
       totalSick += day.sickCount;
-      maxCount = math.max(maxCount, math.max(day.healthyCount, day.sickCount));
+      final int v = _valueFor(day, _mode);
+      modeTotal += v;
+      maxVal = math.max(maxVal, v);
     }
-    final double maxY = math.max(4, maxCount + 1).toDouble();
-    final double yInterval = math.max(1, (maxY / 2).ceil()).toDouble();
+
+    final int safeSelectedIndex = trend.isEmpty
+        ? 0
+        : _selectedIndex.clamp(0, trend.length - 1);
+    final double maxY = math
+        .max(4, maxVal + math.max(2, (maxVal * 0.35).ceil()))
+        .toDouble();
+    final double yInterval = math.max(1, (maxY / 3).ceil()).toDouble();
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -50,35 +108,78 @@ class Trend7dCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(l10n.dashboardTrendTitle, style: AppTextStyles.title),
-          const SizedBox(height: AppSpacing.xs),
-          Text(l10n.dashboardTrendSubtitle, style: AppTextStyles.caption),
-          const SizedBox(height: AppSpacing.md),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              _TrendLegend(
-                color: AppColors.primary,
-                label: l10n.dashboardHealthHealthyLabel,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(l10n.dashboardTrendTitle, style: AppTextStyles.title),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.dashboardTrendSubtitle,
+                      style: AppTextStyles.caption,
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(width: AppSpacing.lg),
-              _TrendLegend(
-                color: AppColors.tomato,
-                label: l10n.dashboardHealthSickLabel,
+              const SizedBox(width: AppSpacing.md),
+              Text(
+                '$modeTotal',
+                key: const Key('trend-mode-total'),
+                style: AppTextStyles.h1,
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: <Widget>[
+              _ModeFilterChip(
+                label: l10n.dashboardTrendFilterAll,
+                selected: _mode == _TrendMode.all,
+                selectedColor: AppColors.ink,
+                selectedForeground: AppColors.surface,
+                disableAnimations: disableAnimations,
+                onTap: () => setState(() {
+                  _mode = _TrendMode.all;
+                }),
+              ),
+              _ModeFilterChip(
+                label: l10n.dashboardHealthHealthyLabel,
+                selected: _mode == _TrendMode.healthy,
+                selectedColor: AppColors.primary,
+                selectedForeground: AppColors.onPrimary,
+                disableAnimations: disableAnimations,
+                onTap: () => setState(() {
+                  _mode = _TrendMode.healthy;
+                }),
+              ),
+              _ModeFilterChip(
+                label: l10n.dashboardHealthSickLabel,
+                selected: _mode == _TrendMode.sick,
+                selectedColor: AppColors.tomatoContainer,
+                selectedForeground: AppColors.onTomatoContainer,
+                disableAnimations: disableAnimations,
+                onTap: () => setState(() {
+                  _mode = _TrendMode.sick;
+                }),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
           Semantics(
             label: l10n.dashboardTrendSemantic(totalHealthy, totalSick),
             child: ExcludeSemantics(
               child: SizedBox(
-                height: 156,
+                height: 186,
                 child: BarChart(
                   BarChartData(
                     minY: 0,
                     maxY: maxY,
                     alignment: BarChartAlignment.spaceAround,
-                    barTouchData: BarTouchData(enabled: false),
                     borderData: FlBorderData(show: false),
                     gridData: FlGridData(
                       show: true,
@@ -87,6 +188,58 @@ class Trend7dCard extends StatelessWidget {
                       getDrawingHorizontalLine: (_) => const FlLine(
                         color: AppColors.divider,
                         strokeWidth: 1,
+                        dashArray: <int>[4, 4],
+                      ),
+                    ),
+                    barTouchData: BarTouchData(
+                      enabled: true,
+                      handleBuiltInTouches: false,
+                      allowTouchBarBackDraw: true,
+                      touchCallback:
+                          (FlTouchEvent event, BarTouchResponse? response) {
+                            if (event is! FlTapUpEvent) return;
+                            final int? touched =
+                                response?.spot?.touchedBarGroupIndex;
+                            if (touched != null &&
+                                touched >= 0 &&
+                                touched < trend.length &&
+                                touched != _selectedIndex) {
+                              setState(() => _selectedIndex = touched);
+                            }
+                          },
+                      touchTooltipData: BarTouchTooltipData(
+                        getTooltipColor: (_) => _mode == _TrendMode.sick
+                            ? AppColors.tomatoContainer
+                            : AppColors.primaryContainer,
+                        tooltipBorderRadius: BorderRadius.circular(
+                          AppSpacing.radiusPill,
+                        ),
+                        tooltipPadding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.xs,
+                        ),
+                        tooltipMargin: AppSpacing.sm,
+                        fitInsideHorizontally: true,
+                        fitInsideVertically: true,
+                        getTooltipItem:
+                            (
+                              BarChartGroupData group,
+                              int groupIndex,
+                              BarChartRodData rod,
+                              int rodIndex,
+                            ) {
+                              final int count = rod.toY.round();
+                              final Color fg = _mode == _TrendMode.sick
+                                  ? AppColors.onTomatoContainer
+                                  : AppColors.onPrimary;
+                              return BarTooltipItem(
+                                l10n.dashboardTrendTooltipCount(count),
+                                AppTextStyles.caption.copyWith(
+                                  color: fg,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              );
+                            },
                       ),
                     ),
                     titlesData: FlTitlesData(
@@ -119,20 +272,28 @@ class Trend7dCard extends StatelessWidget {
                       bottomTitles: AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
-                          reservedSize: 26,
+                          reservedSize: 28,
                           getTitlesWidget: (double value, TitleMeta meta) {
                             final int index = value.toInt();
-                            if (index < 0 || index >= trend7d.length) {
+                            if (index < 0 || index >= trend.length) {
                               return const SizedBox.shrink();
                             }
+                            final bool isSelected = index == safeSelectedIndex;
                             return SideTitleWidget(
                               meta: meta,
-                              space: 6,
+                              space: 8,
                               child: Text(
                                 formatIndonesianShortWeekday(
-                                  trend7d[index].localDate,
+                                  trend[index].localDate,
                                 ),
-                                style: AppTextStyles.caption,
+                                style: AppTextStyles.caption.copyWith(
+                                  color: isSelected
+                                      ? AppColors.ink
+                                      : AppColors.inkMuted,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
                               ),
                             );
                           },
@@ -140,28 +301,12 @@ class Trend7dCard extends StatelessWidget {
                       ),
                     ),
                     barGroups: <BarChartGroupData>[
-                      for (int i = 0; i < trend7d.length; i++)
-                        BarChartGroupData(
-                          x: i,
-                          barsSpace: 4,
-                          barRods: <BarChartRodData>[
-                            BarChartRodData(
-                              toY: trend7d[i].healthyCount.toDouble(),
-                              color: AppColors.primary,
-                              width: 8,
-                              borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(4),
-                              ),
-                            ),
-                            BarChartRodData(
-                              toY: trend7d[i].sickCount.toDouble(),
-                              color: AppColors.tomato,
-                              width: 8,
-                              borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(4),
-                              ),
-                            ),
-                          ],
+                      for (int i = 0; i < trend.length; i++)
+                        _buildGroup(
+                          index: i,
+                          day: trend[i],
+                          maxY: maxY,
+                          isSelected: i == safeSelectedIndex,
                         ),
                     ],
                   ),
@@ -172,34 +317,212 @@ class Trend7dCard extends StatelessWidget {
               ),
             ),
           ),
+          if (trend.isNotEmpty) ...<Widget>[
+            const SizedBox(height: AppSpacing.md),
+            _DayBreakdownPill(
+              l10n: l10n,
+              day: trend[safeSelectedIndex],
+              mode: _mode,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  BarChartGroupData _buildGroup({
+    required int index,
+    required DailyTrend day,
+    required double maxY,
+    required bool isSelected,
+  }) {
+    final int value = _valueFor(day, _mode);
+    final double toY = value.toDouble();
+
+    Color barColor;
+    List<BarChartRodStackItem> stackItems = const <BarChartRodStackItem>[];
+
+    if (!isSelected) {
+      barColor = AppColors.barInactive;
+    } else if (_mode == _TrendMode.healthy) {
+      barColor = AppColors.primary;
+    } else if (_mode == _TrendMode.sick) {
+      barColor = AppColors.tomato;
+    } else {
+      if (day.healthyCount > 0 && day.sickCount > 0) {
+        barColor = AppColors.primary;
+        stackItems = <BarChartRodStackItem>[
+          BarChartRodStackItem(
+            0,
+            day.healthyCount.toDouble(),
+            AppColors.primary,
+          ),
+          BarChartRodStackItem(
+            day.healthyCount.toDouble(),
+            toY,
+            AppColors.tomato,
+          ),
+        ];
+      } else if (day.sickCount > 0) {
+        barColor = AppColors.tomato;
+      } else {
+        barColor = AppColors.primary;
+      }
+    }
+
+    return BarChartGroupData(
+      x: index,
+      showingTooltipIndicators: isSelected ? const <int>[0] : const <int>[],
+      barRods: <BarChartRodData>[
+        BarChartRodData(
+          toY: toY,
+          width: 24,
+          color: barColor,
+          rodStackItems: stackItems,
+          borderRadius: BorderRadius.circular(AppSpacing.md),
+          backDrawRodData: BackgroundBarChartRodData(
+            show: true,
+            fromY: 0,
+            toY: maxY,
+            color: AppColors.barTrack,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ModeFilterChip extends StatelessWidget {
+  const _ModeFilterChip({
+    required this.label,
+    required this.selected,
+    required this.selectedColor,
+    required this.selectedForeground,
+    required this.disableAnimations,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final Color selectedColor;
+  final Color selectedForeground;
+  final bool disableAnimations;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          child: SizedBox(
+            height: AppSpacing.minTouchTarget,
+            child: Center(
+              widthFactor: 1,
+              child: AnimatedContainer(
+                duration: disableAnimations
+                    ? Duration.zero
+                    : AppSpacing.transitionDuration,
+                curve: Curves.easeOut,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.xs + 2,
+                ),
+                decoration: BoxDecoration(
+                  color: selected ? selectedColor : AppColors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                ),
+                child: Text(
+                  label,
+                  style: AppTextStyles.caption.copyWith(
+                    color: selected ? selectedForeground : AppColors.inkMuted,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DayBreakdownPill extends StatelessWidget {
+  const _DayBreakdownPill({
+    required this.l10n,
+    required this.day,
+    required this.mode,
+  });
+
+  final AppLocalizations l10n;
+  final DailyTrend day;
+  final _TrendMode mode;
+
+  @override
+  Widget build(BuildContext context) {
+    final String dayLabel = formatIndonesianShortWeekday(day.localDate);
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              l10n.dashboardTrendDayBreakdown(
+                dayLabel,
+                day.healthyCount,
+                day.sickCount,
+              ),
+              style: AppTextStyles.caption.copyWith(
+                color: AppColors.ink,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          if (mode != _TrendMode.sick) ...<Widget>[
+            const _LegendDot(color: AppColors.primary),
+            const SizedBox(width: AppSpacing.xs),
+            Text(
+              l10n.dashboardHealthHealthyLabel,
+              style: AppTextStyles.caption,
+            ),
+          ],
+          if (mode == _TrendMode.all) const SizedBox(width: AppSpacing.sm),
+          if (mode != _TrendMode.healthy) ...<Widget>[
+            const _LegendDot(color: AppColors.tomato),
+            const SizedBox(width: AppSpacing.xs),
+            Text(l10n.dashboardHealthSickLabel, style: AppTextStyles.caption),
+          ],
         ],
       ),
     );
   }
 }
 
-class _TrendLegend extends StatelessWidget {
-  const _TrendLegend({required this.color, required this.label});
+class _LegendDot extends StatelessWidget {
+  const _LegendDot({required this.color});
 
   final Color color;
-  final String label;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.xs),
-        Text(label, style: AppTextStyles.caption),
-      ],
+    return Container(
+      width: 8,
+      height: 8,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

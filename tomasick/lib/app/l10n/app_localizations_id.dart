@@ -1090,4 +1090,54 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get weatherOpenLocationSettings => 'Aktifkan lokasi';
+
+  @override
+  String get dashboardHealthStatusGood => 'Kondisi terjaga';
+
+  @override
+  String get dashboardHealthStatusWatch => 'Perlu dipantau';
+
+  @override
+  String get dashboardHealthDonutCenterHealthy => 'Daun sehat';
+
+  @override
+  String get dashboardHealthDonutCenterSick => 'Perlu dicek';
+
+  @override
+  String get dashboardBentoHealthySubtitle => 'Hasil sehat';
+
+  @override
+  String get dashboardBentoAttentionSubtitle => 'Risiko tinggi';
+
+  @override
+  String get dashboardTrendFilterAll => 'Semua';
+
+  @override
+  String dashboardTrendTooltipCount(int count) {
+    return '$count scan';
+  }
+
+  @override
+  String dashboardTrendDayBreakdown(String day, int healthy, int sick) {
+    return '$day: $healthy sehat, $sick perlu dicek';
+  }
+
+  @override
+  String get historyGalleryTitle => 'Galeri foto scan';
+
+  @override
+  String historyGalleryPosition(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String get historyGalleryPrevSemantic => 'Foto sebelumnya';
+
+  @override
+  String get historyGalleryNextSemantic => 'Foto berikutnya';
+
+  @override
+  String historyGalleryOpenDetailSemantic(String className) {
+    return 'Buka detail foto $className';
+  }
 }

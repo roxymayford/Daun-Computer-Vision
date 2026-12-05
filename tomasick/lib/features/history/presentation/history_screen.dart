@@ -13,6 +13,7 @@ import '../../../../core/errors/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/overlapping_card_motion.dart';
 import '../../locations/domain/location_tag.dart';
 import '../../locations/presentation/location_providers.dart';
 import '../../reminders/presentation/reminder_providers.dart';
@@ -23,6 +24,7 @@ import 'history_providers.dart';
 import 'widgets/history_delete_dialogs.dart';
 import 'widgets/history_empty_state.dart';
 import 'widgets/history_entry_card.dart';
+import 'widgets/history_fanned_photo_carousel.dart';
 import 'widgets/history_summary_hero_card.dart';
 
 /// `SCR-06`: Local scan history tab (`FR-17`, `FR-18`, `TC-18`, `DESIGN.md` §5).
@@ -95,13 +97,14 @@ class HistoryScreen extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: CustomScrollView(
+        scrollCacheExtent: const ScrollCacheExtent.pixels(400),
         slivers: <Widget>[
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.screenPadding,
-              AppSpacing.xl,
+              AppSpacing.xs,
               AppSpacing.screenPadding,
-              AppSpacing.lg,
+              AppSpacing.sm,
             ),
             sliver: SliverToBoxAdapter(
               child: Row(
@@ -203,55 +206,99 @@ class HistoryScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          HistorySummaryHeroCard(stats: stats, l10n: l10n),
-                          const SizedBox(height: AppSpacing.cardGap),
-                          Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: _StatCard(
-                                  icon: Icons.fact_check_outlined,
-                                  iconBg: AppColors.primaryContainer,
-                                  iconFg: AppColors.onPrimary,
-                                  label: l10n.historyStatTotalLabel,
-                                  value: stats.totalScans.toString(),
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.cardGap),
-                              Expanded(
-                                child: _StatCard(
-                                  icon: Icons.health_and_safety_outlined,
-                                  iconBg: stats.needsAttentionCount > 0
-                                      ? AppColors.tomatoContainer
-                                      : AppColors.surfaceMuted,
-                                  iconFg: stats.needsAttentionCount > 0
-                                      ? AppColors.onTomatoContainer
-                                      : AppColors.inkMuted,
-                                  label: l10n.historyStatAttentionLabel,
-                                  value: stats.needsAttentionCount.toString(),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          Row(
-                            children: <Widget>[
-                              const Icon(
-                                Icons.sd_storage_outlined,
-                                size: 18,
-                                color: AppColors.inkMuted,
-                              ),
-                              const SizedBox(width: AppSpacing.sm),
-                              Expanded(
-                                child: Text(
-                                  l10n.historyStorageLabel(
-                                    formatStorageBytes(stats.totalBytes),
+                          IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                Expanded(
+                                  flex: 6,
+                                  child: OverlappingDeckCard(
+                                    index: 0,
+                                    child: HistorySummaryHeroCard(
+                                      stats: stats,
+                                      l10n: l10n,
+                                      storageLabel: l10n.historyStorageLabel(
+                                        formatStorageBytes(stats.totalBytes),
+                                      ),
+                                    ),
                                   ),
-                                  style: AppTextStyles.caption,
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  flex: 4,
+                                  child: OverlappingDeckCard(
+                                    index: 1,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: <Widget>[
+                                        Expanded(
+                                          child: _StatCard(
+                                            backgroundColor:
+                                                AppColors.primaryContainer,
+                                            foregroundColor:
+                                                AppColors.onPrimary,
+                                            labelColor: AppColors.onPrimary,
+                                            badgeBackground: AppColors.ink,
+                                            badgeForeground: AppColors.surface,
+                                            badgeIcon:
+                                                Icons.fact_check_outlined,
+                                            label: l10n.historyStatTotalLabel,
+                                            value: stats.totalScans.toString(),
+                                            selected: false,
+                                            onTap: null,
+                                          ),
+                                        ),
+                                        const SizedBox(height: AppSpacing.sm),
+                                        Expanded(
+                                          child: _StatCard(
+                                            backgroundColor: AppColors.surface,
+                                            foregroundColor: AppColors.ink,
+                                            labelColor: AppColors.inkMuted,
+                                            badgeBackground:
+                                                stats.needsAttentionCount > 0
+                                                ? AppColors.tomato
+                                                : AppColors.surfaceMuted,
+                                            badgeForeground:
+                                                stats.needsAttentionCount > 0
+                                                ? AppColors.surface
+                                                : AppColors.inkMuted,
+                                            badgeIcon: Icons.north_east_rounded,
+                                            label:
+                                                l10n.historyStatAttentionLabel,
+                                            value: stats.needsAttentionCount
+                                                .toString(),
+                                            selected:
+                                                activeFilter.needsAttentionOnly,
+                                            onTap: () => ref
+                                                .read(
+                                                  historyFilterProvider
+                                                      .notifier,
+                                                )
+                                                .toggleNeedsAttention(),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (filteredScans.isNotEmpty) ...<Widget>[
+                            const SizedBox(height: AppSpacing.sm),
+                            OverlappingDeckCard(
+                              index: 2,
+                              child: HistoryFannedPhotoCarousel(
+                                scans: filteredScans,
+                                l10n: l10n,
+                                onOpenScan: (ScanRecord scan) => context.push(
+                                  AppRoutes.historyDetail(scan.id),
                                 ),
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.md),
+                            ),
+                          ],
+                          const SizedBox(height: AppSpacing.sm),
                         ],
                       ),
                     ),
@@ -283,7 +330,7 @@ class HistoryScreen extends ConsumerWidget {
                     ),
                   ),
                   const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.lg),
+                    child: SizedBox(height: AppSpacing.sm),
                   ),
                   if (filteredScans.isEmpty && activeFilter.hasActiveFilter)
                     SliverPadding(
@@ -321,15 +368,18 @@ class HistoryScreen extends ConsumerWidget {
                             padding: EdgeInsets.only(
                               bottom: index == filteredScans.length - 1
                                   ? 0
-                                  : AppSpacing.cardGap,
+                                  : AppSpacing.sm,
                             ),
-                            child: HistoryEntryCard(
-                              key: ValueKey<int>(scan.id),
-                              scan: scan,
-                              locationName: locName,
-                              l10n: l10n,
-                              onTap: () => context.push(
-                                AppRoutes.historyDetail(scan.id),
+                            child: OverlappingDeckCard(
+                              index: index,
+                              child: HistoryEntryCard(
+                                key: ValueKey<int>(scan.id),
+                                scan: scan,
+                                locationName: locName,
+                                l10n: l10n,
+                                onTap: () => context.push(
+                                  AppRoutes.historyDetail(scan.id),
+                                ),
                               ),
                             ),
                           );
@@ -416,26 +466,79 @@ class _HeaderCircleButton extends StatelessWidget {
 
 class _StatCard extends StatelessWidget {
   const _StatCard({
-    required this.icon,
-    required this.iconBg,
-    required this.iconFg,
+    required this.backgroundColor,
+    required this.foregroundColor,
+    required this.labelColor,
+    required this.badgeBackground,
+    required this.badgeForeground,
+    required this.badgeIcon,
     required this.label,
     required this.value,
+    required this.selected,
+    required this.onTap,
   });
 
-  final IconData icon;
-  final Color iconBg;
-  final Color iconFg;
+  final Color backgroundColor;
+  final Color foregroundColor;
+  final Color labelColor;
+  final Color badgeBackground;
+  final Color badgeForeground;
+  final IconData badgeIcon;
   final String label;
   final String value;
+  final bool selected;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final Widget content = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    label,
+                    style: AppTextStyles.caption.copyWith(
+                      color: labelColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                BentoActionBadge(
+                  backgroundColor: badgeBackground,
+                  iconColor: badgeForeground,
+                  icon: badgeIcon,
+                  size: 22,
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(
+              value,
+              style: AppTextStyles.h2.copyWith(color: foregroundColor),
+            ),
+          ],
+        ),
+      ),
+    );
+
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        border: selected ? Border.all(color: AppColors.tomato, width: 2) : null,
         boxShadow: const <BoxShadow>[
           BoxShadow(
             color: AppColors.cardShadow,
@@ -444,21 +547,22 @@ class _StatCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-            child: Icon(icon, size: 18, color: iconFg),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(value, style: AppTextStyles.numberL),
-          const SizedBox(height: AppSpacing.xs),
-          Text(label, style: AppTextStyles.caption),
-        ],
-      ),
+      child: onTap == null
+          ? content
+          : Semantics(
+              button: true,
+              selected: selected,
+              label: '$label: $value',
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+                child: InkWell(
+                  onTap: onTap,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+                  child: content,
+                ),
+              ),
+            ),
     );
   }
 }

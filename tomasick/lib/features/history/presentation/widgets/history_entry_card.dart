@@ -9,10 +9,12 @@ import '../../../../core/detection/localized_class_name.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/overlapping_card_motion.dart';
 import '../../domain/history_formatters.dart';
 import '../../domain/scan_record.dart';
 
-/// List card representing one persisted tomato leaf scan (`DESIGN.md` §4, `FR-17`).
+/// Bento list card representing one persisted tomato leaf scan
+/// (`DESIGN.md` §4, `FR-17`).
 class HistoryEntryCard extends StatelessWidget {
   /// Creates a [HistoryEntryCard].
   const HistoryEntryCard({
@@ -65,10 +67,13 @@ class HistoryEntryCard extends StatelessWidget {
               minHeight: AppSpacing.minTouchTarget,
             ),
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm + 2,
+              ),
               child: Row(
                 children: <Widget>[
-                  _ScanThumbnail(path: scan.resolvedThumbPath),
+                  _ScanThumbnail(path: scan.resolvedThumbPath, status: status),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
@@ -110,16 +115,17 @@ class HistoryEntryCard extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
-                          '$percent% • $timestamp',
+                          '$percent% · $timestamp',
                           style: AppTextStyles.caption,
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.inkMuted,
+                  const BentoActionBadge(
+                    backgroundColor: AppColors.surfaceMuted,
+                    iconColor: AppColors.ink,
+                    size: 28,
                   ),
                 ],
               ),
@@ -132,27 +138,54 @@ class HistoryEntryCard extends StatelessWidget {
 }
 
 class _ScanThumbnail extends StatelessWidget {
-  const _ScanThumbnail({required this.path});
+  const _ScanThumbnail({required this.path, required this.status});
 
   final String path;
+  final _EntryStatusVisual status;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
-      child: Container(
-        width: 64,
-        height: 64,
-        color: AppColors.surfaceMuted,
-        child: Image.file(
-          File(path),
-          width: 64,
-          height: 64,
-          fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => const Center(
-            child: Icon(Icons.eco_rounded, color: AppColors.inkMuted, size: 26),
+    return SizedBox(
+      width: 60,
+      height: 60,
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
+            child: Container(
+              color: AppColors.surfaceMuted,
+              child: Image.file(
+                File(path),
+                width: 60,
+                height: 60,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const Center(
+                  child: Icon(
+                    Icons.eco_rounded,
+                    color: AppColors.inkMuted,
+                    size: 26,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
+          Positioned(
+            right: AppSpacing.xs,
+            bottom: AppSpacing.xs,
+            child: Container(
+              width: 18,
+              height: 18,
+              decoration: BoxDecoration(
+                color: status.background,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.surface, width: 1.5),
+              ),
+              alignment: Alignment.center,
+              child: Icon(status.icon, size: 11, color: status.foreground),
+            ),
+          ),
+        ],
       ),
     );
   }

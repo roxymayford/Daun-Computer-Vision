@@ -51,7 +51,6 @@ class _TomatoMarkPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    // Oblate tomato fruit outline.
     final Rect bodyRect = Rect.fromCenter(
       center: Offset(w * 0.50, h * 0.62),
       width: w * 0.72,
@@ -59,7 +58,6 @@ class _TomatoMarkPainter extends CustomPainter {
     );
     canvas.drawOval(bodyRect, stroke);
 
-    // Stem and five-point calyx.
     canvas.drawLine(
       Offset(w * 0.50, h * 0.16),
       Offset(w * 0.50, h * 0.34),
@@ -76,7 +74,6 @@ class _TomatoMarkPainter extends CustomPainter {
       stroke,
     );
 
-    // Small leaflet beside stem.
     final Path leaflet = Path()
       ..moveTo(w * 0.52, h * 0.22)
       ..quadraticBezierTo(w * 0.78, h * 0.08, w * 0.84, h * 0.22)
@@ -90,13 +87,87 @@ class _TomatoMarkPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-/// Slide 1 hero showing only tomato plant, leaves, fruits, and staggered callouts.
+class _PhotoHeroBackdrop extends StatelessWidget {
+  const _PhotoHeroBackdrop({
+    required this.assetPath,
+    required this.bottomClearance,
+  });
+
+  final String assetPath;
+  final double bottomClearance;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        ExcludeSemantics(
+          child: Image.asset(
+            assetPath,
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+            filterQuality: FilterQuality.medium,
+          ),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 88,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[
+                    AppColors.background,
+                    AppColors.background.withAlpha(0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 32 + bottomClearance,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[
+                    Colors.transparent,
+                    AppColors.cameraBackdrop.withAlpha(96),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Slide 1 hero showing a real tomato plant photograph and staggered callout chips.
 class TomatoSlide1Hero extends StatefulWidget {
   /// Creates [TomatoSlide1Hero].
-  const TomatoSlide1Hero({super.key, required this.l10n});
+  const TomatoSlide1Hero({
+    super.key,
+    required this.l10n,
+    this.bottomClearance = 96,
+  });
 
   /// Localized callout strings.
   final AppLocalizations l10n;
+
+  /// Bottom space reserved for the floating onboarding CTA bar.
+  final double bottomClearance;
 
   @override
   State<TomatoSlide1Hero> createState() => _TomatoSlide1HeroState();
@@ -104,6 +175,8 @@ class TomatoSlide1Hero extends StatefulWidget {
 
 class _TomatoSlide1HeroState extends State<TomatoSlide1Hero>
     with SingleTickerProviderStateMixin {
+  static const String _heroAsset = 'assets/images/onboarding_hero_1.jpg';
+
   late final AnimationController _controller;
 
   @override
@@ -144,48 +217,36 @@ class _TomatoSlide1HeroState extends State<TomatoSlide1Hero>
     final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
     final AppLocalizations l10n = widget.l10n;
 
-    return Container(
-      height: 292,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: AppColors.cardShadow,
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
+    return ClipRect(
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final double w = constraints.maxWidth;
           final double h = constraints.maxHeight;
+          final double availableH = math.max(180, h - widget.bottomClearance);
 
           final List<_CalloutSpec> callouts = <_CalloutSpec>[
             _CalloutSpec(
               label: l10n.onboardingCalloutHealthy,
               dotColor: AppColors.primary,
-              chipOffset: Offset(w * 0.06, h * 0.14),
-              targetPoint: Offset(w * 0.38, h * 0.36),
-              angleRad: -0.07,
+              chipOffset: Offset(w * 0.06, availableH * 0.14),
+              targetPoint: Offset(w * 0.46, availableH * 0.56),
+              angleRad: -0.06,
               progress: disableAnimations ? null : _calloutProgress(0),
             ),
             _CalloutSpec(
               label: l10n.onboardingCalloutEarlyBlight,
               dotColor: AppColors.amber,
-              chipOffset: Offset(w * 0.44, h * 0.25),
-              targetPoint: Offset(w * 0.62, h * 0.50),
-              angleRad: 0.06,
+              chipOffset: Offset(w * 0.45, availableH * 0.24),
+              targetPoint: Offset(w * 0.62, availableH * 0.62),
+              angleRad: 0.05,
               progress: disableAnimations ? null : _calloutProgress(1),
             ),
             _CalloutSpec(
               label: l10n.onboardingCalloutLateBlight,
               dotColor: AppColors.tomato,
-              chipOffset: Offset(w * 0.07, h * 0.47),
-              targetPoint: Offset(w * 0.34, h * 0.61),
-              angleRad: -0.05,
+              chipOffset: Offset(w * 0.08, availableH * 0.46),
+              targetPoint: Offset(w * 0.36, availableH * 0.78),
+              angleRad: -0.04,
               progress: disableAnimations ? null : _calloutProgress(2),
             ),
           ];
@@ -193,11 +254,15 @@ class _TomatoSlide1HeroState extends State<TomatoSlide1Hero>
           return Stack(
             fit: StackFit.expand,
             children: <Widget>[
+              _PhotoHeroBackdrop(
+                assetPath: _heroAsset,
+                bottomClearance: widget.bottomClearance,
+              ),
               RepaintBoundary(
                 child: CustomPaint(
-                  painter: _TomatoPlantCutoutPainter(
+                  painter: _PhotoCalloutLeaderPainter(
                     callouts: callouts,
-                    drawFloatingLeaves: true,
+                    containerWidth: w,
                   ),
                 ),
               ),
@@ -255,8 +320,8 @@ class _AnimatedCalloutChip extends StatelessWidget {
             boxShadow: const <BoxShadow>[
               BoxShadow(
                 color: AppColors.navShadow,
-                blurRadius: 10,
-                offset: Offset(0, 3),
+                blurRadius: 12,
+                offset: Offset(0, 4),
               ),
             ],
           ),
@@ -313,300 +378,127 @@ class _AnimatedCalloutChip extends StatelessWidget {
   }
 }
 
-class _TomatoPlantCutoutPainter extends CustomPainter {
-  const _TomatoPlantCutoutPainter({
+class _PhotoCalloutLeaderPainter extends CustomPainter {
+  const _PhotoCalloutLeaderPainter({
     required this.callouts,
-    required this.drawFloatingLeaves,
+    required this.containerWidth,
   });
 
   final List<_CalloutSpec> callouts;
-  final bool drawFloatingLeaves;
+  final double containerWidth;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double w = size.width;
-    final double h = size.height;
-
-    // Soft organic lime halo behind tomato plant.
     final Paint haloPaint = Paint()
-      ..color = AppColors.primaryContainer.withAlpha(110)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(w * 0.56, h * 0.68), h * 0.42, haloPaint);
-
-    // Floating serrated tomato leaves at upper right corner (DESIGN.md §2.1).
-    if (drawFloatingLeaves) {
-      _drawTomatoLeaf(
-        canvas,
-        center: Offset(w * 0.84, h * 0.14),
-        length: 44,
-        angleRad: 0.45,
-        fillColor: AppColors.primaryContainer,
-        veinColor: AppColors.onPrimary.withAlpha(110),
-      );
-      _drawTomatoLeaf(
-        canvas,
-        center: Offset(w * 0.92, h * 0.27),
-        length: 34,
-        angleRad: 0.92,
-        fillColor: AppColors.primary.withAlpha(200),
-        veinColor: AppColors.onPrimary.withAlpha(120),
-      );
-      _drawTomatoLeaf(
-        canvas,
-        center: Offset(w * 0.74, h * 0.08),
-        length: 28,
-        angleRad: -0.25,
-        fillColor: AppColors.primary.withAlpha(155),
-        veinColor: AppColors.onPrimary.withAlpha(90),
-      );
-    }
-
-    // Main tomato stem extending down through the bottom edge.
-    final Paint stemPaint = Paint()
-      ..color = AppColors.onPrimary.withAlpha(180)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 5
-      ..strokeCap = StrokeCap.round;
-
-    final Path stem = Path()
-      ..moveTo(w * 0.50, h * 1.04)
-      ..quadraticBezierTo(w * 0.49, h * 0.72, w * 0.52, h * 0.34);
-    canvas.drawPath(stem, stemPaint);
-
-    // Leaflets radiating off the tomato stem.
-    _drawTomatoLeaf(
-      canvas,
-      center: Offset(w * 0.38, h * 0.38),
-      length: 78,
-      angleRad: -0.65,
-      fillColor: AppColors.primary,
-      veinColor: AppColors.onPrimary.withAlpha(140),
-    );
-    _drawTomatoLeaf(
-      canvas,
-      center: Offset(w * 0.64, h * 0.50),
-      length: 84,
-      angleRad: 0.52,
-      fillColor: AppColors.primaryContainer,
-      veinColor: AppColors.onPrimary.withAlpha(140),
-      lesionColor: AppColors.amber.withAlpha(210),
-      lesionCenterOffset: const Offset(4, -6),
-    );
-    _drawTomatoLeaf(
-      canvas,
-      center: Offset(w * 0.33, h * 0.64),
-      length: 80,
-      angleRad: -1.12,
-      fillColor: AppColors.primary.withAlpha(225),
-      veinColor: AppColors.onPrimary.withAlpha(140),
-      lesionColor: AppColors.tomato.withAlpha(190),
-      lesionCenterOffset: const Offset(-6, -10),
-    );
-
-    // Ripening green tomato & ripe red tomato near the bottom stem.
-    _drawTomatoFruit(
-      canvas,
-      center: Offset(w * 0.67, h * 0.86),
-      radius: h * 0.14,
-      fruitColor: AppColors.primaryContainer,
-      highlightColor: AppColors.surface.withAlpha(140),
-      calyxColor: AppColors.onPrimary,
-    );
-    _drawTomatoFruit(
-      canvas,
-      center: Offset(w * 0.49, h * 0.89),
-      radius: h * 0.17,
-      fruitColor: AppColors.tomato,
-      highlightColor: AppColors.tomatoContainer.withAlpha(150),
-      calyxColor: AppColors.onPrimary,
-    );
-
-    // Dashed leader lines and target dots for each callout.
-    final Paint dashPaint = Paint()
-      ..color = AppColors.inkFaint
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
-      ..strokeCap = StrokeCap.round;
+      ..color = AppColors.cameraBackdrop.withAlpha(90)
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final Paint linePaint = Paint()
+      ..color = AppColors.surface.withAlpha(235)
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
 
     for (final _CalloutSpec spec in callouts) {
-      final Offset start = spec.chipOffset + const Offset(44, 18);
-      _drawDashedLine(canvas, start, spec.targetPoint, dashPaint);
+      final Offset start = Offset(
+        spec.chipOffset.dx + math.min(containerWidth * 0.16, 56),
+        spec.chipOffset.dy + 20,
+      );
+      _drawDashedLine(canvas, start, spec.targetPoint, haloPaint);
+      _drawDashedLine(canvas, start, spec.targetPoint, linePaint);
+
       canvas.drawCircle(
         spec.targetPoint,
-        5,
+        7.5,
+        Paint()..color = AppColors.cameraBackdrop.withAlpha(70),
+      );
+      canvas.drawCircle(
+        spec.targetPoint,
+        6.5,
         Paint()..color = AppColors.surface,
       );
-      canvas.drawCircle(spec.targetPoint, 3.5, Paint()..color = spec.dotColor);
+      canvas.drawCircle(spec.targetPoint, 4.2, Paint()..color = spec.dotColor);
     }
   }
 
-  void _drawTomatoLeaf(
-    Canvas canvas, {
-    required Offset center,
-    required double length,
-    required double angleRad,
-    required Color fillColor,
-    required Color veinColor,
-    Color? lesionColor,
-    Offset? lesionCenterOffset,
-  }) {
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(angleRad);
-
-    final double halfW = length * 0.36;
-    final double halfH = length * 0.5;
-    final Path path = Path()
-      ..moveTo(0, -halfH)
-      ..quadraticBezierTo(halfW * 0.9, -halfH * 0.55, halfW, -halfH * 0.1)
-      ..lineTo(halfW * 0.72, halfH * 0.05)
-      ..quadraticBezierTo(halfW * 1.05, halfH * 0.48, halfW * 0.45, halfH * 0.9)
-      ..quadraticBezierTo(0, halfH * 1.05, -halfW * 0.45, halfH * 0.9)
-      ..quadraticBezierTo(
-        -halfW * 1.05,
-        halfH * 0.48,
-        -halfW * 0.72,
-        halfH * 0.05,
-      )
-      ..lineTo(-halfW, -halfH * 0.1)
-      ..quadraticBezierTo(-halfW * 0.9, -halfH * 0.55, 0, -halfH)
-      ..close();
-
-    canvas.drawPath(path, Paint()..color = fillColor);
-
-    if (lesionColor != null) {
-      final Offset spot = lesionCenterOffset ?? Offset.zero;
-      canvas.drawCircle(spot, length * 0.12, Paint()..color = lesionColor);
-    }
-
-    final Paint vein = Paint()
-      ..color = veinColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(0, -halfH * 0.72), Offset(0, halfH * 0.95), vein);
-    canvas.drawLine(
-      Offset(0, halfH * 0.15),
-      Offset(-halfW * 0.5, -halfH * 0.18),
-      vein,
-    );
-    canvas.drawLine(
-      Offset(0, halfH * 0.35),
-      Offset(halfW * 0.52, halfH * 0.02),
-      vein,
-    );
-    canvas.restore();
-  }
-
-  void _drawTomatoFruit(
-    Canvas canvas, {
-    required Offset center,
-    required double radius,
-    required Color fruitColor,
-    required Color highlightColor,
-    required Color calyxColor,
-  }) {
-    final Rect oval = Rect.fromCenter(
-      center: center,
-      width: radius * 2.15,
-      height: radius * 1.85,
-    );
-    canvas.drawOval(oval, Paint()..color = fruitColor);
-
-    // Subtle specular curve.
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: center + Offset(-radius * 0.36, -radius * 0.28),
-        width: radius * 0.42,
-        height: radius * 0.26,
-      ),
-      Paint()..color = highlightColor,
-    );
-
-    // Calyx crown on top of the tomato fruit.
-    final Paint calyx = Paint()
-      ..color = calyxColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4
-      ..strokeCap = StrokeCap.round;
-    final Offset top = center + Offset(0, -radius * 0.78);
-    canvas.drawLine(top, top + Offset(-radius * 0.35, -radius * 0.16), calyx);
-    canvas.drawLine(top, top + Offset(radius * 0.35, -radius * 0.16), calyx);
-    canvas.drawLine(top, top + Offset(0, -radius * 0.28), calyx);
-  }
-
-  void _drawDashedLine(Canvas canvas, Offset a, Offset b, Paint paint) {
-    final double totalDist = (b - a).distance;
-    if (totalDist < 1) return;
-    const double dashLen = 4;
-    const double gapLen = 4;
-    final Offset dir = (b - a) / totalDist;
-    double progress = 0;
-    while (progress < totalDist) {
-      final double end = math.min(totalDist, progress + dashLen);
-      canvas.drawLine(a + dir * progress, a + dir * end, paint);
-      progress += dashLen + gapLen;
+  void _drawDashedLine(Canvas canvas, Offset start, Offset end, Paint paint) {
+    final Offset delta = end - start;
+    final double dist = delta.distance;
+    if (dist <= 0) return;
+    final Offset unit = delta / dist;
+    const double dash = 5;
+    const double gap = 4;
+    double traveled = 0;
+    while (traveled < dist) {
+      final double segEnd = math.min(dist, traveled + dash);
+      canvas.drawLine(start + unit * traveled, start + unit * segEnd, paint);
+      traveled += dash + gap;
     }
   }
 
   @override
-  bool shouldRepaint(covariant _TomatoPlantCutoutPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _PhotoCalloutLeaderPainter oldDelegate) =>
+      oldDelegate.callouts != callouts ||
+      oldDelegate.containerWidth != containerWidth;
 }
 
-/// Slide 2 hero showing proper tomato-leaf framing inside corner brackets.
+/// Slide 2 hero featuring a real live-detected tomato leaf photo and rule pills.
 class TomatoSlide2Hero extends StatelessWidget {
   /// Creates [TomatoSlide2Hero].
-  const TomatoSlide2Hero({super.key, required this.l10n});
+  const TomatoSlide2Hero({
+    super.key,
+    required this.l10n,
+    this.bottomClearance = 96,
+  });
 
-  /// Localized photography rule labels.
+  static const String _heroAsset = 'assets/images/onboarding_hero_2.jpg';
+
+  /// Localized framing rules.
   final AppLocalizations l10n;
+
+  /// Bottom space reserved for the floating onboarding CTA bar.
+  final double bottomClearance;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: AppColors.cardShadow,
-            blurRadius: 8,
-            offset: Offset(0, 2),
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        _PhotoHeroBackdrop(
+          assetPath: _heroAsset,
+          bottomClearance: bottomClearance,
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.screenPadding,
+            AppSpacing.md,
+            AppSpacing.screenPadding,
+            bottomClearance + AppSpacing.md,
           ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          SizedBox(
-            height: 132,
-            width: double.infinity,
-            child: RepaintBoundary(
-              child: CustomPaint(painter: _FramedTomatoLeafPainter()),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: <Widget>[
+                _RulePill(
+                  icon: Icons.crop_free_rounded,
+                  label: l10n.onboardingSlide2RuleFrame,
+                ),
+                _RulePill(
+                  icon: Icons.center_focus_strong_rounded,
+                  label: l10n.onboardingSlide2RuleDistance,
+                ),
+                _RulePill(
+                  icon: Icons.wb_sunny_outlined,
+                  label: l10n.onboardingSlide2RuleLight,
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: <Widget>[
-              _RulePill(
-                icon: Icons.crop_free_rounded,
-                label: l10n.onboardingSlide2RuleFrame,
-              ),
-              _RulePill(
-                icon: Icons.center_focus_strong_rounded,
-                label: l10n.onboardingSlide2RuleDistance,
-              ),
-              _RulePill(
-                icon: Icons.wb_sunny_outlined,
-                label: l10n.onboardingSlide2RuleLight,
-              ),
-            ],
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -625,8 +517,15 @@ class _RulePill extends StatelessWidget {
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: AppColors.navShadow,
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -648,171 +547,90 @@ class _RulePill extends StatelessWidget {
   }
 }
 
-class _FramedTomatoLeafPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double w = size.width;
-    final double h = size.height;
-
-    final RRect bg = RRect.fromRectAndRadius(
-      Rect.fromLTWH(w * 0.14, h * 0.06, w * 0.72, h * 0.88),
-      const Radius.circular(AppSpacing.radiusSmallCard),
-    );
-    canvas.drawRRect(
-      bg,
-      Paint()..color = AppColors.primaryContainer.withAlpha(90),
-    );
-
-    // Centered single tomato leaflet.
-    final Paint leafPaint = Paint()..color = AppColors.primary;
-    final Path leaf = Path()
-      ..moveTo(w * 0.50, h * 0.16)
-      ..quadraticBezierTo(w * 0.64, h * 0.28, w * 0.68, h * 0.46)
-      ..lineTo(w * 0.62, h * 0.50)
-      ..quadraticBezierTo(w * 0.68, h * 0.68, w * 0.58, h * 0.80)
-      ..quadraticBezierTo(w * 0.50, h * 0.84, w * 0.42, h * 0.80)
-      ..quadraticBezierTo(w * 0.32, h * 0.68, w * 0.38, h * 0.50)
-      ..lineTo(w * 0.32, h * 0.46)
-      ..quadraticBezierTo(w * 0.36, h * 0.28, w * 0.50, h * 0.16)
-      ..close();
-    canvas.drawPath(leaf, leafPaint);
-
-    final Paint vein = Paint()
-      ..color = AppColors.onPrimary.withAlpha(150)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(
-      Offset(w * 0.50, h * 0.24),
-      Offset(w * 0.50, h * 0.84),
-      vein,
-    );
-    canvas.drawLine(
-      Offset(w * 0.50, h * 0.46),
-      Offset(w * 0.40, h * 0.36),
-      vein,
-    );
-    canvas.drawLine(
-      Offset(w * 0.50, h * 0.60),
-      Offset(w * 0.60, h * 0.50),
-      vein,
-    );
-
-    // Corner brackets illustrating target leaf frame.
-    final Paint bracket = Paint()
-      ..color = AppColors.onPrimary
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.round;
-    final double l = w * 0.24;
-    final double r = w * 0.76;
-    final double t = h * 0.12;
-    final double b = h * 0.88;
-    const double len = 16;
-
-    canvas.drawPath(
-      Path()
-        ..moveTo(l, t + len)
-        ..lineTo(l, t)
-        ..lineTo(l + len, t)
-        ..moveTo(r - len, t)
-        ..lineTo(r, t)
-        ..lineTo(r, t + len)
-        ..moveTo(r, b - len)
-        ..lineTo(r, b)
-        ..lineTo(r - len, b)
-        ..moveTo(l + len, b)
-        ..lineTo(l, b)
-        ..lineTo(l, b - len),
-      bracket,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Slide 3 hero featuring a clear disclaimer card and tomato-leaf emblem.
+/// Slide 3 hero featuring a real tomato vine photograph and high-contrast disclaimer card.
 class TomatoSlide3Hero extends StatelessWidget {
   /// Creates [TomatoSlide3Hero].
-  const TomatoSlide3Hero({super.key, required this.l10n});
+  const TomatoSlide3Hero({
+    super.key,
+    required this.l10n,
+    this.bottomClearance = 96,
+  });
+
+  static const String _heroAsset = 'assets/images/onboarding_hero_3.jpg';
 
   /// Localized disclaimer strings.
   final AppLocalizations l10n;
 
+  /// Bottom space reserved for the floating onboarding CTA bar.
+  final double bottomClearance;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: AppColors.cardShadow,
-            blurRadius: 8,
-            offset: Offset(0, 2),
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        _PhotoHeroBackdrop(
+          assetPath: _heroAsset,
+          bottomClearance: bottomClearance,
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.screenPadding,
+            AppSpacing.lg,
+            AppSpacing.screenPadding,
+            bottomClearance + AppSpacing.lg,
           ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Center(
+          child: Align(
+            alignment: Alignment.topCenter,
             child: Container(
-              width: 72,
-              height: 72,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryContainer,
-                shape: BoxShape.circle,
-              ),
-              child: const Center(
-                child: TomatoBrandMark(size: 36, color: AppColors.onPrimary),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              color: AppColors.amberContainer,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const Icon(
-                  Icons.info_outline_rounded,
-                  size: 22,
-                  color: AppColors.onAmber,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        l10n.onboardingDisclaimerCardTitle,
-                        style: AppTextStyles.title.copyWith(
-                          color: AppColors.onAmber,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        l10n.onboardingDisclaimerCardBody,
-                        style: AppTextStyles.body.copyWith(
-                          color: AppColors.onAmber,
-                        ),
-                      ),
-                    ],
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              decoration: BoxDecoration(
+                color: AppColors.amberContainer,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+                boxShadow: const <BoxShadow>[
+                  BoxShadow(
+                    color: AppColors.navShadow,
+                    blurRadius: 16,
+                    offset: Offset(0, 6),
                   ),
-                ),
-              ],
+                ],
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    size: 22,
+                    color: AppColors.onAmber,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          l10n.onboardingDisclaimerCardTitle,
+                          style: AppTextStyles.title.copyWith(
+                            color: AppColors.onAmber,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          l10n.onboardingDisclaimerCardBody,
+                          style: AppTextStyles.body.copyWith(
+                            color: AppColors.onAmber,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

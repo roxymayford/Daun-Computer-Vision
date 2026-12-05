@@ -6,16 +6,27 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tomasick/app/l10n/app_l10n.dart';
 import 'package:tomasick/app/router.dart';
 import 'package:tomasick/core/theme/app_theme.dart';
+import 'package:tomasick/core/widgets/app_logo_mark.dart';
 import 'package:tomasick/core/widgets/slide_to_start_button.dart';
 import 'package:tomasick/features/onboarding/data/shared_preferences_onboarding_repository.dart';
 import 'package:tomasick/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:tomasick/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:tomasick/features/onboarding/presentation/widgets/tomato_onboarding_art.dart';
 import 'package:tomasick/features/scan/domain/camera_permission_repository.dart';
 import 'package:tomasick/features/scan/domain/camera_permission_state.dart';
 import 'package:tomasick/features/scan/presentation/camera_permission_controller.dart';
 import 'package:tomasick/main.dart';
 
 class _MockPermissionRepo extends Mock implements CameraPermissionRepository {}
+
+Finder _assetImageFinder(String assetPath) {
+  return find.byWidgetPredicate(
+    (Widget w) =>
+        w is Image &&
+        w.image is AssetImage &&
+        (w.image as AssetImage).assetName == assetPath,
+  );
+}
 
 void main() {
   // TC-16 / FR-14 / SCR-01
@@ -52,9 +63,15 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Slide 1: Offline intro + tomato-only callout chips.
+        // Slide 1: Offline intro + real tomato photo + AppLogoMark (no TomatoBrandMark).
         expect(
           find.bySemanticsLabel('Periksa daun tomat tanpa internet'),
+          findsOneWidget,
+        );
+        expect(find.byType(AppLogoMark), findsNWidgets(2));
+        expect(find.byType(TomatoBrandMark), findsNothing);
+        expect(
+          _assetImageFinder('assets/images/onboarding_hero_1.jpg'),
           findsOneWidget,
         );
         expect(find.text('Sehat'), findsOneWidget);
@@ -64,9 +81,15 @@ void main() {
         await tester.tap(find.text('Lanjut'));
         await tester.pumpAndSettle();
 
-        // Slide 2: Photography framing guidance.
+        // Slide 2: Photography framing guidance + real detection photo.
         expect(
           find.bySemanticsLabel('Foto satu daun dengan jelas'),
+          findsOneWidget,
+        );
+        expect(find.byType(AppLogoMark), findsNWidgets(2));
+        expect(find.byType(TomatoBrandMark), findsNothing);
+        expect(
+          _assetImageFinder('assets/images/onboarding_hero_2.jpg'),
           findsOneWidget,
         );
         expect(find.text('Satu daun di bingkai'), findsOneWidget);
@@ -75,9 +98,15 @@ void main() {
         await tester.tap(find.text('Lanjut'));
         await tester.pumpAndSettle();
 
-        // Slide 3: Disclaimer + Mulai CTA (tap fallback).
+        // Slide 3: Disclaimer + real vine tomato photo + Mulai CTA (tap fallback).
         expect(
           find.bySemanticsLabel('Alat bantu pengenalan awal'),
+          findsOneWidget,
+        );
+        expect(find.byType(AppLogoMark), findsNWidgets(2));
+        expect(find.byType(TomatoBrandMark), findsNothing);
+        expect(
+          _assetImageFinder('assets/images/onboarding_hero_3.jpg'),
           findsOneWidget,
         );
         expect(find.text('Perlu diingat'), findsOneWidget);
@@ -209,6 +238,12 @@ void main() {
           find.bySemanticsLabel('Periksa daun tomat tanpa internet'),
           findsOneWidget,
         );
+        expect(find.byType(AppLogoMark), findsNWidgets(2));
+        expect(find.byType(TomatoBrandMark), findsNothing);
+        expect(
+          _assetImageFinder('assets/images/onboarding_hero_1.jpg'),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
 
         await tester.tap(find.text('Lanjut'));
@@ -217,12 +252,24 @@ void main() {
           find.bySemanticsLabel('Foto satu daun dengan jelas'),
           findsOneWidget,
         );
+        expect(find.byType(AppLogoMark), findsNWidgets(2));
+        expect(find.byType(TomatoBrandMark), findsNothing);
+        expect(
+          _assetImageFinder('assets/images/onboarding_hero_2.jpg'),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
 
         await tester.tap(find.text('Lanjut'));
         await tester.pumpAndSettle();
         expect(
           find.bySemanticsLabel('Alat bantu pengenalan awal'),
+          findsOneWidget,
+        );
+        expect(find.byType(AppLogoMark), findsNWidgets(2));
+        expect(find.byType(TomatoBrandMark), findsNothing);
+        expect(
+          _assetImageFinder('assets/images/onboarding_hero_3.jpg'),
           findsOneWidget,
         );
         expect(tester.takeException(), isNull);

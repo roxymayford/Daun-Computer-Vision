@@ -32,8 +32,12 @@ void main() {
         expect(find.byType(IntroRevealOverlay), findsOneWidget);
         expect(find.byType(AppLogoMark), findsOneWidget);
 
-        // Mid-reveal: expanding pill exposes app title and subtitle.
-        await tester.pump(const Duration(milliseconds: 950));
+        // Confirm intro stays visible past 1100 ms (not too brief).
+        await tester.pump(const Duration(milliseconds: 1100));
+        expect(find.byType(IntroRevealOverlay), findsOneWidget);
+
+        // Mid-reveal at 1600 ms: expanding pill exposes app title and subtitle.
+        await tester.pump(const Duration(milliseconds: 500));
         expect(find.byType(IntroRevealOverlay), findsOneWidget);
         expect(find.text('tomasick'), findsOneWidget);
         expect(find.text('Deteksi daun tomat offline'), findsOneWidget);
@@ -91,7 +95,7 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 950));
+      await tester.pump(const Duration(milliseconds: 1600));
 
       expect(find.byType(IntroRevealOverlay), findsOneWidget);
       expect(find.text('tomasick'), findsOneWidget);

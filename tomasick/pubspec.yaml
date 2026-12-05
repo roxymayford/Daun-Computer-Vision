@@ -91,6 +91,9 @@ flutter:
     - assets/config/app_config.json
     - assets/data/diseases.json
     - assets/data/tips.json
+    - assets/images/onboarding_hero_1.jpg
+    - assets/images/onboarding_hero_2.jpg
+    - assets/images/onboarding_hero_3.jpg
     - assets/icon/icon_1024.png
 
   fonts:

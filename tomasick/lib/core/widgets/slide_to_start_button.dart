@@ -132,9 +132,9 @@ class _SlideToStartButtonState extends State<SlideToStartButton> {
                 borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                 boxShadow: const <BoxShadow>[
                   BoxShadow(
-                    color: AppColors.cardShadow,
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
+                    color: AppColors.navShadow,
+                    blurRadius: 16,
+                    offset: Offset(0, 6),
                   ),
                 ],
               ),

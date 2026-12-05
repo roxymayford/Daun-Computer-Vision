@@ -8,12 +8,18 @@ import 'package:mocktail/mocktail.dart';
 import 'package:tomasick/app/router.dart';
 import 'package:tomasick/core/config/app_config.dart';
 import 'package:tomasick/core/config/app_config_provider.dart';
+import 'package:tomasick/core/detection/confidence_tier.dart';
 import 'package:tomasick/core/detection/detection.dart';
 import 'package:tomasick/core/detection/detector_repository.dart';
 import 'package:tomasick/core/detection/live_detection.dart';
+import 'package:tomasick/core/detection/scan_summary.dart';
 import 'package:tomasick/core/errors/failure.dart';
 import 'package:tomasick/core/errors/result.dart';
+import 'package:tomasick/features/history/data/drift_scan_repository.dart';
+import 'package:tomasick/features/history/domain/scan_record.dart';
+import 'package:tomasick/features/history/domain/scan_repository.dart';
 import 'package:tomasick/features/result/data/yolo_detector_repository.dart';
+import 'package:tomasick/features/result/domain/still_scan_input.dart';
 import 'package:tomasick/features/scan/data/image_picker_gallery_repository.dart';
 import 'package:tomasick/features/scan/domain/camera_permission_repository.dart';
 import 'package:tomasick/features/scan/domain/camera_permission_state.dart';
@@ -28,6 +34,38 @@ class _MockPermissionRepo extends Mock implements CameraPermissionRepository {}
 class _MockGalleryPicker extends Mock implements GalleryImagePicker {}
 
 class _MockDetectorRepo extends Mock implements DetectorRepository {}
+
+class _MockScanRepository extends Mock implements ScanRepository {}
+
+_MockScanRepository _defaultMockScanRepo() {
+  final _MockScanRepository repo = _MockScanRepository();
+  when(() => repo.watchScans(classId: any(named: 'classId')))
+      .thenAnswer((_) => Stream<List<ScanRecord>>.value(const <ScanRecord>[]));
+  when(() => repo.saveScan(any())).thenAnswer(
+    (_) async => Success<ScanRecord, Failure>(
+      ScanRecord(
+        id: 1,
+        uuid: 'scan-test-1',
+        createdAt: DateTime.utc(2026, 12, 5),
+        source: ScanSource.capture,
+        imagePath: 'scans/2026/12/scan-test-1.jpg',
+        thumbPath: 'thumbs/scan-test-1.jpg',
+        resolvedImagePath: '/tmp/scan-test-1.jpg',
+        resolvedThumbPath: '/tmp/thumb-scan-test-1.jpg',
+        imageBytes: 1024,
+        tier: ConfidenceTier.confident,
+        primaryClassId: 'healthy',
+        primaryScore: 0.9,
+        candidates: const <CandidateScore>[
+          CandidateScore(classId: 'healthy', score: 0.9),
+        ],
+        modelVersion: _testConfig.modelVersion,
+        isCorrected: false,
+      ),
+    ),
+  );
+  return repo;
+}
 
 const AppConfig _testConfig = AppConfig(
   modelAsset: 'assets/models/best.tflite',
@@ -49,6 +87,20 @@ Uint8List _testImageBytes() {
 void main() {
   setUpAll(() {
     registerFallbackValue(Uint8List(0));
+    registerFallbackValue(
+      SaveScanRequest(
+        imageBytes: Uint8List(0),
+        source: ScanSource.capture,
+        summary: const ScanSummary(
+          tier: ConfidenceTier.confident,
+          primaryClassId: 'healthy',
+          primaryScore: 0.9,
+          candidates: <CandidateScore>[],
+        ),
+        detections: const <Detection>[],
+        modelVersion: 'test',
+      ),
+    );
   });
 
   // TC-02 / TC-03 / FR-02 / FR-03 / FR-05 / FR-06 / SCR-02 / SCR-08
@@ -71,6 +123,7 @@ void main() {
               onboardingDoneProvider.overrideWithValue(true),
               appConfigProvider.overrideWith((ref) => _testConfig),
               cameraPermissionRepositoryProvider.overrideWithValue(repo),
+              scanRepositoryProvider.overrideWithValue(_defaultMockScanRepo()),
               cameraFeedBuilderProvider.overrideWithValue((
                 BuildContext context, {
                 required AppConfig config,
@@ -194,6 +247,7 @@ void main() {
             appConfigProvider.overrideWith((ref) => _testConfig),
             cameraPermissionRepositoryProvider.overrideWithValue(repo),
             detectorRepositoryProvider.overrideWithValue(detector),
+            scanRepositoryProvider.overrideWithValue(_defaultMockScanRepo()),
             cameraFeedBuilderProvider.overrideWithValue((
               BuildContext context, {
               required AppConfig config,
@@ -278,6 +332,7 @@ void main() {
               cameraPermissionRepositoryProvider.overrideWithValue(repo),
               galleryImagePickerProvider.overrideWithValue(gallery),
               detectorRepositoryProvider.overrideWithValue(detector),
+              scanRepositoryProvider.overrideWithValue(_defaultMockScanRepo()),
             ],
             child: const TomasickApp(),
           ),

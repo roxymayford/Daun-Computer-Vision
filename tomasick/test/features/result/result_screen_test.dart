@@ -10,19 +10,26 @@ import 'package:tomasick/app/l10n/app_l10n.dart';
 import 'package:tomasick/app/router.dart';
 import 'package:tomasick/core/config/app_config.dart';
 import 'package:tomasick/core/config/app_config_provider.dart';
+import 'package:tomasick/core/detection/confidence_tier.dart';
 import 'package:tomasick/core/detection/detection.dart';
 import 'package:tomasick/core/detection/detector_repository.dart';
 import 'package:tomasick/core/detection/live_detection.dart';
+import 'package:tomasick/core/detection/scan_summary.dart';
 import 'package:tomasick/core/errors/failure.dart';
 import 'package:tomasick/core/errors/result.dart';
 import 'package:tomasick/core/theme/app_theme.dart';
 import 'package:tomasick/features/disease_info/presentation/disease_detail_screen.dart';
+import 'package:tomasick/features/history/data/drift_scan_repository.dart';
+import 'package:tomasick/features/history/domain/scan_record.dart';
+import 'package:tomasick/features/history/domain/scan_repository.dart';
 import 'package:tomasick/features/result/data/yolo_detector_repository.dart';
 import 'package:tomasick/features/result/domain/still_scan_input.dart';
 import 'package:tomasick/features/result/presentation/result_screen.dart';
 import 'package:tomasick/features/scan/presentation/widgets/detection_box_overlay.dart';
 
 class _MockDetectorRepository extends Mock implements DetectorRepository {}
+
+class _MockScanRepository extends Mock implements ScanRepository {}
 
 const AppConfig _testConfig = AppConfig(
   modelAsset: 'assets/models/best.tflite',
@@ -60,10 +67,40 @@ Detection _fakeBox(String classId, double score, double offset) {
   );
 }
 
+ScanRecord _fakeSavedRecord({String classId = 'early_blight'}) {
+  return ScanRecord(
+    id: 42,
+    uuid: 'saved-uuid-42',
+    createdAt: DateTime.utc(2026, 12, 5, 10, 0),
+    source: ScanSource.capture,
+    imagePath: 'scans/2026/12/saved-uuid-42.jpg',
+    thumbPath: 'thumbs/saved-uuid-42.jpg',
+    resolvedImagePath: '/tmp/saved-uuid-42.jpg',
+    resolvedThumbPath: '/tmp/thumbs-saved-uuid-42.jpg',
+    imageBytes: 2048,
+    tier: ConfidenceTier.confident,
+    primaryClassId: classId,
+    primaryScore: 0.85,
+    candidates: <CandidateScore>[CandidateScore(classId: classId, score: 0.85)],
+    modelVersion: _testConfig.modelVersion,
+    isCorrected: false,
+  );
+}
+
+_MockScanRepository _defaultMockScanRepo() {
+  final _MockScanRepository repo = _MockScanRepository();
+  when(
+    () => repo.saveScan(any()),
+  ).thenAnswer((_) async => Success<ScanRecord, Failure>(_fakeSavedRecord()));
+  return repo;
+}
+
 Widget _buildTestRouterApp({
   required DetectorRepository detector,
   required StillScanInput input,
+  ScanRepository? scanRepository,
 }) {
+  final ScanRepository repo = scanRepository ?? _defaultMockScanRepo();
   final GoRouter router = GoRouter(
     initialLocation: AppRoutes.scanResult,
     routes: <RouteBase>[
@@ -87,6 +124,7 @@ Widget _buildTestRouterApp({
     overrides: [
       appConfigProvider.overrideWith((ref) => _testConfig),
       detectorRepositoryProvider.overrideWithValue(detector),
+      scanRepositoryProvider.overrideWithValue(repo),
     ],
     child: MaterialApp.router(
       theme: AppTheme.light,
@@ -101,15 +139,30 @@ Widget _buildTestRouterApp({
 void main() {
   setUpAll(() {
     registerFallbackValue(Uint8List(0));
+    registerFallbackValue(
+      SaveScanRequest(
+        imageBytes: Uint8List(0),
+        source: ScanSource.capture,
+        summary: const ScanSummary(
+          tier: ConfidenceTier.confident,
+          primaryClassId: 'healthy',
+          primaryScore: 0.9,
+          candidates: <CandidateScore>[],
+        ),
+        detections: const <Detection>[],
+        modelVersion: 'test',
+      ),
+    );
   });
 
-  // TC-08, TC-12, TC-13 / FR-07, FR-10, FR-11 / SCR-04
-  group('SCR-04 ResultScreen states', () {
+  // TC-06, TC-08, TC-12, TC-13 / FR-07, FR-10, FR-11, FR-16 / SCR-04
+  group('SCR-04 ResultScreen states & auto-save', () {
     testWidgets(
-      'TC-08: renders all 3 detection boxes and confident disease summary',
+      'TC-06 / TC-08: renders 3 boxes, confident disease summary, and auto-saves once',
       (WidgetTester tester) async {
         final Uint8List imgBytes = _testImageBytes();
         final _MockDetectorRepository detector = _MockDetectorRepository();
+        final _MockScanRepository scanRepo = _defaultMockScanRepo();
         when(() => detector.detectImage(any())).thenAnswer(
           (_) async => Success<StillDetectionOutput, Failure>(
             StillDetectionOutput(
@@ -129,6 +182,7 @@ void main() {
         await tester.pumpWidget(
           _buildTestRouterApp(
             detector: detector,
+            scanRepository: scanRepo,
             input: StillScanInput(
               imageBytes: imgBytes,
               source: ScanSource.capture,
@@ -136,6 +190,8 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+
+        verify(() => scanRepo.saveScan(any())).called(1);
 
         final DetectionBoxOverlay overlay = tester.widget<DetectionBoxOverlay>(
           find.byType(DetectionBoxOverlay),
@@ -155,44 +211,49 @@ void main() {
       },
     );
 
-    testWidgets('shows healthy state and Tips perawatan CTA when healthy', (
-      WidgetTester tester,
-    ) async {
-      final Uint8List imgBytes = _testImageBytes();
-      final _MockDetectorRepository detector = _MockDetectorRepository();
-      when(() => detector.detectImage(any())).thenAnswer(
-        (_) async => Success<StillDetectionOutput, Failure>(
-          StillDetectionOutput(
-            imageBytes: imgBytes,
-            imageWidth: 200,
-            imageHeight: 150,
-            detections: <Detection>[_fakeBox('healthy', 0.91, 0)],
-            inferenceMs: 28,
-          ),
-        ),
-      );
-
-      await tester.pumpWidget(
-        _buildTestRouterApp(
-          detector: detector,
-          input: StillScanInput(
-            imageBytes: imgBytes,
-            source: ScanSource.gallery,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Daun tampak sehat'), findsOneWidget);
-      expect(find.text('Sehat'), findsOneWidget);
-      expect(find.text('Tips perawatan'), findsOneWidget);
-    });
-
     testWidgets(
-      'TC-12: uncertain state displays at most 2 distinct candidates and retake CTA',
+      'shows healthy state, Tips perawatan CTA, and auto-saves once',
       (WidgetTester tester) async {
         final Uint8List imgBytes = _testImageBytes();
         final _MockDetectorRepository detector = _MockDetectorRepository();
+        final _MockScanRepository scanRepo = _defaultMockScanRepo();
+        when(() => detector.detectImage(any())).thenAnswer(
+          (_) async => Success<StillDetectionOutput, Failure>(
+            StillDetectionOutput(
+              imageBytes: imgBytes,
+              imageWidth: 200,
+              imageHeight: 150,
+              detections: <Detection>[_fakeBox('healthy', 0.91, 0)],
+              inferenceMs: 28,
+            ),
+          ),
+        );
+
+        await tester.pumpWidget(
+          _buildTestRouterApp(
+            detector: detector,
+            scanRepository: scanRepo,
+            input: StillScanInput(
+              imageBytes: imgBytes,
+              source: ScanSource.gallery,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        verify(() => scanRepo.saveScan(any())).called(1);
+        expect(find.text('Daun tampak sehat'), findsOneWidget);
+        expect(find.text('Sehat'), findsOneWidget);
+        expect(find.text('Tips perawatan'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'TC-12: uncertain state displays max 2 candidates, retake CTA, and auto-saves once',
+      (WidgetTester tester) async {
+        final Uint8List imgBytes = _testImageBytes();
+        final _MockDetectorRepository detector = _MockDetectorRepository();
+        final _MockScanRepository scanRepo = _defaultMockScanRepo();
         when(() => detector.detectImage(any())).thenAnswer(
           (_) async => Success<StillDetectionOutput, Failure>(
             StillDetectionOutput(
@@ -212,6 +273,7 @@ void main() {
         await tester.pumpWidget(
           _buildTestRouterApp(
             detector: detector,
+            scanRepository: scanRepo,
             input: StillScanInput(
               imageBytes: imgBytes,
               source: ScanSource.capture,
@@ -220,6 +282,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        verify(() => scanRepo.saveScan(any())).called(1);
         expect(
           find.text(
             'Hasil kurang yakin. Foto ulang lebih dekat dengan cahaya cukup.',
@@ -240,10 +303,11 @@ void main() {
     );
 
     testWidgets(
-      'TC-13: notDetected state shows FR-11 guidance and tips button',
+      'TC-13: notDetected state shows FR-11 guidance, tips button, and never saves to history',
       (WidgetTester tester) async {
         final Uint8List imgBytes = _testImageBytes();
         final _MockDetectorRepository detector = _MockDetectorRepository();
+        final _MockScanRepository scanRepo = _defaultMockScanRepo();
         when(() => detector.detectImage(any())).thenAnswer(
           (_) async => Success<StillDetectionOutput, Failure>(
             StillDetectionOutput(
@@ -259,6 +323,7 @@ void main() {
         await tester.pumpWidget(
           _buildTestRouterApp(
             detector: detector,
+            scanRepository: scanRepo,
             input: StillScanInput(
               imageBytes: imgBytes,
               source: ScanSource.capture,
@@ -267,6 +332,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        verifyNever(() => scanRepo.saveScan(any()));
         expect(find.text('Tidak menemukan daun tomat'), findsOneWidget);
         expect(find.text('Lihat tips foto'), findsOneWidget);
         expect(find.text('Foto ulang'), findsOneWidget);
@@ -279,9 +345,53 @@ void main() {
     );
 
     testWidgets(
+      'StorageFailure during auto-save still renders result and shows snackbar',
+      (WidgetTester tester) async {
+        final Uint8List imgBytes = _testImageBytes();
+        final _MockDetectorRepository detector = _MockDetectorRepository();
+        final _MockScanRepository scanRepo = _MockScanRepository();
+        when(() => detector.detectImage(any())).thenAnswer(
+          (_) async => Success<StillDetectionOutput, Failure>(
+            StillDetectionOutput(
+              imageBytes: imgBytes,
+              imageWidth: 200,
+              imageHeight: 150,
+              detections: <Detection>[_fakeBox('early_blight', 0.85, 0)],
+              inferenceMs: 25,
+            ),
+          ),
+        );
+        when(() => scanRepo.saveScan(any())).thenAnswer(
+          (_) async =>
+              const Err<ScanRecord, Failure>(StorageFailure('Disk penuh')),
+        );
+
+        await tester.pumpWidget(
+          _buildTestRouterApp(
+            detector: detector,
+            scanRepository: scanRepo,
+            input: StillScanInput(
+              imageBytes: imgBytes,
+              source: ScanSource.capture,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Terindikasi penyakit'), findsOneWidget);
+        expect(find.text('Bercak kering (early blight)'), findsOneWidget);
+        expect(
+          find.text('Hasil tampil, tetapi gagal disimpan ke riwayat lokal.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
       'error state renders ImageDecodeFailure message and back button',
       (WidgetTester tester) async {
         final _MockDetectorRepository detector = _MockDetectorRepository();
+        final _MockScanRepository scanRepo = _defaultMockScanRepo();
         when(() => detector.detectImage(any())).thenAnswer(
           (_) async => const Err<StillDetectionOutput, Failure>(
             ImageDecodeFailure('Corrupt bytes'),
@@ -291,6 +401,7 @@ void main() {
         await tester.pumpWidget(
           _buildTestRouterApp(
             detector: detector,
+            scanRepository: scanRepo,
             input: StillScanInput(
               imageBytes: Uint8List.fromList(<int>[1, 2, 3]),
               source: ScanSource.gallery,
@@ -299,6 +410,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        verifyNever(() => scanRepo.saveScan(any()));
         expect(find.text('Foto tidak dapat diproses'), findsOneWidget);
         expect(find.text('Kembali'), findsOneWidget);
       },

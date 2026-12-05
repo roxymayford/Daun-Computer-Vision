@@ -6,7 +6,8 @@ import '../core/theme/app_colors.dart';
 import '../core/widgets/floating_bottom_nav.dart';
 import '../features/disease_info/presentation/disease_detail_screen.dart';
 import '../features/disease_info/presentation/encyclopedia_screen.dart';
-import '../features/history/presentation/history_placeholder_screen.dart';
+import '../features/history/presentation/history_detail_screen.dart';
+import '../features/history/presentation/history_screen.dart';
 import '../features/onboarding/presentation/onboarding_controller.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/result/domain/still_scan_input.dart';
@@ -26,6 +27,12 @@ abstract final class AppRoutes {
 
   /// Local scan history tab (`SCR-06`).
   static const String history = '/history';
+
+  /// Local scan history detail route pattern (`SCR-06a`).
+  static const String historyDetailPattern = '/history/:id';
+
+  /// Builds a concrete history detail route for [scanId].
+  static String historyDetail(int scanId) => '/history/$scanId';
 
   /// Disease encyclopedia tab (`SCR-09`).
   static const String diseases = '/diseases';
@@ -121,7 +128,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   return Consumer(
                     builder:
                         (BuildContext context, WidgetRef ref, Widget? child) {
-                          return HistoryPlaceholderScreen(
+                          return HistoryScreen(
                             onGoToScan: () {
                               ref
                                   .read(activeNavBranchProvider.notifier)
@@ -170,6 +177,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               ? state.extra! as StillScanInput
               : null;
           return ResultScreen(input: input);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.historyDetailPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (BuildContext context, GoRouterState state) {
+          final int? scanId = int.tryParse(state.pathParameters['id'] ?? '');
+          return HistoryDetailScreen(scanId: scanId);
         },
       ),
       GoRoute(

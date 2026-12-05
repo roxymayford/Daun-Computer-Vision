@@ -59,6 +59,24 @@ class ResultScreen extends ConsumerWidget {
       );
     }
 
+    ref.listen<AsyncValue<Result<ResultAnalysisSuccess, Failure>>>(
+      resultAnalysisProvider(scanInput),
+      (
+        AsyncValue<Result<ResultAnalysisSuccess, Failure>>? previous,
+        AsyncValue<Result<ResultAnalysisSuccess, Failure>> next,
+      ) {
+        final Result<ResultAnalysisSuccess, Failure>? previousValue =
+            previous?.asData?.value;
+        final Result<ResultAnalysisSuccess, Failure>? nextValue =
+            next.asData?.value;
+        if (previousValue == null &&
+            nextValue is Success<ResultAnalysisSuccess, Failure> &&
+            nextValue.value.saveFailure != null) {
+          _showSnack(context, l10n.historySaveFailedSnack);
+        }
+      },
+    );
+
     final AsyncValue<Result<ResultAnalysisSuccess, Failure>> analysisAsync = ref
         .watch(resultAnalysisProvider(scanInput));
 

@@ -131,9 +131,93 @@
   "encyclopediaAboutSoon": "Halaman Tentang akan tersedia pada pembaruan berikutnya.",
   "encyclopediaLoadError": "Daftar penyakit gagal dimuat dari aset aplikasi.",
 
-  "historyPlaceholderTitle": "Riwayat scan",
-  "historyPlaceholderBody": "Foto hasil pemeriksaan yang tersimpan di ponsel akan tampil di halaman ini.",
   "historyGoToScanButton": "Mulai scan daun",
+  "historyTitle": "Riwayat scan",
+  "historyEmptyTitle": "Belum ada riwayat scan",
+  "historyEmptyBody": "Foto daun tomat yang diperiksa akan otomatis tersimpan di ponsel Anda.",
+  "historyExportSemantic": "Ekspor data koreksi",
+  "historyExportSoon": "Fitur ekspor data koreksi akan tersedia pada pembaruan berikutnya.",
+  "historyDeleteAllSemantic": "Hapus semua riwayat",
+  "historyHeroTitleHealthy": "{healthyCount} dari {totalCount} daun tampak sehat",
+  "@historyHeroTitleHealthy": {
+    "placeholders": {
+      "healthyCount": {
+        "type": "int"
+      },
+      "totalCount": {
+        "type": "int"
+      }
+    }
+  },
+  "historyHeroSubtitle": "Perbandingan hasil pemeriksaan yang tersimpan di ponsel.",
+  "historyHeroRingSemantic": "{percent} persen hasil pemeriksaan menunjukkan daun sehat",
+  "@historyHeroRingSemantic": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "historyStatTotalLabel": "Total scan",
+  "historyStatAttentionLabel": "Perlu penanganan",
+  "historyStorageLabel": "Penyimpanan lokal: {size}",
+  "@historyStorageLabel": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "historyFilterAll": "Semua",
+  "historyFilterEmptyTitle": "Belum ada riwayat untuk {className}",
+  "@historyFilterEmptyTitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "historyFilterEmptyBody": "Coba pilih kondisi lain atau tampilkan semua riwayat tersimpan.",
+  "historyFilterShowAllButton": "Tampilkan semua",
+  "historyStatusHealthy": "Sehat",
+  "historyStatusDisease": "Penyakit",
+  "historyStatusUncertain": "Kurang yakin",
+  "historyCorrectedBadge": "Dikoreksi",
+  "historySourceCapture": "Foto kamera",
+  "historySourceGallery": "Dari galeri",
+  "historyLoadError": "Riwayat pemeriksaan gagal dimuat dari penyimpanan lokal.",
+  "historySaveFailedSnack": "Hasil tampil, tetapi gagal disimpan ke riwayat lokal.",
+  "historyDeleteOneButton": "Hapus riwayat",
+  "historyDeleteOneSemantic": "Hapus riwayat ini",
+  "historyDeleteOneDialogTitle": "Hapus riwayat scan ini?",
+  "historyDeleteOneDialogBody": "Foto dan hasil pemeriksaan untuk {className} akan dihapus permanen dari ponsel.",
+  "@historyDeleteOneDialogBody": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDeleteOneConfirm": "Hapus",
+  "historyDeleteAllDialogTitle": "Hapus semua riwayat scan?",
+  "historyDeleteAllDialogBody": "Semua {count} riwayat beserta foto dan thumbnail tersimpan akan dihapus permanen.",
+  "@historyDeleteAllDialogBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyDeleteAllConfirm": "Hapus semua",
+  "historyDeleteCancel": "Batal",
+  "historyDeletedOneSnack": "Satu riwayat berhasil dihapus.",
+  "historyDeletedAllSnack": "Semua riwayat berhasil dihapus.",
+  "historyDeleteFailedSnack": "Riwayat gagal dihapus. Coba lagi.",
+  "historyDetailTitle": "Detail riwayat",
+  "historyDetailBackSemantic": "Kembali ke riwayat",
+  "historyDetailNotFoundTitle": "Riwayat tidak ditemukan",
+  "historyDetailNotFoundBody": "Entri riwayat ini mungkin sudah dihapus dari penyimpanan lokal.",
+  "historyDetailImageMissing": "Berkas foto tidak ditemukan di penyimpanan lokal.",
 
   "photoTipsTitle": "Tips memotret daun tomat",
   "photoTipsSubtitle": "Ikuti empat langkah ini agar hasil pemeriksaan lebih tepat.",

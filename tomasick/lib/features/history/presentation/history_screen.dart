@@ -1,0 +1,580 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../app/l10n/app_localizations.dart';
+import '../../../../app/router.dart';
+import '../../../../core/detection/class_ids.dart';
+import '../../../../core/detection/localized_class_name.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/errors/result.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../data/drift_scan_repository.dart';
+import '../domain/history_formatters.dart';
+import '../domain/scan_record.dart';
+import 'history_providers.dart';
+import 'widgets/history_delete_dialogs.dart';
+import 'widgets/history_empty_state.dart';
+import 'widgets/history_entry_card.dart';
+import 'widgets/history_summary_hero_card.dart';
+
+/// `SCR-06`: Local scan history tab (`FR-17`, `FR-18`, `TC-18`, `DESIGN.md` §5).
+class HistoryScreen extends ConsumerWidget {
+  /// Creates a [HistoryScreen].
+  const HistoryScreen({super.key, required this.onGoToScan});
+
+  /// Switches back to the Scan tab (`SCR-02`).
+  final VoidCallback onGoToScan;
+
+  void _showSnack(BuildContext context, String message) {
+    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
+      context,
+    );
+    if (messenger == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _confirmDeleteAll(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    int totalCount,
+  ) async {
+    final bool confirmed = await showDeleteAllScansDialog(
+      context,
+      l10n,
+      totalCount,
+    );
+    if (!confirmed || !context.mounted) return;
+
+    final Result<void, Failure> res = await ref
+        .read(scanRepositoryProvider)
+        .deleteAllScans();
+    if (!context.mounted) return;
+
+    res.when(
+      success: (_) {
+        ref.read(historyClassFilterProvider.notifier).setFilter(null);
+        _showSnack(context, l10n.historyDeletedAllSnack);
+      },
+      failure: (_) => _showSnack(context, l10n.historyDeleteFailedSnack),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final AsyncValue<List<ScanRecord>> allAsync = ref.watch(
+      allHistoryScansProvider,
+    );
+    final AsyncValue<List<ScanRecord>> filteredAsync = ref.watch(
+      filteredHistoryScansProvider,
+    );
+    final HistoryStats stats = ref.watch(historyStatsProvider);
+    final String? activeFilter = ref.watch(historyClassFilterProvider);
+
+    final double bottomClearance =
+        MediaQuery.paddingOf(context).bottom +
+        AppSpacing.navHeight +
+        AppSpacing.navFabRaise +
+        AppSpacing.xxl;
+
+    final List<ScanRecord> allScans =
+        allAsync.asData?.value ?? const <ScanRecord>[];
+
+    return SafeArea(
+      bottom: false,
+      child: CustomScrollView(
+        slivers: <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenPadding,
+              AppSpacing.xl,
+              AppSpacing.screenPadding,
+              AppSpacing.lg,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      l10n.historyTitle,
+                      style: AppTextStyles.h1,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  _HeaderCircleButton(
+                    icon: Icons.ios_share_rounded,
+                    tooltip: l10n.historyExportSemantic,
+                    onTap: () => _showSnack(context, l10n.historyExportSoon),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  _HeaderCircleButton(
+                    icon: Icons.delete_outline_rounded,
+                    tooltip: l10n.historyDeleteAllSemantic,
+                    iconColor: allScans.isEmpty
+                        ? AppColors.inkFaint
+                        : AppColors.tomato,
+                    onTap: allScans.isEmpty
+                        ? null
+                        : () => _confirmDeleteAll(
+                            context,
+                            ref,
+                            l10n,
+                            allScans.length,
+                          ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  _HeaderCircleButton(
+                    icon: Icons.info_outline_rounded,
+                    tooltip: l10n.encyclopediaAboutSemantic,
+                    onTap: () =>
+                        _showSnack(context, l10n.encyclopediaAboutSoon),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          allAsync.when(
+            loading: () => const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
+            ),
+            error: (_, _) => SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.screenPadding,
+                0,
+                AppSpacing.screenPadding,
+                bottomClearance,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: _HistoryErrorCard(
+                  message: l10n.historyLoadError,
+                  retryLabel: l10n.scanRetryButton,
+                  onRetry: () => ref.invalidate(allHistoryScansProvider),
+                ),
+              ),
+            ),
+            data: (List<ScanRecord> scans) {
+              if (scans.isEmpty) {
+                return SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.screenPadding,
+                    0,
+                    AppSpacing.screenPadding,
+                    bottomClearance,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: HistoryEmptyState(onGoToScan: onGoToScan),
+                  ),
+                );
+              }
+
+              final List<ScanRecord> filteredScans =
+                  filteredAsync.asData?.value ?? scans;
+
+              return SliverMainAxisGroup(
+                slivers: <Widget>[
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.screenPadding,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          HistorySummaryHeroCard(stats: stats, l10n: l10n),
+                          const SizedBox(height: AppSpacing.cardGap),
+                          Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: _StatCard(
+                                  icon: Icons.fact_check_outlined,
+                                  iconBg: AppColors.primaryContainer,
+                                  iconFg: AppColors.onPrimary,
+                                  label: l10n.historyStatTotalLabel,
+                                  value: stats.totalScans.toString(),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.cardGap),
+                              Expanded(
+                                child: _StatCard(
+                                  icon: Icons.health_and_safety_outlined,
+                                  iconBg: stats.needsAttentionCount > 0
+                                      ? AppColors.tomatoContainer
+                                      : AppColors.surfaceMuted,
+                                  iconFg: stats.needsAttentionCount > 0
+                                      ? AppColors.onTomatoContainer
+                                      : AppColors.inkMuted,
+                                  label: l10n.historyStatAttentionLabel,
+                                  value: stats.needsAttentionCount.toString(),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Row(
+                            children: <Widget>[
+                              const Icon(
+                                Icons.sd_storage_outlined,
+                                size: 18,
+                                color: AppColors.inkMuted,
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  l10n.historyStorageLabel(
+                                    formatStorageBytes(stats.totalBytes),
+                                  ),
+                                  style: AppTextStyles.caption,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: _ClassFilterStrip(
+                      activeFilter: activeFilter,
+                      l10n: l10n,
+                      onSelectFilter: (String? classId) {
+                        ref
+                            .read(historyClassFilterProvider.notifier)
+                            .setFilter(classId);
+                      },
+                    ),
+                  ),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.lg),
+                  ),
+                  if (filteredScans.isEmpty && activeFilter != null)
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.screenPadding,
+                        0,
+                        AppSpacing.screenPadding,
+                        bottomClearance,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: _FilteredEmptyCard(
+                          className: localizedClassName(l10n, activeFilter),
+                          l10n: l10n,
+                          onShowAll: () => ref
+                              .read(historyClassFilterProvider.notifier)
+                              .setFilter(null),
+                        ),
+                      ),
+                    )
+                  else
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.screenPadding,
+                        0,
+                        AppSpacing.screenPadding,
+                        bottomClearance,
+                      ),
+                      sliver: SliverList.builder(
+                        itemCount: filteredScans.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          final ScanRecord scan = filteredScans[index];
+                          return Padding(
+                            padding: EdgeInsets.only(
+                              bottom: index == filteredScans.length - 1
+                                  ? 0
+                                  : AppSpacing.cardGap,
+                            ),
+                            child: HistoryEntryCard(
+                              key: ValueKey<int>(scan.id),
+                              scan: scan,
+                              l10n: l10n,
+                              onTap: () => context.push(
+                                AppRoutes.historyDetail(scan.id),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeaderCircleButton extends StatelessWidget {
+  const _HeaderCircleButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    this.iconColor = AppColors.ink,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+  final Color iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: tooltip,
+      child: Container(
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: AppColors.cardShadow,
+              blurRadius: 8,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Material(
+          color: AppColors.surface,
+          shape: const CircleBorder(),
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const CircleBorder(),
+            child: SizedBox(
+              width: AppSpacing.minTouchTarget,
+              height: AppSpacing.minTouchTarget,
+              child: Tooltip(
+                message: tooltip,
+                child: Icon(icon, size: 22, color: iconColor),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({
+    required this.icon,
+    required this.iconBg,
+    required this.iconFg,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final Color iconBg;
+  final Color iconFg;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: AppColors.cardShadow,
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+            child: Icon(icon, size: 18, color: iconFg),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(value, style: AppTextStyles.numberL),
+          const SizedBox(height: AppSpacing.xs),
+          Text(label, style: AppTextStyles.caption),
+        ],
+      ),
+    );
+  }
+}
+
+class _ClassFilterStrip extends StatelessWidget {
+  const _ClassFilterStrip({
+    required this.activeFilter,
+    required this.l10n,
+    required this.onSelectFilter,
+  });
+
+  final String? activeFilter;
+  final AppLocalizations l10n;
+  final ValueChanged<String?> onSelectFilter;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String?> options = <String?>[null, ...canonicalClassIds];
+
+    return SizedBox(
+      height: AppSpacing.minTouchTarget,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.screenPadding,
+        ),
+        itemCount: options.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+        itemBuilder: (BuildContext context, int index) {
+          final String? classId = options[index];
+          final bool selected = classId == activeFilter;
+          final String label = classId == null
+              ? l10n.historyFilterAll
+              : localizedClassName(l10n, classId);
+
+          return Semantics(
+            button: true,
+            selected: selected,
+            label: label,
+            child: Material(
+              color: selected ? AppColors.primary : AppColors.surface,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+              child: InkWell(
+                onTap: () => onSelectFilter(classId),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: AppSpacing.minTouchTarget,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
+                    child: Center(
+                      child: Text(
+                        label,
+                        style: AppTextStyles.caption.copyWith(
+                          color: selected ? AppColors.onPrimary : AppColors.ink,
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _FilteredEmptyCard extends StatelessWidget {
+  const _FilteredEmptyCard({
+    required this.className,
+    required this.l10n,
+    required this.onShowAll,
+  });
+
+  final String className;
+  final AppLocalizations l10n;
+  final VoidCallback onShowAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: AppColors.cardShadow,
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            l10n.historyFilterEmptyTitle(className),
+            textAlign: TextAlign.center,
+            style: AppTextStyles.title,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.historyFilterEmptyBody,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          OutlinedButton(
+            onPressed: onShowAll,
+            child: Text(l10n.historyFilterShowAllButton),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HistoryErrorCard extends StatelessWidget {
+  const _HistoryErrorCard({
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
+  });
+
+  final String message;
+  final String retryLabel;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: AppColors.cardShadow,
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(message, textAlign: TextAlign.center, style: AppTextStyles.body),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton(onPressed: onRetry, child: Text(retryLabel)),
+        ],
+      ),
+    );
+  }
+}

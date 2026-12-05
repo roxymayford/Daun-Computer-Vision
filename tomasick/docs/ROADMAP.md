@@ -63,11 +63,11 @@ DoD M3: TC-05, TC-16, TC-17 lulus.
 
 | Task | Isi | FR/NFR | Bergantung |
 |---|---|---|---|
-| [ ] T4.1 | drift DB: tabel `scans`, `detections`, `feedback`, index, snapshot skema v1 | — | M2 |
-| [ ] T4.2 | `ImageStore`: kompres 1280/JPEG 85, thumbnail 256, hapus, bersihkan yatim (isolate) | NFR-08, NFR-09 | T4.1 |
-| [ ] T4.3 | Simpan otomatis setelah analisis (kecuali Tidak terdeteksi) (TC-06, TC-13) | FR-16 | T4.2 |
-| [ ] T4.4 | SCR-06 Riwayat: daftar, filter kelas, total ukuran, state kosong (TC-18) | FR-17, FR-18 | T4.3 |
-| [ ] T4.5 | SCR-06a Detail + hapus satu/semua dengan konfirmasi (TC-19) | FR-17, FR-18 | T4.4 |
+| [x] T4.1 | drift DB: tabel `scans`, `detections`, `feedback`, index, snapshot skema v1 | — | M2 |
+| [x] T4.2 | `ImageStore`: kompres 1280/JPEG 85, thumbnail 256, hapus, bersihkan yatim (isolate) | NFR-08, NFR-09 | T4.1 |
+| [x] T4.3 | Simpan otomatis setelah analisis (kecuali Tidak terdeteksi) (TC-06, TC-13) | FR-16 | T4.2 |
+| [x] T4.4 | SCR-06 Riwayat: daftar, filter kelas, total ukuran, state kosong (TC-18) | FR-17, FR-18 | T4.3 |
+| [x] T4.5 | SCR-06a Detail + hapus satu/semua dengan konfirmasi (TC-19) | FR-17, FR-18 | T4.4 |
 
 DoD M4: TC-06, TC-13, TC-18, TC-19 lulus di perangkat.
 

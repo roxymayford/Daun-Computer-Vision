@@ -569,23 +569,257 @@ abstract class AppLocalizations {
   /// **'Daftar penyakit gagal dimuat dari aset aplikasi.'**
   String get encyclopediaLoadError;
 
-  /// No description provided for @historyPlaceholderTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Riwayat scan'**
-  String get historyPlaceholderTitle;
-
-  /// No description provided for @historyPlaceholderBody.
-  ///
-  /// In id, this message translates to:
-  /// **'Foto hasil pemeriksaan yang tersimpan di ponsel akan tampil di halaman ini.'**
-  String get historyPlaceholderBody;
-
   /// No description provided for @historyGoToScanButton.
   ///
   /// In id, this message translates to:
   /// **'Mulai scan daun'**
   String get historyGoToScanButton;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat scan'**
+  String get historyTitle;
+
+  /// No description provided for @historyEmptyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada riwayat scan'**
+  String get historyEmptyTitle;
+
+  /// No description provided for @historyEmptyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto daun tomat yang diperiksa akan otomatis tersimpan di ponsel Anda.'**
+  String get historyEmptyBody;
+
+  /// No description provided for @historyExportSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor data koreksi'**
+  String get historyExportSemantic;
+
+  /// No description provided for @historyExportSoon.
+  ///
+  /// In id, this message translates to:
+  /// **'Fitur ekspor data koreksi akan tersedia pada pembaruan berikutnya.'**
+  String get historyExportSoon;
+
+  /// No description provided for @historyDeleteAllSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus semua riwayat'**
+  String get historyDeleteAllSemantic;
+
+  /// No description provided for @historyHeroTitleHealthy.
+  ///
+  /// In id, this message translates to:
+  /// **'{healthyCount} dari {totalCount} daun tampak sehat'**
+  String historyHeroTitleHealthy(int healthyCount, int totalCount);
+
+  /// No description provided for @historyHeroSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Perbandingan hasil pemeriksaan yang tersimpan di ponsel.'**
+  String get historyHeroSubtitle;
+
+  /// No description provided for @historyHeroRingSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'{percent} persen hasil pemeriksaan menunjukkan daun sehat'**
+  String historyHeroRingSemantic(int percent);
+
+  /// No description provided for @historyStatTotalLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Total scan'**
+  String get historyStatTotalLabel;
+
+  /// No description provided for @historyStatAttentionLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu penanganan'**
+  String get historyStatAttentionLabel;
+
+  /// No description provided for @historyStorageLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyimpanan lokal: {size}'**
+  String historyStorageLabel(String size);
+
+  /// No description provided for @historyFilterAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get historyFilterAll;
+
+  /// No description provided for @historyFilterEmptyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada riwayat untuk {className}'**
+  String historyFilterEmptyTitle(String className);
+
+  /// No description provided for @historyFilterEmptyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba pilih kondisi lain atau tampilkan semua riwayat tersimpan.'**
+  String get historyFilterEmptyBody;
+
+  /// No description provided for @historyFilterShowAllButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan semua'**
+  String get historyFilterShowAllButton;
+
+  /// No description provided for @historyStatusHealthy.
+  ///
+  /// In id, this message translates to:
+  /// **'Sehat'**
+  String get historyStatusHealthy;
+
+  /// No description provided for @historyStatusDisease.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyakit'**
+  String get historyStatusDisease;
+
+  /// No description provided for @historyStatusUncertain.
+  ///
+  /// In id, this message translates to:
+  /// **'Kurang yakin'**
+  String get historyStatusUncertain;
+
+  /// No description provided for @historyCorrectedBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Dikoreksi'**
+  String get historyCorrectedBadge;
+
+  /// No description provided for @historySourceCapture.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto kamera'**
+  String get historySourceCapture;
+
+  /// No description provided for @historySourceGallery.
+  ///
+  /// In id, this message translates to:
+  /// **'Dari galeri'**
+  String get historySourceGallery;
+
+  /// No description provided for @historyLoadError.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat pemeriksaan gagal dimuat dari penyimpanan lokal.'**
+  String get historyLoadError;
+
+  /// No description provided for @historySaveFailedSnack.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil tampil, tetapi gagal disimpan ke riwayat lokal.'**
+  String get historySaveFailedSnack;
+
+  /// No description provided for @historyDeleteOneButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus riwayat'**
+  String get historyDeleteOneButton;
+
+  /// No description provided for @historyDeleteOneSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus riwayat ini'**
+  String get historyDeleteOneSemantic;
+
+  /// No description provided for @historyDeleteOneDialogTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus riwayat scan ini?'**
+  String get historyDeleteOneDialogTitle;
+
+  /// No description provided for @historyDeleteOneDialogBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto dan hasil pemeriksaan untuk {className} akan dihapus permanen dari ponsel.'**
+  String historyDeleteOneDialogBody(String className);
+
+  /// No description provided for @historyDeleteOneConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus'**
+  String get historyDeleteOneConfirm;
+
+  /// No description provided for @historyDeleteAllDialogTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus semua riwayat scan?'**
+  String get historyDeleteAllDialogTitle;
+
+  /// No description provided for @historyDeleteAllDialogBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua {count} riwayat beserta foto dan thumbnail tersimpan akan dihapus permanen.'**
+  String historyDeleteAllDialogBody(int count);
+
+  /// No description provided for @historyDeleteAllConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus semua'**
+  String get historyDeleteAllConfirm;
+
+  /// No description provided for @historyDeleteCancel.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get historyDeleteCancel;
+
+  /// No description provided for @historyDeletedOneSnack.
+  ///
+  /// In id, this message translates to:
+  /// **'Satu riwayat berhasil dihapus.'**
+  String get historyDeletedOneSnack;
+
+  /// No description provided for @historyDeletedAllSnack.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua riwayat berhasil dihapus.'**
+  String get historyDeletedAllSnack;
+
+  /// No description provided for @historyDeleteFailedSnack.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat gagal dihapus. Coba lagi.'**
+  String get historyDeleteFailedSnack;
+
+  /// No description provided for @historyDetailTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail riwayat'**
+  String get historyDetailTitle;
+
+  /// No description provided for @historyDetailBackSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali ke riwayat'**
+  String get historyDetailBackSemantic;
+
+  /// No description provided for @historyDetailNotFoundTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat tidak ditemukan'**
+  String get historyDetailNotFoundTitle;
+
+  /// No description provided for @historyDetailNotFoundBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Entri riwayat ini mungkin sudah dihapus dari penyimpanan lokal.'**
+  String get historyDetailNotFoundBody;
+
+  /// No description provided for @historyDetailImageMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas foto tidak ditemukan di penyimpanan lokal.'**
+  String get historyDetailImageMissing;
 
   /// No description provided for @photoTipsTitle.
   ///

@@ -1,8 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:tomasick/app/router.dart';
+import 'package:tomasick/features/history/data/drift_scan_repository.dart';
+import 'package:tomasick/features/history/domain/scan_record.dart';
+import 'package:tomasick/features/history/domain/scan_repository.dart';
 import 'package:tomasick/main.dart';
+
+class _MockScanRepository extends Mock implements ScanRepository {}
 
 void main() {
   // TC-01 / FR-01 / FR-23 / NFR-06
@@ -10,10 +16,17 @@ void main() {
     testWidgets(
       'starts on /scan when onboarding_done=true and switches across all 3 tabs',
       (WidgetTester tester) async {
+        final _MockScanRepository scanRepo = _MockScanRepository();
+        when(() => scanRepo.watchScans(classId: any(named: 'classId')))
+            .thenAnswer(
+              (_) => Stream<List<ScanRecord>>.value(const <ScanRecord>[]),
+            );
+
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
               onboardingDoneProvider.overrideWithValue(true),
+              scanRepositoryProvider.overrideWithValue(scanRepo),
               scanScreenBuilderProvider.overrideWithValue(
                 (_) => const Center(child: Text('Fake Scan Screen')),
               ),
@@ -35,6 +48,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(container.read(activeNavBranchProvider), 0);
         expect(find.text('Riwayat scan'), findsOneWidget);
+        expect(find.text('Belum ada riwayat scan'), findsOneWidget);
 
         // Switch to Ensiklopedia tab (branch 2).
         await tester.tap(find.text('Ensiklopedia'));

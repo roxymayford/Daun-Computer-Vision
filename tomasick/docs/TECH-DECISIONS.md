@@ -118,15 +118,15 @@ Versi dikunci saat scaffold M1 dan dicatat di sini dari `pubspec.lock` (aturan: 
 | `ultralytics_yolo` | Kamera + inference | `0.8.1` (`^0.8.1`) |
 | `flutter_riverpod` | State | `3.5.0` (`^3.5.0`) |
 | `go_router` | Navigasi | `18.1.5` (`^18.1.5`) |
-| `drift`, `drift_flutter`, `drift_dev`, `build_runner` | DB | TBD (M2/M4) |
-| `path_provider` | Direktori app | `2.1.6` (transitif via `ultralytics_yolo`) |
+| `drift`, `drift_flutter`, `drift_dev`, `build_runner` | DB | `drift` `2.35.4` (`^2.35.4`), `drift_flutter` `0.3.1` (`^0.3.1`), `drift_dev` `2.35.3` (`^2.35.3`), `build_runner` `2.17.1` (`^2.17.1`) |
+| `path_provider` | Direktori app | `2.1.6` (`^2.1.6`) |
 | `image` | Kompres & thumbnail | `4.13.1` (`^4.13.1`) |
 | `image_picker` | Galeri | `1.2.4` (`^1.2.4`) |
 | `shared_preferences` | Flag onboarding | `2.5.6` (`^2.5.6`) |
 | `permission_handler` | Izin kamera & buka pengaturan | `13.0.2` (`^13.0.2`) |
 | `archive` | Buat ZIP | TBD |
 | `share_plus` | Share sheet | TBD |
-| `uuid` | Nama file | `4.6.0` (transitif via `ultralytics_yolo`) |
+| `uuid` | Nama file | `4.6.0` (`^4.6.0`) |
 | `logging` | Log | `1.3.0` (`^1.3.0`) |
 | `flutter_localizations`, `intl` | l10n | SDK + `intl` `0.20.3` |
 | `flutter_lints` / `very_good_analysis` | Lint | `flutter_lints` `6.0.0` (`^6.0.0`) |

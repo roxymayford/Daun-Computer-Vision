@@ -276,14 +276,150 @@ class AppLocalizationsId extends AppLocalizations {
       'Daftar penyakit gagal dimuat dari aset aplikasi.';
 
   @override
-  String get historyPlaceholderTitle => 'Riwayat scan';
-
-  @override
-  String get historyPlaceholderBody =>
-      'Foto hasil pemeriksaan yang tersimpan di ponsel akan tampil di halaman ini.';
-
-  @override
   String get historyGoToScanButton => 'Mulai scan daun';
+
+  @override
+  String get historyTitle => 'Riwayat scan';
+
+  @override
+  String get historyEmptyTitle => 'Belum ada riwayat scan';
+
+  @override
+  String get historyEmptyBody =>
+      'Foto daun tomat yang diperiksa akan otomatis tersimpan di ponsel Anda.';
+
+  @override
+  String get historyExportSemantic => 'Ekspor data koreksi';
+
+  @override
+  String get historyExportSoon =>
+      'Fitur ekspor data koreksi akan tersedia pada pembaruan berikutnya.';
+
+  @override
+  String get historyDeleteAllSemantic => 'Hapus semua riwayat';
+
+  @override
+  String historyHeroTitleHealthy(int healthyCount, int totalCount) {
+    return '$healthyCount dari $totalCount daun tampak sehat';
+  }
+
+  @override
+  String get historyHeroSubtitle =>
+      'Perbandingan hasil pemeriksaan yang tersimpan di ponsel.';
+
+  @override
+  String historyHeroRingSemantic(int percent) {
+    return '$percent persen hasil pemeriksaan menunjukkan daun sehat';
+  }
+
+  @override
+  String get historyStatTotalLabel => 'Total scan';
+
+  @override
+  String get historyStatAttentionLabel => 'Perlu penanganan';
+
+  @override
+  String historyStorageLabel(String size) {
+    return 'Penyimpanan lokal: $size';
+  }
+
+  @override
+  String get historyFilterAll => 'Semua';
+
+  @override
+  String historyFilterEmptyTitle(String className) {
+    return 'Belum ada riwayat untuk $className';
+  }
+
+  @override
+  String get historyFilterEmptyBody =>
+      'Coba pilih kondisi lain atau tampilkan semua riwayat tersimpan.';
+
+  @override
+  String get historyFilterShowAllButton => 'Tampilkan semua';
+
+  @override
+  String get historyStatusHealthy => 'Sehat';
+
+  @override
+  String get historyStatusDisease => 'Penyakit';
+
+  @override
+  String get historyStatusUncertain => 'Kurang yakin';
+
+  @override
+  String get historyCorrectedBadge => 'Dikoreksi';
+
+  @override
+  String get historySourceCapture => 'Foto kamera';
+
+  @override
+  String get historySourceGallery => 'Dari galeri';
+
+  @override
+  String get historyLoadError =>
+      'Riwayat pemeriksaan gagal dimuat dari penyimpanan lokal.';
+
+  @override
+  String get historySaveFailedSnack =>
+      'Hasil tampil, tetapi gagal disimpan ke riwayat lokal.';
+
+  @override
+  String get historyDeleteOneButton => 'Hapus riwayat';
+
+  @override
+  String get historyDeleteOneSemantic => 'Hapus riwayat ini';
+
+  @override
+  String get historyDeleteOneDialogTitle => 'Hapus riwayat scan ini?';
+
+  @override
+  String historyDeleteOneDialogBody(String className) {
+    return 'Foto dan hasil pemeriksaan untuk $className akan dihapus permanen dari ponsel.';
+  }
+
+  @override
+  String get historyDeleteOneConfirm => 'Hapus';
+
+  @override
+  String get historyDeleteAllDialogTitle => 'Hapus semua riwayat scan?';
+
+  @override
+  String historyDeleteAllDialogBody(int count) {
+    return 'Semua $count riwayat beserta foto dan thumbnail tersimpan akan dihapus permanen.';
+  }
+
+  @override
+  String get historyDeleteAllConfirm => 'Hapus semua';
+
+  @override
+  String get historyDeleteCancel => 'Batal';
+
+  @override
+  String get historyDeletedOneSnack => 'Satu riwayat berhasil dihapus.';
+
+  @override
+  String get historyDeletedAllSnack => 'Semua riwayat berhasil dihapus.';
+
+  @override
+  String get historyDeleteFailedSnack => 'Riwayat gagal dihapus. Coba lagi.';
+
+  @override
+  String get historyDetailTitle => 'Detail riwayat';
+
+  @override
+  String get historyDetailBackSemantic => 'Kembali ke riwayat';
+
+  @override
+  String get historyDetailNotFoundTitle => 'Riwayat tidak ditemukan';
+
+  @override
+  String get historyDetailNotFoundBody =>
+      'Entri riwayat ini mungkin sudah dihapus dari penyimpanan lokal.';
+
+  @override
+  String get historyDetailImageMissing =>
+      'Berkas foto tidak ditemukan di penyimpanan lokal.';
 
   @override
   String get photoTipsTitle => 'Tips memotret daun tomat';

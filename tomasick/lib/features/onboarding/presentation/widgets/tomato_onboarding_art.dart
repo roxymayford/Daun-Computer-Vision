@@ -6,6 +6,7 @@ import '../../../../app/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import 'scroll_text_reveal.dart';
 
 /// Compact vector mark showing a tomato with stem leaf (`DESIGN.md` §2.3, §4).
 class TomatoBrandMark extends StatelessWidget {
@@ -87,191 +88,428 @@ class _TomatoMarkPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-class _PhotoHeroBackdrop extends StatelessWidget {
-  const _PhotoHeroBackdrop({
-    required this.assetPath,
-    required this.bottomClearance,
-  });
-
-  final String assetPath;
-  final double bottomClearance;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: <Widget>[
-        ExcludeSemantics(
-          child: Image.asset(
-            assetPath,
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-            filterQuality: FilterQuality.medium,
-          ),
-        ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 88,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: <Color>[
-                    AppColors.background,
-                    AppColors.background.withAlpha(0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 32 + bottomClearance,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: <Color>[
-                    Colors.transparent,
-                    AppColors.cameraBackdrop.withAlpha(96),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Slide 1 hero showing a real tomato plant photograph and staggered callout chips.
-class TomatoSlide1Hero extends StatefulWidget {
-  /// Creates [TomatoSlide1Hero].
-  const TomatoSlide1Hero({
+/// Pinned tomato scrollytelling visual stage that transitions smoothly across
+/// the three onboarding chapters as [progress] moves from `0.0` to `2.0`.
+class ScrollytellingPhotoStage extends StatelessWidget {
+  /// Creates a [ScrollytellingPhotoStage].
+  const ScrollytellingPhotoStage({
     super.key,
     required this.l10n,
+    required this.progress,
+    required this.initialEntrance,
     this.bottomClearance = 96,
+    this.disableAnimations = false,
   });
 
-  /// Localized callout strings.
+  static const String _heroAsset1 = 'assets/images/onboarding_hero_1.jpg';
+  static const String _heroAsset2 = 'assets/images/onboarding_hero_2.jpg';
+  static const String _heroAsset3 = 'assets/images/onboarding_hero_3.jpg';
+
+  /// Localized onboarding copy for callouts, framing pills, and disclaimer.
   final AppLocalizations l10n;
+
+  /// Continuous scroll progress in `[0.0, 2.0]`.
+  final double progress;
+
+  /// Initial mount reveal progress in `[0.0, 1.0]` for Chapter 1 callouts.
+  final double initialEntrance;
 
   /// Bottom space reserved for the floating onboarding CTA bar.
   final double bottomClearance;
 
+  /// Whether reduced-motion mode disables continuous transitions and motion.
+  final bool disableAnimations;
+
   @override
-  State<TomatoSlide1Hero> createState() => _TomatoSlide1HeroState();
+  Widget build(BuildContext context) {
+    final double scanProgress = disableAnimations
+        ? (progress >= 0.5 ? 1.0 : 0.0)
+        : Curves.easeInOutCubic.transform(scrollWindow(progress, 0.36, 0.82));
+    final double harvestBlend = disableAnimations
+        ? (progress >= 1.5 ? 1.0 : 0.0)
+        : Curves.easeInOut.transform(scrollWindow(progress, 1.34, 1.76));
+
+    // Lock leafScale to 1.00 during 0.36..0.90 so hero_1 and hero_2 align 1:1.
+    final double leafScale = disableAnimations
+        ? 1.0
+        : (1.03 -
+              0.03 * scrollWindow(progress, 0.0, 0.36) +
+              0.025 * scrollWindow(progress, 0.90, 1.76));
+    final double harvestScale = disableAnimations
+        ? 1.0
+        : (1.06 - 0.06 * harvestBlend);
+
+    final bool showHero1 = scanProgress < 0.999 && harvestBlend < 0.999;
+    final bool showHero2 = scanProgress > 0.001 && harvestBlend < 0.999;
+    final bool showHero3 = harvestBlend > 0.001;
+    final bool showScannerBeam =
+        !disableAnimations &&
+        scanProgress > 0.02 &&
+        scanProgress < 0.98 &&
+        harvestBlend < 0.01;
+
+    final bool showChapter1Callouts = disableAnimations
+        ? progress < 0.5
+        : progress < 0.42;
+    final bool showChapter2Rules = disableAnimations
+        ? (progress >= 0.5 && progress < 1.5)
+        : (progress > 0.64 && progress < 1.42);
+    final bool showChapter3Disclaimer = disableAnimations
+        ? progress >= 1.5
+        : progress > 1.64;
+
+    final double hero2Opacity = (1.0 - harvestBlend).clamp(0.0, 1.0);
+
+    return ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          if (showHero1)
+            _ScaledHeroPhoto(assetPath: _heroAsset1, scale: leafScale),
+          if (showHero2)
+            _buildMaybeOpaque(
+              opacity: hero2Opacity,
+              child: ClipRect(
+                clipper: _TopRevealClipper(scanProgress),
+                child: _ScaledHeroPhoto(
+                  assetPath: _heroAsset2,
+                  scale: leafScale,
+                ),
+              ),
+            ),
+          if (showHero3)
+            _buildMaybeOpaque(
+              opacity: harvestBlend,
+              child: _ScaledHeroPhoto(
+                assetPath: _heroAsset3,
+                scale: harvestScale,
+              ),
+            ),
+          if (showScannerBeam)
+            IgnorePointer(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _ScannerBeamPainter(fraction: scanProgress),
+                ),
+              ),
+            ),
+          const _TopBackgroundBlend(),
+          _BottomScrimBlend(bottomClearance: bottomClearance),
+          if (showChapter1Callouts)
+            _Chapter1CalloutOverlay(
+              l10n: l10n,
+              progress: progress,
+              initialEntrance: initialEntrance,
+              bottomClearance: bottomClearance,
+              disableAnimations: disableAnimations,
+            ),
+          if (showChapter2Rules)
+            _Chapter2RulesOverlay(
+              l10n: l10n,
+              progress: progress,
+              bottomClearance: bottomClearance,
+              disableAnimations: disableAnimations,
+            ),
+          if (showChapter3Disclaimer)
+            _Chapter3DisclaimerOverlay(
+              l10n: l10n,
+              progress: progress,
+              bottomClearance: bottomClearance,
+              disableAnimations: disableAnimations,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMaybeOpaque({required double opacity, required Widget child}) {
+    if (opacity >= 0.999) {
+      return child;
+    }
+    return Opacity(opacity: opacity.clamp(0.0, 1.0), child: child);
+  }
 }
 
-class _TomatoSlide1HeroState extends State<TomatoSlide1Hero>
-    with SingleTickerProviderStateMixin {
-  static const String _heroAsset = 'assets/images/onboarding_hero_1.jpg';
+class _ScaledHeroPhoto extends StatelessWidget {
+  const _ScaledHeroPhoto({required this.assetPath, required this.scale});
 
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    // Stagger: initial hero + 80 ms per chip (`DESIGN.md` §3.4).
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 480),
-    )..forward();
-  }
+  final String assetPath;
+  final double scale;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.value = 1.0;
+  Widget build(BuildContext context) {
+    final Widget image = ExcludeSemantics(
+      child: Image.asset(
+        assetPath,
+        fit: BoxFit.cover,
+        alignment: Alignment.center,
+        filterQuality: FilterQuality.medium,
+      ),
+    );
+    if ((scale - 1.0).abs() < 0.0005) {
+      return image;
     }
+    return Transform.scale(scale: scale, child: image);
   }
+}
+
+class _TopBackgroundBlend extends StatelessWidget {
+  const _TopBackgroundBlend();
 
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  Widget build(BuildContext context) {
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      height: 88,
+      child: IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[
+                AppColors.background,
+                AppColors.background.withAlpha(0),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
+}
 
-  Animation<double> _calloutProgress(int index) {
-    final double start = (0.16 * (index + 1)).clamp(0.0, 0.75);
-    final double end = math.min(1.0, start + 0.35);
-    return CurvedAnimation(
-      parent: _controller,
-      curve: Interval(start, end, curve: Curves.easeOut),
+class _BottomScrimBlend extends StatelessWidget {
+  const _BottomScrimBlend({required this.bottomClearance});
+
+  final double bottomClearance;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: 32 + bottomClearance,
+      child: IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[
+                Colors.transparent,
+                AppColors.cameraBackdrop.withAlpha(96),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TopRevealClipper extends CustomClipper<Rect> {
+  const _TopRevealClipper(this.revealFraction);
+
+  final double revealFraction;
+
+  @override
+  Rect getClip(Size size) {
+    return Rect.fromLTWH(
+      0,
+      0,
+      size.width,
+      size.height * revealFraction.clamp(0.0, 1.0),
     );
   }
 
   @override
+  bool shouldReclip(covariant _TopRevealClipper oldClipper) =>
+      oldClipper.revealFraction != revealFraction;
+}
+
+class _ScannerBeamPainter extends CustomPainter {
+  const _ScannerBeamPainter({required this.fraction});
+
+  final double fraction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double y = size.height * fraction.clamp(0.0, 1.0);
+    final double trailTop = math.max(0.0, y - 40.0);
+    final double trailHeight = y - trailTop;
+
+    if (trailHeight > 0.5) {
+      final Rect trailRect = Rect.fromLTWH(
+        0,
+        trailTop,
+        size.width,
+        trailHeight,
+      );
+      final Paint trailPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            AppColors.primary.withAlpha(0),
+            AppColors.primary.withAlpha(76),
+          ],
+        ).createShader(trailRect);
+      canvas.drawRect(trailRect, trailPaint);
+    }
+
+    final Paint beamPaint = Paint()
+      ..color = AppColors.primary
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(Offset(0, y), Offset(size.width, y), beamPaint);
+
+    const double margin = AppSpacing.screenPadding;
+    if (size.width > margin * 2 + 28) {
+      const double tick = 7.0;
+      final double yTop = math.max(0.0, y - tick);
+      final double yBottom = math.min(size.height, y + tick);
+      canvas.drawLine(Offset(margin, yTop), Offset(margin, yBottom), beamPaint);
+      canvas.drawLine(
+        Offset(size.width - margin, yTop),
+        Offset(size.width - margin, yBottom),
+        beamPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScannerBeamPainter oldDelegate) =>
+      oldDelegate.fraction != fraction;
+}
+
+class _Chapter1CalloutOverlay extends StatelessWidget {
+  const _Chapter1CalloutOverlay({
+    required this.l10n,
+    required this.progress,
+    required this.initialEntrance,
+    required this.bottomClearance,
+    required this.disableAnimations,
+  });
+
+  final AppLocalizations l10n;
+  final double progress;
+  final double initialEntrance;
+  final double bottomClearance;
+  final bool disableAnimations;
+
+  double _chipVisibility(int index, double exitT) {
+    if (disableAnimations) return 1.0;
+    final double start = (0.16 * (index + 1)).clamp(0.0, 0.75);
+    final double end = math.min(1.0, start + 0.35);
+    final double entryT = Curves.easeOut.transform(
+      scrollWindow(initialEntrance, start, end),
+    );
+    return (entryT * (1.0 - exitT)).clamp(0.0, 1.0);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final AppLocalizations l10n = widget.l10n;
+    final double exitT = disableAnimations
+        ? 0.0
+        : Curves.easeIn.transform(scrollWindow(progress, 0.24, 0.42));
 
-    return ClipRect(
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          final double w = constraints.maxWidth;
-          final double h = constraints.maxHeight;
-          final double availableH = math.max(180, h - widget.bottomClearance);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double w = constraints.maxWidth;
+        final double h = constraints.maxHeight;
+        final double availableH = math.max(180, h - bottomClearance);
 
-          final List<_CalloutSpec> callouts = <_CalloutSpec>[
-            _CalloutSpec(
-              label: l10n.onboardingCalloutHealthy,
-              dotColor: AppColors.primary,
-              chipOffset: Offset(w * 0.06, availableH * 0.14),
-              targetPoint: Offset(w * 0.46, availableH * 0.56),
-              angleRad: -0.06,
-              progress: disableAnimations ? null : _calloutProgress(0),
-            ),
-            _CalloutSpec(
-              label: l10n.onboardingCalloutEarlyBlight,
-              dotColor: AppColors.amber,
-              chipOffset: Offset(w * 0.45, availableH * 0.24),
-              targetPoint: Offset(w * 0.62, availableH * 0.62),
-              angleRad: 0.05,
-              progress: disableAnimations ? null : _calloutProgress(1),
-            ),
-            _CalloutSpec(
-              label: l10n.onboardingCalloutLateBlight,
-              dotColor: AppColors.tomato,
-              chipOffset: Offset(w * 0.08, availableH * 0.46),
-              targetPoint: Offset(w * 0.36, availableH * 0.78),
-              angleRad: -0.04,
-              progress: disableAnimations ? null : _calloutProgress(2),
-            ),
-          ];
-
-          return Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              _PhotoHeroBackdrop(
-                assetPath: _heroAsset,
-                bottomClearance: widget.bottomClearance,
+        const List<double> parallaxDrifts = <double>[-10.0, -16.0, -22.0];
+        final List<
+          ({String label, Color dot, Offset base, Offset target, double angle})
+        >
+        seeds =
+            <
+              ({
+                String label,
+                Color dot,
+                Offset base,
+                Offset target,
+                double angle,
+              })
+            >[
+              (
+                label: l10n.onboardingCalloutHealthy,
+                dot: AppColors.primary,
+                base: Offset(w * 0.06, availableH * 0.14),
+                target: Offset(w * 0.46, availableH * 0.56),
+                angle: -0.06,
               ),
-              RepaintBoundary(
-                child: CustomPaint(
-                  painter: _PhotoCalloutLeaderPainter(
-                    callouts: callouts,
-                    containerWidth: w,
-                  ),
+              (
+                label: l10n.onboardingCalloutEarlyBlight,
+                dot: AppColors.amber,
+                base: Offset(w * 0.45, availableH * 0.24),
+                target: Offset(w * 0.62, availableH * 0.62),
+                angle: 0.05,
+              ),
+              (
+                label: l10n.onboardingCalloutLateBlight,
+                dot: AppColors.tomato,
+                base: Offset(w * 0.08, availableH * 0.46),
+                target: Offset(w * 0.36, availableH * 0.78),
+                angle: -0.04,
+              ),
+            ];
+
+        final List<_CalloutSpec> callouts = <_CalloutSpec>[
+          for (int i = 0; i < seeds.length; i++)
+            () {
+              final double vis = _chipVisibility(i, exitT);
+              final double entryShift = disableAnimations
+                  ? 0.0
+                  : (1.0 -
+                            Curves.easeOut.transform(
+                              scrollWindow(
+                                initialEntrance,
+                                (0.16 * (i + 1)).clamp(0.0, 0.75),
+                                math.min(
+                                  1.0,
+                                  (0.16 * (i + 1)).clamp(0.0, 0.75) + 0.35,
+                                ),
+                              ),
+                            )) *
+                        8.0;
+              final double exitShift = exitT * parallaxDrifts[i];
+              return _CalloutSpec(
+                label: seeds[i].label,
+                dotColor: seeds[i].dot,
+                chipOffset: Offset(
+                  seeds[i].base.dx,
+                  seeds[i].base.dy + entryShift + exitShift,
+                ),
+                targetPoint: seeds[i].target,
+                angleRad: seeds[i].angle,
+                visibility: vis,
+              );
+            }(),
+        ];
+
+        return Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            RepaintBoundary(
+              child: CustomPaint(
+                painter: _PhotoCalloutLeaderPainter(
+                  callouts: callouts,
+                  containerWidth: w,
                 ),
               ),
-              for (final _CalloutSpec spec in callouts)
-                _AnimatedCalloutChip(spec: spec, containerWidth: w),
-            ],
-          );
-        },
-      ),
+            ),
+            for (final _CalloutSpec spec in callouts)
+              _CalloutChipItem(spec: spec, containerWidth: w),
+          ],
+        );
+      },
     );
   }
 }
@@ -283,7 +521,7 @@ class _CalloutSpec {
     required this.chipOffset,
     required this.targetPoint,
     required this.angleRad,
-    required this.progress,
+    required this.visibility,
   });
 
   final String label;
@@ -291,14 +529,11 @@ class _CalloutSpec {
   final Offset chipOffset;
   final Offset targetPoint;
   final double angleRad;
-  final Animation<double>? progress;
+  final double visibility;
 }
 
-class _AnimatedCalloutChip extends StatelessWidget {
-  const _AnimatedCalloutChip({
-    required this.spec,
-    required this.containerWidth,
-  });
+class _CalloutChipItem extends StatelessWidget {
+  const _CalloutChipItem({required this.spec, required this.containerWidth});
 
   final _CalloutSpec spec;
   final double containerWidth;
@@ -354,26 +589,12 @@ class _AnimatedCalloutChip extends StatelessWidget {
       ),
     );
 
-    final Animation<double>? anim = spec.progress;
     return Positioned(
       left: spec.chipOffset.dx,
       top: spec.chipOffset.dy,
-      child: anim == null
+      child: spec.visibility >= 0.999
           ? chip
-          : AnimatedBuilder(
-              animation: anim,
-              builder: (BuildContext context, Widget? child) {
-                final double t = anim.value;
-                return Opacity(
-                  opacity: t,
-                  child: Transform.translate(
-                    offset: Offset(0, (1.0 - t) * 8),
-                    child: child,
-                  ),
-                );
-              },
-              child: chip,
-            ),
+          : Opacity(opacity: spec.visibility, child: chip),
     );
   }
 }
@@ -389,18 +610,20 @@ class _PhotoCalloutLeaderPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Paint haloPaint = Paint()
-      ..color = AppColors.cameraBackdrop.withAlpha(90)
-      ..strokeWidth = 2.6
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-    final Paint linePaint = Paint()
-      ..color = AppColors.surface.withAlpha(235)
-      ..strokeWidth = 1.5
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-
     for (final _CalloutSpec spec in callouts) {
+      if (spec.visibility <= 0.01) continue;
+      final double alphaScale = spec.visibility;
+      final Paint haloPaint = Paint()
+        ..color = AppColors.cameraBackdrop.withAlpha((90 * alphaScale).round())
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke;
+      final Paint linePaint = Paint()
+        ..color = AppColors.surface.withAlpha((235 * alphaScale).round())
+        ..strokeWidth = 1.5
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke;
+
       final Offset start = Offset(
         spec.chipOffset.dx + math.min(containerWidth * 0.16, 56),
         spec.chipOffset.dy + 20,
@@ -411,14 +634,22 @@ class _PhotoCalloutLeaderPainter extends CustomPainter {
       canvas.drawCircle(
         spec.targetPoint,
         7.5,
-        Paint()..color = AppColors.cameraBackdrop.withAlpha(70),
+        Paint()
+          ..color = AppColors.cameraBackdrop.withAlpha(
+            (70 * alphaScale).round(),
+          ),
       );
       canvas.drawCircle(
         spec.targetPoint,
         6.5,
-        Paint()..color = AppColors.surface,
+        Paint()
+          ..color = AppColors.surface.withAlpha((255 * alphaScale).round()),
       );
-      canvas.drawCircle(spec.targetPoint, 4.2, Paint()..color = spec.dotColor);
+      canvas.drawCircle(
+        spec.targetPoint,
+        4.2,
+        Paint()..color = spec.dotColor.withAlpha((255 * alphaScale).round()),
+      );
     }
   }
 
@@ -443,62 +674,97 @@ class _PhotoCalloutLeaderPainter extends CustomPainter {
       oldDelegate.containerWidth != containerWidth;
 }
 
-/// Slide 2 hero featuring a real live-detected tomato leaf photo and rule pills.
-class TomatoSlide2Hero extends StatelessWidget {
-  /// Creates [TomatoSlide2Hero].
-  const TomatoSlide2Hero({
-    super.key,
+class _Chapter2RulesOverlay extends StatelessWidget {
+  const _Chapter2RulesOverlay({
     required this.l10n,
-    this.bottomClearance = 96,
+    required this.progress,
+    required this.bottomClearance,
+    required this.disableAnimations,
   });
 
-  static const String _heroAsset = 'assets/images/onboarding_hero_2.jpg';
-
-  /// Localized framing rules.
   final AppLocalizations l10n;
-
-  /// Bottom space reserved for the floating onboarding CTA bar.
+  final double progress;
   final double bottomClearance;
+  final bool disableAnimations;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: <Widget>[
-        _PhotoHeroBackdrop(
-          assetPath: _heroAsset,
-          bottomClearance: bottomClearance,
+    final double exitT = disableAnimations
+        ? 0.0
+        : Curves.easeIn.transform(scrollWindow(progress, 1.24, 1.40));
+
+    final List<({IconData icon, String label, double start, double end})>
+    rules = <({IconData icon, String label, double start, double end})>[
+      (
+        icon: Icons.crop_free_rounded,
+        label: l10n.onboardingSlide2RuleFrame,
+        start: 0.66,
+        end: 0.80,
+      ),
+      (
+        icon: Icons.center_focus_strong_rounded,
+        label: l10n.onboardingSlide2RuleDistance,
+        start: 0.72,
+        end: 0.86,
+      ),
+      (
+        icon: Icons.wb_sunny_outlined,
+        label: l10n.onboardingSlide2RuleLight,
+        start: 0.78,
+        end: 0.92,
+      ),
+    ];
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screenPadding,
+        AppSpacing.md,
+        AppSpacing.screenPadding,
+        bottomClearance + AppSpacing.md,
+      ),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: <Widget>[
+            for (final ({IconData icon, String label, double start, double end})
+                rule
+                in rules)
+              _buildAnimatedRulePill(
+                icon: rule.icon,
+                label: rule.label,
+                start: rule.start,
+                end: rule.end,
+                exitT: exitT,
+              ),
+          ],
         ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.screenPadding,
-            AppSpacing.md,
-            AppSpacing.screenPadding,
-            bottomClearance + AppSpacing.md,
-          ),
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: <Widget>[
-                _RulePill(
-                  icon: Icons.crop_free_rounded,
-                  label: l10n.onboardingSlide2RuleFrame,
-                ),
-                _RulePill(
-                  icon: Icons.center_focus_strong_rounded,
-                  label: l10n.onboardingSlide2RuleDistance,
-                ),
-                _RulePill(
-                  icon: Icons.wb_sunny_outlined,
-                  label: l10n.onboardingSlide2RuleLight,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+      ),
+    );
+  }
+
+  Widget _buildAnimatedRulePill({
+    required IconData icon,
+    required String label,
+    required double start,
+    required double end,
+    required double exitT,
+  }) {
+    if (disableAnimations) {
+      return _RulePill(icon: icon, label: label);
+    }
+    final double enterT = Curves.easeOutCubic.transform(
+      scrollWindow(progress, start, end),
+    );
+    final double opacity = (enterT * (1.0 - exitT)).clamp(0.0, 1.0);
+    final double dy = (1.0 - enterT) * 14.0 - exitT * 16.0;
+    return Opacity(
+      opacity: opacity,
+      child: Transform.translate(
+        offset: Offset(0, dy),
+        child: _RulePill(icon: icon, label: label),
+      ),
     );
   }
 }
@@ -547,90 +813,110 @@ class _RulePill extends StatelessWidget {
   }
 }
 
-/// Slide 3 hero featuring a real tomato vine photograph and high-contrast disclaimer card.
-class TomatoSlide3Hero extends StatelessWidget {
-  /// Creates [TomatoSlide3Hero].
-  const TomatoSlide3Hero({
-    super.key,
+class _Chapter3DisclaimerOverlay extends StatelessWidget {
+  const _Chapter3DisclaimerOverlay({
     required this.l10n,
-    this.bottomClearance = 96,
+    required this.progress,
+    required this.bottomClearance,
+    required this.disableAnimations,
   });
 
-  static const String _heroAsset = 'assets/images/onboarding_hero_3.jpg';
-
-  /// Localized disclaimer strings.
   final AppLocalizations l10n;
-
-  /// Bottom space reserved for the floating onboarding CTA bar.
+  final double progress;
   final double bottomClearance;
+  final bool disableAnimations;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: <Widget>[
-        _PhotoHeroBackdrop(
-          assetPath: _heroAsset,
-          bottomClearance: bottomClearance,
-        ),
-        Padding(
+    final double enterT = disableAnimations
+        ? 1.0
+        : Curves.easeOutCubic.transform(scrollWindow(progress, 1.66, 1.92));
+    final double dy = disableAnimations ? 0.0 : (1.0 - enterT) * 24.0;
+    final double scale = disableAnimations ? 1.0 : (0.97 + 0.03 * enterT);
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double availableH = math.max(
+          120,
+          constraints.maxHeight - bottomClearance,
+        );
+        final bool isCompact = availableH < 220;
+        final double outerVertical = isCompact ? AppSpacing.sm : AppSpacing.lg;
+        final double cardPadding = isCompact ? AppSpacing.lg : AppSpacing.xl;
+
+        final Widget card = Container(
+          padding: EdgeInsets.all(cardPadding),
+          decoration: BoxDecoration(
+            color: AppColors.amberContainer,
+            borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+            boxShadow: const <BoxShadow>[
+              BoxShadow(
+                color: AppColors.navShadow,
+                blurRadius: 16,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Icon(
+                Icons.info_outline_rounded,
+                size: 22,
+                color: AppColors.onAmber,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.onboardingDisclaimerCardTitle,
+                      style: AppTextStyles.title.copyWith(
+                        color: AppColors.onAmber,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.onboardingDisclaimerCardBody,
+                      style: AppTextStyles.body.copyWith(
+                        color: AppColors.onAmber,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+
+        final Widget animatedCard = enterT >= 0.999
+            ? card
+            : Opacity(
+                opacity: enterT.clamp(0.0, 1.0),
+                child: Transform.translate(
+                  offset: Offset(0, dy),
+                  child: Transform.scale(scale: scale, child: card),
+                ),
+              );
+
+        return Padding(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.screenPadding,
-            AppSpacing.lg,
+            outerVertical,
             AppSpacing.screenPadding,
-            bottomClearance + AppSpacing.lg,
+            bottomClearance + outerVertical,
           ),
           child: Align(
             alignment: Alignment.topCenter,
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              decoration: BoxDecoration(
-                color: AppColors.amberContainer,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-                boxShadow: const <BoxShadow>[
-                  BoxShadow(
-                    color: AppColors.navShadow,
-                    blurRadius: 16,
-                    offset: Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  const Icon(
-                    Icons.info_outline_rounded,
-                    size: 22,
-                    color: AppColors.onAmber,
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          l10n.onboardingDisclaimerCardTitle,
-                          style: AppTextStyles.title.copyWith(
-                            color: AppColors.onAmber,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          l10n.onboardingDisclaimerCardBody,
-                          style: AppTextStyles.body.copyWith(
-                            color: AppColors.onAmber,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+            child: SingleChildScrollView(
+              physics: const NeverScrollableScrollPhysics(),
+              child: animatedCard,
             ),
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 }

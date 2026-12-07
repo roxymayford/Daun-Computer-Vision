@@ -537,6 +537,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Mulai memindai daun tomat, geser ke kanan atau ketuk tombol ini';
 
   @override
+  String get onboardingScrollHint => 'Gulir ke bawah';
+
+  @override
   String get feedbackSheetTitle => 'Koreksi hasil';
 
   @override

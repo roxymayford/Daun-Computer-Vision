@@ -5,12 +5,14 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tomasick/app/l10n/app_l10n.dart';
 import 'package:tomasick/app/router.dart';
+import 'package:tomasick/core/theme/app_colors.dart';
 import 'package:tomasick/core/theme/app_theme.dart';
 import 'package:tomasick/core/widgets/app_logo_mark.dart';
 import 'package:tomasick/core/widgets/slide_to_start_button.dart';
 import 'package:tomasick/features/onboarding/data/shared_preferences_onboarding_repository.dart';
 import 'package:tomasick/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:tomasick/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:tomasick/features/onboarding/presentation/widgets/scroll_text_reveal.dart';
 import 'package:tomasick/features/onboarding/presentation/widgets/tomato_onboarding_art.dart';
 import 'package:tomasick/features/scan/domain/camera_permission_repository.dart';
 import 'package:tomasick/features/scan/domain/camera_permission_state.dart';
@@ -273,6 +275,199 @@ void main() {
           findsOneWidget,
         );
         expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'vertical drag scrubs scrollytelling across Chapter 1, 2, and 3',
+      (WidgetTester tester) async {
+        await tester.binding.setSurfaceSize(const Size(400, 800));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.light,
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: appSupportedLocales,
+              locale: const Locale('id'),
+              home: const OnboardingScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Gulir ke bawah'), findsOneWidget);
+        expect(
+          _assetImageFinder('assets/images/onboarding_hero_1.jpg'),
+          findsOneWidget,
+        );
+
+        final Finder scrollFinder = find.byKey(
+          const ValueKey<String>('onboarding_scrollytelling_scroll'),
+        );
+
+        // Scroll into Chapter 2 plateau (viewport 800 -> chapterExtent 576).
+        await tester.drag(scrollFinder, const Offset(0, -300));
+        await tester.pumpAndSettle();
+        await tester.drag(scrollFinder, const Offset(0, -300));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Gulir ke bawah'), findsNothing);
+        expect(
+          find.bySemanticsLabel('Foto satu daun dengan jelas'),
+          findsOneWidget,
+        );
+        expect(
+          _assetImageFinder('assets/images/onboarding_hero_2.jpg'),
+          findsOneWidget,
+        );
+        expect(find.text('Satu daun di bingkai'), findsOneWidget);
+        expect(find.text('Jarak 20 sampai 30 cm'), findsOneWidget);
+        expect(find.text('Cahaya terang dan stabil'), findsOneWidget);
+
+        // Scroll into Chapter 3 anchor.
+        await tester.drag(scrollFinder, const Offset(0, -350));
+        await tester.pumpAndSettle();
+        await tester.drag(scrollFinder, const Offset(0, -350));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.bySemanticsLabel('Alat bantu pengenalan awal'),
+          findsOneWidget,
+        );
+        expect(
+          _assetImageFinder('assets/images/onboarding_hero_3.jpg'),
+          findsOneWidget,
+        );
+        expect(find.text('Perlu diingat'), findsOneWidget);
+        expect(find.byType(SlideToStartButton), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'mid-transition scroll composites hero_1 + hero_2 wipe and reveals words progressively',
+      (WidgetTester tester) async {
+        await tester.binding.setSurfaceSize(const Size(400, 800));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.light,
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: appSupportedLocales,
+              locale: const Locale('id'),
+              home: const OnboardingScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final ScrollController scrollController = tester
+            .widget<SingleChildScrollView>(
+              find.byKey(
+                const ValueKey<String>('onboarding_scrollytelling_scroll'),
+              ),
+            )
+            .controller!;
+        const double chapterExtent = 576.0;
+
+        // Scrub to progress = 0.62 (scanner wipe + mid headline reveal).
+        scrollController.jumpTo(chapterExtent * 0.62);
+        await tester.pump();
+
+        expect(
+          _assetImageFinder('assets/images/onboarding_hero_1.jpg'),
+          findsOneWidget,
+        );
+        expect(
+          _assetImageFinder('assets/images/onboarding_hero_2.jpg'),
+          findsOneWidget,
+        );
+
+        TextSpan titleTextSpan() =>
+            tester
+                    .widget<Text>(
+                      find.descendant(
+                        of: find.byType(ScrollRevealDisplayTitle),
+                        matching: find.byType(Text),
+                      ),
+                    )
+                    .textSpan!
+                as TextSpan;
+
+        final TextSpan midRoot = titleTextSpan();
+        final TextSpan midFirst = midRoot.children!.first as TextSpan;
+        final TextSpan midLast = midRoot.children!.last as TextSpan;
+        expect(midFirst.style!.color, equals(AppColors.ink));
+        expect(midFirst.style!.color!.a, greaterThan(midLast.style!.color!.a));
+
+        // Finish Chapter 2 reveal at p = 1.00.
+        scrollController.jumpTo(chapterExtent);
+        await tester.pump();
+
+        expect(
+          _assetImageFinder('assets/images/onboarding_hero_1.jpg'),
+          findsNothing,
+        );
+        expect(
+          _assetImageFinder('assets/images/onboarding_hero_2.jpg'),
+          findsOneWidget,
+        );
+
+        final TextSpan fullRoot = titleTextSpan();
+        final TextSpan fullFirst = fullRoot.children!.first as TextSpan;
+        final TextSpan fullLast = fullRoot.children!.last as TextSpan;
+        expect(fullFirst.style!.color, equals(AppColors.ink));
+        expect(fullLast.style!.color, equals(AppColors.ink));
+      },
+    );
+
+    testWidgets(
+      'tapping onboardingBackSemantic from Chapter 2 returns to Chapter 1',
+      (WidgetTester tester) async {
+        await tester.binding.setSurfaceSize(const Size(400, 800));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.light,
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: appSupportedLocales,
+              locale: const Locale('id'),
+              home: const OnboardingScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Lanjut'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.bySemanticsLabel('Foto satu daun dengan jelas'),
+          findsOneWidget,
+        );
+        final Finder backButton = find.byTooltip(
+          'Kembali ke langkah sebelumnya',
+        );
+        expect(backButton, findsOneWidget);
+
+        await tester.tap(backButton);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.bySemanticsLabel('Periksa daun tomat tanpa internet'),
+          findsOneWidget,
+        );
+        expect(
+          _assetImageFinder('assets/images/onboarding_hero_1.jpg'),
+          findsOneWidget,
+        );
+        expect(backButton, findsNothing);
       },
     );
   });

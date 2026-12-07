@@ -11,9 +11,10 @@ import '../../../../core/widgets/app_logo_mark.dart';
 import '../../../../core/widgets/slide_to_start_button.dart';
 import '../../scan/presentation/camera_permission_controller.dart';
 import 'onboarding_controller.dart';
+import 'widgets/scroll_text_reveal.dart';
 import 'widgets/tomato_onboarding_art.dart';
 
-/// `SCR-01`: Three-slide first-run onboarding and disclaimer flow (`FR-14`, `TC-16`).
+/// `SCR-01`: Three-chapter scrollytelling onboarding and disclaimer flow (`FR-14`, `TC-16`).
 class OnboardingScreen extends ConsumerStatefulWidget {
   /// Creates [OnboardingScreen].
   const OnboardingScreen({super.key});
@@ -22,35 +23,72 @@ class OnboardingScreen extends ConsumerStatefulWidget {
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
+    with SingleTickerProviderStateMixin {
   static const int _slideCount = 3;
 
-  late final PageController _pageController;
-  int _currentPage = 0;
+  late final ScrollController _scrollController;
+  late final AnimationController _entranceController;
+  double _chapterExtent = 480.0;
   bool _isCompleting = false;
+  bool _precached = false;
 
   @override
   void initState() {
     super.initState();
-    _pageController = PageController();
+    _scrollController = ScrollController();
+    _entranceController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 520),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (disableAnimations) {
+      _entranceController.value = 1.0;
+    } else if (!_entranceController.isAnimating &&
+        _entranceController.value == 0.0) {
+      _entranceController.forward();
+    }
+
+    if (!_precached) {
+      _precached = true;
+      for (final String asset in const <String>[
+        'assets/images/onboarding_hero_1.jpg',
+        'assets/images/onboarding_hero_2.jpg',
+        'assets/images/onboarding_hero_3.jpg',
+      ]) {
+        precacheImage(AssetImage(asset), context, onError: (_, _) {});
+      }
+    }
   }
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _entranceController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
-  Future<void> _goToPage(int index) async {
-    if (index < 0 || index >= _slideCount) return;
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _pageController.jumpToPage(index);
+  Future<void> _goToChapter(int index) async {
+    if (index < 0 || index >= _slideCount || !_scrollController.hasClients) {
       return;
     }
-    await _pageController.animateToPage(
-      index,
-      duration: AppSpacing.transitionDuration,
-      curve: Curves.easeOut,
+    final double target = (index * _chapterExtent).clamp(
+      0.0,
+      _scrollController.position.maxScrollExtent,
+    );
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scrollController.jumpTo(target);
+      return;
+    }
+    await _scrollController.animateTo(
+      target,
+      duration: const Duration(milliseconds: 680),
+      curve: Curves.easeInOutCubic,
     );
   }
 
@@ -75,157 +113,453 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final EdgeInsets mediaPadding = MediaQuery.paddingOf(context);
+    final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
     final double topHeaderClearance = mediaPadding.top + 64;
     final double bottomClearance =
         mediaPadding.bottom + AppSpacing.primaryButtonHeight + AppSpacing.xxl;
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Stack(
-        fit: StackFit.expand,
-        children: <Widget>[
-          PageView(
-            controller: _pageController,
-            onPageChanged: (int page) {
-              setState(() => _currentPage = page);
-            },
-            children: <Widget>[
-              _OnboardingSlidePage(
-                topHeaderClearance: topHeaderClearance,
-                bottomClearance: bottomClearance,
-                titleBefore: l10n.onboardingSlide1TitleBefore,
-                titleAfter: l10n.onboardingSlide1TitleAfter,
-                body: l10n.onboardingSlide1Body,
-                hero: TomatoSlide1Hero(
-                  l10n: l10n,
-                  bottomClearance: bottomClearance,
-                ),
-              ),
-              _OnboardingSlidePage(
-                topHeaderClearance: topHeaderClearance,
-                bottomClearance: bottomClearance,
-                titleBefore: l10n.onboardingSlide2TitleBefore,
-                titleAfter: l10n.onboardingSlide2TitleAfter,
-                body: l10n.onboardingSlide2Body,
-                hero: TomatoSlide2Hero(
-                  l10n: l10n,
-                  bottomClearance: bottomClearance,
-                ),
-              ),
-              _OnboardingSlidePage(
-                topHeaderClearance: topHeaderClearance,
-                bottomClearance: bottomClearance,
-                titleBefore: l10n.onboardingSlide3TitleBefore,
-                titleAfter: l10n.onboardingSlide3TitleAfter,
-                body: l10n.onboardingSlide3Body,
-                hero: TomatoSlide3Hero(
-                  l10n: l10n,
-                  bottomClearance: bottomClearance,
-                ),
-              ),
-            ],
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: ColoredBox(
-              color: AppColors.background,
-              child: SafeArea(
-                bottom: false,
-                child: _TopOnboardingBar(
-                  appTitle: l10n.appTitle,
-                  currentStep: _currentPage + 1,
-                  totalSteps: _slideCount,
-                  progressSemantic: l10n.onboardingProgressSemantic(
-                    _currentPage + 1,
-                    _slideCount,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screenPadding,
-                  AppSpacing.sm,
-                  AppSpacing.screenPadding,
-                  AppSpacing.lg,
-                ),
-                child: Row(
-                  children: <Widget>[
-                    if (_currentPage > 0) ...<Widget>[
-                      DecoratedBox(
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: AppColors.navShadow,
-                              blurRadius: 16,
-                              offset: Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: IconButton(
-                          onPressed: _isCompleting
-                              ? null
-                              : () => _goToPage(_currentPage - 1),
-                          tooltip: l10n.onboardingBackSemantic,
-                          style: IconButton.styleFrom(
-                            backgroundColor: AppColors.surface,
-                            foregroundColor: AppColors.ink,
-                            minimumSize: const Size(
-                              AppSpacing.primaryButtonHeight,
-                              AppSpacing.primaryButtonHeight,
-                            ),
-                          ),
-                          icon: const Icon(Icons.arrow_back_rounded, size: 22),
+      body: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double viewportHeight = constraints.maxHeight;
+          final double chapterExtent = (viewportHeight * 0.72).clamp(
+            420.0,
+            620.0,
+          );
+          _chapterExtent = chapterExtent;
+          final double totalScrollHeight =
+              viewportHeight + (_slideCount - 1) * chapterExtent;
+          final double minHeaderHeight = MediaQuery.textScalerOf(context)
+              .scale(148)
+              .clamp(148.0, viewportHeight * 0.44);
+
+          return AnimatedBuilder(
+            animation: Listenable.merge(<Listenable>[
+              _scrollController,
+              _entranceController,
+            ]),
+            builder: (BuildContext context, Widget? _) {
+              final double progress =
+                  (_scrollController.hasClients && chapterExtent > 0)
+                  ? (_scrollController.offset / chapterExtent).clamp(0.0, 2.0)
+                  : 0.0;
+              final int activeStep = progress < 0.5
+                  ? 0
+                  : (progress < 1.5 ? 1 : 2);
+              final double scrollHintOpacity = disableAnimations
+                  ? 0.0
+                  : (1.0 -
+                            Curves.easeOut.transform(
+                              scrollWindow(progress, 0.02, 0.14),
+                            )) *
+                        _entranceController.value;
+
+              return Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      SizedBox(height: topHeaderClearance),
+                      _ScrollytellingHeaderStage(
+                        l10n: l10n,
+                        progress: progress,
+                        activeStep: activeStep,
+                        initialEntrance: _entranceController.value,
+                        minHeaderHeight: minHeaderHeight,
+                        disableAnimations: disableAnimations,
+                      ),
+                      Expanded(
+                        child: ScrollytellingPhotoStage(
+                          l10n: l10n,
+                          progress: progress,
+                          initialEntrance: _entranceController.value,
+                          bottomClearance: bottomClearance,
+                          disableAnimations: disableAnimations,
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.md),
                     ],
-                    Expanded(
-                      child: _currentPage < _slideCount - 1
-                          ? DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(
-                                  AppSpacing.radiusPill,
-                                ),
-                                boxShadow: const <BoxShadow>[
-                                  BoxShadow(
-                                    color: AppColors.navShadow,
-                                    blurRadius: 16,
-                                    offset: Offset(0, 6),
-                                  ),
-                                ],
-                              ),
-                              child: FilledButton(
-                                onPressed: () => _goToPage(_currentPage + 1),
-                                style: FilledButton.styleFrom(
-                                  minimumSize: const Size(
-                                    AppSpacing.minTouchTarget,
-                                    AppSpacing.primaryButtonHeight,
-                                  ),
-                                ),
-                                child: Text(l10n.onboardingNextButton),
-                              ),
-                            )
-                          : SlideToStartButton(
-                              label: l10n.onboardingStartButton,
-                              semanticLabel: l10n.onboardingStartSemantic,
-                              enabled: !_isCompleting,
-                              onComplete: _finishOnboarding,
-                            ),
+                  ),
+                  Positioned.fill(
+                    child: ExcludeSemantics(
+                      child: SingleChildScrollView(
+                        key: const ValueKey<String>(
+                          'onboarding_scrollytelling_scroll',
+                        ),
+                        controller: _scrollController,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: SizedBox(
+                          width: double.infinity,
+                          height: totalScrollHeight,
+                        ),
+                      ),
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: ColoredBox(
+                      color: AppColors.background,
+                      child: SafeArea(
+                        bottom: false,
+                        child: _TopOnboardingBar(
+                          appTitle: l10n.appTitle,
+                          progress: progress,
+                          activeStep: activeStep,
+                          totalSteps: _slideCount,
+                          disableAnimations: disableAnimations,
+                          progressSemantic: l10n.onboardingProgressSemantic(
+                            activeStep + 1,
+                            _slideCount,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: SafeArea(
+                      top: false,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          if (scrollHintOpacity > 0.01)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.sm,
+                              ),
+                              child: IgnorePointer(
+                                child: ExcludeSemantics(
+                                  child: Opacity(
+                                    opacity: scrollHintOpacity.clamp(0.0, 1.0),
+                                    child: _ScrollHintPill(
+                                      label: l10n.onboardingScrollHint,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.screenPadding,
+                              AppSpacing.sm,
+                              AppSpacing.screenPadding,
+                              AppSpacing.lg,
+                            ),
+                            child: Row(
+                              children: <Widget>[
+                                if (activeStep > 0) ...<Widget>[
+                                  DecoratedBox(
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      boxShadow: <BoxShadow>[
+                                        BoxShadow(
+                                          color: AppColors.navShadow,
+                                          blurRadius: 16,
+                                          offset: Offset(0, 6),
+                                        ),
+                                      ],
+                                    ),
+                                    child: IconButton(
+                                      onPressed: _isCompleting
+                                          ? null
+                                          : () => _goToChapter(activeStep - 1),
+                                      tooltip: l10n.onboardingBackSemantic,
+                                      style: IconButton.styleFrom(
+                                        backgroundColor: AppColors.surface,
+                                        foregroundColor: AppColors.ink,
+                                        minimumSize: const Size(
+                                          AppSpacing.primaryButtonHeight,
+                                          AppSpacing.primaryButtonHeight,
+                                        ),
+                                      ),
+                                      icon: const Icon(
+                                        Icons.arrow_back_rounded,
+                                        size: 22,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpacing.md),
+                                ],
+                                Expanded(
+                                  child: activeStep < _slideCount - 1
+                                      ? DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(
+                                              AppSpacing.radiusPill,
+                                            ),
+                                            boxShadow: const <BoxShadow>[
+                                              BoxShadow(
+                                                color: AppColors.navShadow,
+                                                blurRadius: 16,
+                                                offset: Offset(0, 6),
+                                              ),
+                                            ],
+                                          ),
+                                          child: FilledButton(
+                                            onPressed: () =>
+                                                _goToChapter(activeStep + 1),
+                                            style: FilledButton.styleFrom(
+                                              minimumSize: const Size(
+                                                AppSpacing.minTouchTarget,
+                                                AppSpacing.primaryButtonHeight,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              l10n.onboardingNextButton,
+                                            ),
+                                          ),
+                                        )
+                                      : SlideToStartButton(
+                                          label: l10n.onboardingStartButton,
+                                          semanticLabel:
+                                              l10n.onboardingStartSemantic,
+                                          enabled: !_isCompleting,
+                                          onComplete: _finishOnboarding,
+                                        ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ScrollytellingHeaderStage extends StatelessWidget {
+  const _ScrollytellingHeaderStage({
+    required this.l10n,
+    required this.progress,
+    required this.activeStep,
+    required this.initialEntrance,
+    required this.minHeaderHeight,
+    required this.disableAnimations,
+  });
+
+  final AppLocalizations l10n;
+  final double progress;
+  final int activeStep;
+  final double initialEntrance;
+  final double minHeaderHeight;
+  final bool disableAnimations;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool showChapter0 = disableAnimations
+        ? activeStep == 0
+        : progress < 0.42;
+    final bool showChapter1 = disableAnimations
+        ? activeStep == 1
+        : (progress >= 0.42 && progress < 1.42);
+    final bool showChapter2 = disableAnimations
+        ? activeStep == 2
+        : progress >= 1.42;
+
+    return ColoredBox(
+      color: AppColors.background,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenPadding,
+          AppSpacing.xs,
+          AppSpacing.screenPadding,
+          AppSpacing.md,
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minHeaderHeight),
+          child: Stack(
+            alignment: Alignment.topLeft,
+            children: <Widget>[
+              if (showChapter0) ...<Widget>[
+                () {
+                  final double exitT = disableAnimations
+                      ? 0.0
+                      : Curves.easeIn.transform(
+                          scrollWindow(progress, 0.28, 0.42),
+                        );
+                  return _EditorialChapter(
+                    titleBefore: l10n.onboardingSlide1TitleBefore,
+                    titleAfter: l10n.onboardingSlide1TitleAfter,
+                    body: l10n.onboardingSlide1Body,
+                    titleRevealProgress: initialEntrance,
+                    bodyRevealProgress: disableAnimations
+                        ? 0.0
+                        : scrollWindow(progress, 0.0, 0.24),
+                    bodyBaseColor: AppColors.inkMuted,
+                    bodyRevealedColor: disableAnimations
+                        ? AppColors.inkMuted
+                        : AppColors.ink,
+                    opacity: disableAnimations ? 1.0 : (1.0 - exitT),
+                    dy: disableAnimations ? 0.0 : (-24.0 * exitT),
+                    disableAnimations: disableAnimations,
+                  );
+                }(),
+              ],
+              if (showChapter1) ...<Widget>[
+                () {
+                  final double enterT = disableAnimations
+                      ? 1.0
+                      : Curves.easeOutCubic.transform(
+                          scrollWindow(progress, 0.42, 0.60),
+                        );
+                  final double exitT = disableAnimations
+                      ? 0.0
+                      : Curves.easeIn.transform(
+                          scrollWindow(progress, 1.24, 1.42),
+                        );
+                  return _EditorialChapter(
+                    titleBefore: l10n.onboardingSlide2TitleBefore,
+                    titleAfter: l10n.onboardingSlide2TitleAfter,
+                    body: l10n.onboardingSlide2Body,
+                    titleRevealProgress: scrollWindow(progress, 0.44, 0.74),
+                    bodyRevealProgress: scrollWindow(progress, 0.54, 0.86),
+                    bodyBaseColor: AppColors.inkFaint.withAlpha(90),
+                    bodyRevealedColor: AppColors.inkMuted,
+                    opacity: (enterT * (1.0 - exitT)).clamp(0.0, 1.0),
+                    dy: disableAnimations
+                        ? 0.0
+                        : ((1.0 - enterT) * 20.0 - exitT * 24.0),
+                    disableAnimations: disableAnimations,
+                  );
+                }(),
+              ],
+              if (showChapter2) ...<Widget>[
+                () {
+                  final double enterT = disableAnimations
+                      ? 1.0
+                      : Curves.easeOutCubic.transform(
+                          scrollWindow(progress, 1.42, 1.60),
+                        );
+                  return _EditorialChapter(
+                    titleBefore: l10n.onboardingSlide3TitleBefore,
+                    titleAfter: l10n.onboardingSlide3TitleAfter,
+                    body: l10n.onboardingSlide3Body,
+                    titleRevealProgress: scrollWindow(progress, 1.44, 1.74),
+                    bodyRevealProgress: scrollWindow(progress, 1.54, 1.86),
+                    bodyBaseColor: AppColors.inkFaint.withAlpha(90),
+                    bodyRevealedColor: AppColors.inkMuted,
+                    opacity: enterT,
+                    dy: disableAnimations ? 0.0 : (1.0 - enterT) * 20.0,
+                    disableAnimations: disableAnimations,
+                  );
+                }(),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EditorialChapter extends StatelessWidget {
+  const _EditorialChapter({
+    required this.titleBefore,
+    required this.titleAfter,
+    required this.body,
+    required this.titleRevealProgress,
+    required this.bodyRevealProgress,
+    required this.bodyBaseColor,
+    required this.bodyRevealedColor,
+    required this.opacity,
+    required this.dy,
+    required this.disableAnimations,
+  });
+
+  final String titleBefore;
+  final String titleAfter;
+  final String body;
+  final double titleRevealProgress;
+  final double bodyRevealProgress;
+  final Color bodyBaseColor;
+  final Color bodyRevealedColor;
+  final double opacity;
+  final double dy;
+  final bool disableAnimations;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        ScrollRevealDisplayTitle(
+          titleBefore: titleBefore,
+          titleAfter: titleAfter,
+          revealProgress: titleRevealProgress,
+          disableAnimations: disableAnimations,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        ScrollRevealParagraph(
+          text: body,
+          revealProgress: bodyRevealProgress,
+          baseColor: bodyBaseColor,
+          revealedColor: bodyRevealedColor,
+          disableAnimations: disableAnimations,
+        ),
+      ],
+    );
+
+    if (opacity >= 0.999 && dy.abs() < 0.01) {
+      return content;
+    }
+
+    return Opacity(
+      opacity: opacity.clamp(0.0, 1.0),
+      child: Transform.translate(offset: Offset(0, dy), child: content),
+    );
+  }
+}
+
+class _ScrollHintPill extends StatelessWidget {
+  const _ScrollHintPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs + 2,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surface.withAlpha(235),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: AppColors.navShadow,
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: 16,
+            color: AppColors.onPrimary,
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            label,
+            style: AppTextStyles.caption.copyWith(
+              color: AppColors.ink,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -237,14 +571,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 class _TopOnboardingBar extends StatelessWidget {
   const _TopOnboardingBar({
     required this.appTitle,
-    required this.currentStep,
+    required this.progress,
+    required this.activeStep,
     required this.totalSteps,
+    required this.disableAnimations,
     required this.progressSemantic,
   });
 
   final String appTitle;
-  final int currentStep;
+  final double progress;
+  final int activeStep;
   final int totalSteps;
+  final bool disableAnimations;
   final String progressSemantic;
 
   @override
@@ -274,18 +612,40 @@ class _TopOnboardingBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   for (int i = 0; i < totalSteps; i++) ...<Widget>[
-                    Container(
-                      width: AppSpacing.xxl,
-                      height: AppSpacing.xs + 2,
-                      decoration: BoxDecoration(
-                        color: i < currentStep
-                            ? AppColors.primary
-                            : AppColors.divider,
+                    () {
+                      final double fill = i == 0
+                          ? 1.0
+                          : (disableAnimations
+                                ? (i <= activeStep ? 1.0 : 0.0)
+                                : (progress - (i - 1)).clamp(0.0, 1.0));
+                      return ClipRRect(
                         borderRadius: BorderRadius.circular(
                           AppSpacing.radiusPill,
                         ),
-                      ),
-                    ),
+                        child: Container(
+                          width: AppSpacing.xxl,
+                          height: AppSpacing.xs + 2,
+                          color: AppColors.divider,
+                          child: fill <= 0.001
+                              ? null
+                              : Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: FractionallySizedBox(
+                                    widthFactor: fill,
+                                    heightFactor: 1.0,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primary,
+                                        borderRadius: BorderRadius.circular(
+                                          AppSpacing.radiusPill,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                        ),
+                      );
+                    }(),
                     if (i + 1 < totalSteps)
                       const SizedBox(width: AppSpacing.xs),
                   ],
@@ -295,85 +655,6 @@ class _TopOnboardingBar extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _OnboardingSlidePage extends StatelessWidget {
-  const _OnboardingSlidePage({
-    required this.topHeaderClearance,
-    required this.bottomClearance,
-    required this.titleBefore,
-    required this.titleAfter,
-    required this.body,
-    required this.hero,
-  });
-
-  final double topHeaderClearance;
-  final double bottomClearance;
-  final String titleBefore;
-  final String titleAfter;
-  final String body;
-  final Widget hero;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: <Widget>[
-        SliverToBoxAdapter(
-          child: ColoredBox(
-            color: AppColors.background,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.screenPadding,
-                topHeaderClearance,
-                AppSpacing.screenPadding,
-                AppSpacing.md,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Semantics(
-                    header: true,
-                    label: '$titleBefore$titleAfter',
-                    excludeSemantics: true,
-                    child: Text.rich(
-                      TextSpan(
-                        style: AppTextStyles.display,
-                        children: <InlineSpan>[
-                          TextSpan(text: titleBefore),
-                          const WidgetSpan(
-                            alignment: PlaceholderAlignment.middle,
-                            child: Padding(
-                              padding: EdgeInsets.only(right: AppSpacing.xs),
-                              child: AppLogoMark(
-                                size: AppSpacing.xxxl,
-                                borderRadius: AppSpacing.sm,
-                              ),
-                            ),
-                          ),
-                          TextSpan(text: titleAfter),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    body,
-                    style: AppTextStyles.body.copyWith(
-                      color: AppColors.inkMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: SizedBox(height: 340 + bottomClearance, child: hero),
-        ),
-      ],
     );
   }
 }

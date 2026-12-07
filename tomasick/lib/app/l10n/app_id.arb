@@ -265,6 +265,7 @@
   "onboardingNextButton": "Lanjut",
   "onboardingStartButton": "Mulai",
   "onboardingStartSemantic": "Mulai memindai daun tomat, geser ke kanan atau ketuk tombol ini",
+  "onboardingScrollHint": "Gulir ke bawah",
 
   "feedbackSheetTitle": "Koreksi hasil",
   "feedbackSheetSubtitle": "Pilih kondisi daun yang benar menurut pengamatan Anda untuk membantu perbaikan model.",

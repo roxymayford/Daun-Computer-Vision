@@ -1031,6 +1031,12 @@ abstract class AppLocalizations {
   /// **'Mulai memindai daun tomat, geser ke kanan atau ketuk tombol ini'**
   String get onboardingStartSemantic;
 
+  /// No description provided for @onboardingScrollHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Gulir ke bawah'**
+  String get onboardingScrollHint;
+
   /// No description provided for @feedbackSheetTitle.
   ///
   /// In id, this message translates to:

@@ -10,7 +10,7 @@ Aplikasi diagnostik Android satu layar (Kotlin + Jetpack Compose) untuk mengecek
 | Android Gradle Plugin (AGP) | `9.3.1` *(built-in Kotlin `2.2.10`)* |
 | Kotlin Compose Compiler Plugin | `2.2.10` |
 | `compileSdk` / `minSdk` / `targetSdk` | `37` / `24` / `34` |
-| `androidx.compose:compose-bom` | `2026.12.00` |
+| `androidx.compose:compose-bom` | `2026.09.00` |
 | `androidx.core:core-ktx` | `1.19.1` |
 | `androidx.lifecycle:lifecycle-runtime-ktx` | `2.11.1` |
 | `androidx.activity:activity-compose` | `1.13.0` |

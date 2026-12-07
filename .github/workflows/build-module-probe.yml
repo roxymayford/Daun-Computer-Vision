@@ -1,0 +1,86 @@
+name: Build Module Probe APK
+
+on:
+  push:
+    branches:
+      - diag/module-probe
+    paths:
+      - 'ModuleProbe/**'
+      - '.github/workflows/build-module-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-module-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-debug-apk:
+    name: Build Module Probe Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ModuleProbe
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+          gradle-home-cache-cleanup: true
+
+      - name: Cache Android SDK 37
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/lib/android/sdk/platforms/android-37
+          key: android-sdk-37-v1
+
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Verify APK metadata and permissions
+        run: |
+          set -euo pipefail
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK_PATH"
+
+          ANDROID_SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BUILD_TOOLS_DIR=$(ls -d "${ANDROID_SDK}/build-tools/"* | sort -V | tail -n 1)
+          echo "Using Android build-tools: ${BUILD_TOOLS_DIR}"
+
+          echo "--- APK Metadata ---"
+          "${BUILD_TOOLS_DIR}/aapt2" dump badging "$APK_PATH" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)" || true
+
+          echo "--- APK Permissions ---"
+          PERMS=$("${BUILD_TOOLS_DIR}/aapt2" dump permissions "$APK_PATH")
+          echo "$PERMS"
+          if echo "$PERMS" | grep -q "android.permission.CAMERA"; then
+            echo "::error::APK must NOT contain android.permission.CAMERA"
+            exit 1
+          fi
+
+          OUT_APK="app/build/outputs/apk/debug/module-probe-debug.apk"
+          cp "$APK_PATH" "$OUT_APK"
+          ls -lh "$OUT_APK"
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: module-probe-debug-apk
+          path: ModuleProbe/app/build/outputs/apk/debug/module-probe-debug.apk
+          if-no-files-found: error
+          retention-days: 30

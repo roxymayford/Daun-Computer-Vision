@@ -261,7 +261,7 @@ class MainActivity : ComponentActivity() {
         val playStore = readPackageSummary("com.android.vending")
         log(
             "Perangkat: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE}), " +
-                "Android ${Build.RELEASE} (SDK ${Build.VERSION.SDK_INT})"
+                "Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})"
         )
         log("GMS=$gms | PlayStore=$playStore")
         logStorage()

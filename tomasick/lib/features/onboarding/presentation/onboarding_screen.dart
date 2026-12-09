@@ -552,7 +552,7 @@ class _ScrollHintPill extends StatelessWidget {
           const Icon(
             Icons.keyboard_arrow_down_rounded,
             size: 16,
-            color: AppColors.onPrimary,
+            color: AppColors.ink,
           ),
           const SizedBox(width: AppSpacing.xs),
           Text(

@@ -231,7 +231,7 @@ class _TipTomatoBadge extends StatelessWidget {
                 color: AppColors.surface,
                 shape: BoxShape.circle,
               ),
-              child: Icon(overlayIcon, size: 12, color: AppColors.onPrimary),
+              child: Icon(overlayIcon, size: 12, color: AppColors.ink),
             ),
           ),
         ],
@@ -293,7 +293,7 @@ class _MiniTomatoLeafPainter extends CustomPainter {
 
     if (kind == _TipKind.frame) {
       final Paint bracket = Paint()
-        ..color = AppColors.onPrimary.withAlpha(170)
+        ..color = AppColors.onPrimaryContainer.withAlpha(170)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..strokeCap = StrokeCap.round;

@@ -58,7 +58,7 @@ class QuickActionsCard extends StatelessWidget {
                     backgroundColor: AppColors.primary,
                     foregroundColor: AppColors.onPrimary,
                     iconWellColor: AppColors.primaryContainer,
-                    iconColor: AppColors.onPrimary,
+                    iconColor: AppColors.onPrimaryContainer,
                     badgeBackground: AppColors.onPrimary,
                     badgeForeground: AppColors.primary,
                     onTap: onScan,
@@ -80,7 +80,7 @@ class QuickActionsCard extends StatelessWidget {
                         : AppColors.bentoDarkSurfaceElevated,
                     iconColor: galleryBusy
                         ? AppColors.inkMuted
-                        : AppColors.primaryContainer,
+                        : AppColors.accentOnDark,
                     badgeBackground: galleryBusy
                         ? AppColors.divider
                         : AppColors.bentoDarkSurfaceElevated,

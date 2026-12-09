@@ -240,8 +240,9 @@ class HistoryScreen extends ConsumerWidget {
                                             backgroundColor:
                                                 AppColors.primaryContainer,
                                             foregroundColor:
-                                                AppColors.onPrimary,
-                                            labelColor: AppColors.onPrimary,
+                                                AppColors.onPrimaryContainer,
+                                            labelColor:
+                                                AppColors.onPrimaryContainer,
                                             badgeBackground: AppColors.ink,
                                             badgeForeground: AppColors.surface,
                                             badgeIcon:

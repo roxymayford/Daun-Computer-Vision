@@ -227,7 +227,7 @@ class _EvidenceCard extends StatelessWidget {
                 child: Text(
                   badge,
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.onPrimary,
+                    color: AppColors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

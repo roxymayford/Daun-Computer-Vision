@@ -509,7 +509,9 @@ class _CameraTopIconButton extends StatelessWidget {
       toggled: active,
       label: semanticLabel,
       child: Material(
-        color: active ? AppColors.primary : AppColors.cameraControlScrim,
+        color: active
+            ? AppColors.primaryContainer
+            : AppColors.cameraControlScrim,
         shape: const CircleBorder(),
         child: InkWell(
           onTap: onTap,
@@ -523,7 +525,7 @@ class _CameraTopIconButton extends StatelessWidget {
                 icon,
                 size: 22,
                 color: active
-                    ? AppColors.onPrimary
+                    ? AppColors.onPrimaryContainer
                     : AppColors.cameraControlForeground,
               ),
             ),
@@ -646,7 +648,7 @@ class _BottomLivePanel extends StatelessWidget {
             child: const Icon(
               Icons.eco_rounded,
               size: 20,
-              color: AppColors.onPrimary,
+              color: AppColors.onPrimaryContainer,
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -673,8 +675,8 @@ class _BottomLivePanel extends StatelessWidget {
       icon = Icons.help_outline_rounded;
       statusText = l10n.scanStatusUncertain;
     } else if (healthy) {
-      chipBg = AppColors.primaryContainer;
-      chipFg = AppColors.onPrimary;
+      chipBg = AppColors.healthyContainer;
+      chipFg = AppColors.onHealthyContainer;
       icon = Icons.check_circle_outline_rounded;
       statusText = l10n.scanStatusHealthy;
     } else {
@@ -789,7 +791,9 @@ class _LoadingView extends StatelessWidget {
   Widget build(BuildContext context) {
     return const ColoredBox(
       color: AppColors.cameraBackdrop,
-      child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+      child: Center(
+        child: CircularProgressIndicator(color: AppColors.accentOnDark),
+      ),
     );
   }
 }

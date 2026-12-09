@@ -119,7 +119,7 @@ class HistorySummaryHeroCard extends StatelessWidget {
                           const Icon(
                             Icons.sd_storage_outlined,
                             size: 14,
-                            color: AppColors.primaryContainer,
+                            color: AppColors.accentOnDark,
                           ),
                           const SizedBox(width: AppSpacing.xs + 2),
                           Expanded(
@@ -184,7 +184,7 @@ class _DualSegmentRingPainter extends CustomPainter {
         2 * math.pi * clampedHealthy - gapRad,
       );
       final Paint healthyPaint = Paint()
-        ..color = AppColors.primary
+        ..color = AppColors.healthyOnDark
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;
@@ -206,7 +206,7 @@ class _DualSegmentRingPainter extends CustomPainter {
       final double start =
           -math.pi / 2 + 2 * math.pi * clampedHealthy + gapRad / 2;
       final Paint attentionPaint = Paint()
-        ..color = AppColors.tomato
+        ..color = AppColors.tomatoOnDark
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;

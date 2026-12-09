@@ -364,7 +364,7 @@ class _FeedbackOptionTile extends StatelessWidget {
     final Color bg = selected
         ? AppColors.primaryContainer
         : AppColors.surfaceMuted;
-    final Color fg = selected ? AppColors.onPrimary : AppColors.ink;
+    final Color fg = selected ? AppColors.onPrimaryContainer : AppColors.ink;
 
     return Semantics(
       button: true,
@@ -393,7 +393,9 @@ class _FeedbackOptionTile extends StatelessWidget {
                         ? Icons.radio_button_checked_rounded
                         : Icons.radio_button_unchecked_rounded,
                     size: 20,
-                    color: selected ? AppColors.onPrimary : AppColors.inkMuted,
+                    color: selected
+                        ? AppColors.onPrimaryContainer
+                        : AppColors.inkMuted,
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(

@@ -162,7 +162,7 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
                               : Icons.inventory_2_outlined,
                           size: 28,
                           color: hasFeedback
-                              ? AppColors.onPrimary
+                              ? AppColors.onPrimaryContainer
                               : AppColors.inkMuted,
                         ),
                       ),
@@ -190,7 +190,7 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryContainer,
+                      color: AppColors.healthyContainer,
                       borderRadius: BorderRadius.circular(
                         AppSpacing.radiusCard,
                       ),
@@ -199,7 +199,7 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
                       children: <Widget>[
                         const Icon(
                           Icons.check_circle_outline_rounded,
-                          color: AppColors.onPrimary,
+                          color: AppColors.onHealthyContainer,
                           size: 24,
                         ),
                         const SizedBox(width: AppSpacing.md),
@@ -210,7 +210,7 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
                               Text(
                                 l10n.exportReadyTitle,
                                 style: AppTextStyles.title.copyWith(
-                                  color: AppColors.onPrimary,
+                                  color: AppColors.onHealthyContainer,
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.xs),
@@ -220,7 +220,7 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
                                   formatStorageBytes(_lastExport!.zipBytes),
                                 ),
                                 style: AppTextStyles.caption.copyWith(
-                                  color: AppColors.onPrimary,
+                                  color: AppColors.onHealthyContainer,
                                 ),
                               ),
                             ],

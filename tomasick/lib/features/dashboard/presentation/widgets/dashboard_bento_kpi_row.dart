@@ -39,8 +39,8 @@ class DashboardBentoKpiRow extends StatelessWidget {
           Expanded(
             child: _BentoKpiTile(
               backgroundColor: AppColors.primaryContainer,
-              foregroundColor: AppColors.onPrimary,
-              subtitleColor: AppColors.onPrimary,
+              foregroundColor: AppColors.onPrimaryContainer,
+              subtitleColor: AppColors.onPrimaryContainer,
               badgeBackground: AppColors.ink,
               badgeForeground: AppColors.surface,
               title: l10n.dashboardHealthHealthyLabel,

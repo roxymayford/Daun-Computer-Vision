@@ -4,7 +4,7 @@
 |---|---|
 | Tujuan | Acuan tunggal keputusan visual, token desain, komponen, dan tata letak layar tomasick |
 | Status | final |
-| Versi | 1.1 (2026-12-05) |
+| Versi | 1.2 (2026-12-09) |
 | Dirujuk | `PRD.md`, `USER-FLOWS.md`, `ARCHITECTURE.md`, `ML-INTEGRATION.md`, `DATA-MODEL.md`, `DISEASE-KNOWLEDGE.md`, `TECH-DECISIONS.md` |
 
 ## 1. Arah desain
@@ -13,18 +13,19 @@ Acuan visual diambil **hanya dari dua layar utama** (onboarding dan ringkasan/da
 
 Ciri gaya yang dipertahankan dari kedua layar utama acuan:
 
-- Latar terang bersih (`#F3F3F1`) dengan kartu putih bersudut membulat besar (`24`).
-- Satu warna aksen hijau lime segar (`#8CC63F`) dan variasi lembut (`#C9F08F`) untuk kartu ringkasan serta penanda terpilih.
+- Latar sand hangat bersih (`#F5EFE6`) dengan kartu putih bersudut membulat besar (`24`) dan kartu hero Bento Midnight Navy (`#132238`).
+- Palet merek **Coastal Navy & Blush**: Deep Navy (`#162A45`) untuk aksi utama (`primary`), Blush Pink (`#F8D8E3`) untuk kartu ringkasan serta penanda terpilih (`primaryContainer`), dan Peony Pink (`#F09BB8`) untuk aksen di kartu gelap (`accentOnDark`).
 - Judul besar, tebal, dengan jarak baris rapat dan ikon sebaris di dalam judul.
-- Kartu ringkasan berwarna lime dengan indikator progres melingkar (ring) di sisi kanan.
+- Kartu ringkasan Bento gelap dengan indikator progres melingkar (ring/donut) di sisi kanan.
 - Callout chip berbentuk pil dengan garis putus-putus yang menunjuk titik objek pada foto hero.
 - Tombol aksi utama berbentuk pil geser ("Mulai") di dasar layar onboarding.
 - Navigasi bawah mengambang dengan tombol lingkaran menonjol di tengah untuk masuk ke layar scan.
 
 Adaptasi untuk tomasick:
 
-- Hijau lime (`primary`): daun sehat, progres baik, dan aksi utama.
-- Merah tomat (`tomato`): penyakit, peringatan ke penyuluh, dan aksi destruktif (makna semantik, bukan dekorasi).
+- Deep Navy (`primary`), Warm Sand (`background`), dan Blush/Peony Pink (`primaryContainer` / `accentOnDark`): identitas visual merek, kartu ringkasan, dan aksi utama.
+- Hijau sage (`healthy` / `healthyOnDark`): daun sehat, progres baik, dan status aman/risiko rendah (dipisahkan dari warna merek agar status sehat tetap jelas secara semantik).
+- Merah tomat (`tomato` / `tomatoOnDark`): penyakit, peringatan ke penyuluh, dan aksi destruktif (makna semantik, bukan dekorasi).
 - Amber (`amber`): hasil kurang yakin yang perlu foto ulang.
 - Konten kalori, langkah kaki, dan air diganti menjadi deteksi penyakit tomat, riwayat scan lokal, dan panduan penanganan.
 
@@ -55,32 +56,49 @@ Di seluruh aplikasi, hanya tanaman dan daun tomat yang boleh terlihat sebagai ma
 
 | Token | Hex | Pemakaian |
 |---|---|---|
-| `background` | `#F3F3F1` | Latar layar utama |
+| `background` | `#F5EFE6` | Latar layar utama (Warm Sand) |
 | `surface` | `#FFFFFF` | Kartu, bottom sheet, navigasi bawah |
-| `surfaceMuted` | `#F6F6F4` | Chip netral, input catatan, pill nonaktif |
-| `primary` | `#8CC63F` | Tombol utama, FAB scan tengah, pill terpilih, status sehat |
-| `primaryContainer` | `#C9F08F` | Kartu hero ringkasan di `SCR-06` |
-| `onPrimary` | `#12210A` | Teks dan ikon di atas `primary` dan `primaryContainer` |
-| `ink` | `#121212` | Teks utama dan judul |
-| `inkMuted` | `#6B6F68` | Teks sekunder, label keterangan |
-| `inkFaint` | `#A3A7A0` | Placeholder, ikon nonaktif |
-| `divider` | `#ECECE8` | Garis pemisah tipis bila perlu |
+| `surfaceMuted` | `#ECE4D7` | Chip netral, input catatan, pill nonaktif (Soft Sand) |
+| `primary` | `#162A45` | Tombol utama, FAB scan tengah aktif, pill terpilih (Deep Navy) |
+| `primaryContainer` | `#F8D8E3` | Kartu KPI/ringkasan, chip terpilih, FAB nonaktif (Blush Pink) |
+| `onPrimary` | `#FFFFFF` | Teks dan ikon di atas `primary` |
+| `onPrimaryContainer` | `#162A45` | Teks dan ikon di atas `primaryContainer` (Deep Navy) |
+| `accentOnDark` | `#F09BB8` | Aksen highlight dan ikon di atas kartu gelap Bento (Peony Pink) |
+| `ink` | `#132238` | Teks utama dan judul (Deep Midnight Navy) |
+| `inkMuted` | `#5A6577` | Teks sekunder, label keterangan |
+| `inkFaint` | `#8F98A8` | Placeholder, ikon nonaktif |
+| `divider` | `#E4DDD2` | Garis pemisah tipis bila perlu |
+| `healthy` | `#2E8555` | Status daun sehat, kotak deteksi sehat, bar sehat (Sage Emerald) |
+| `healthyOnDark` | `#4CC38A` | Indikator sehat di atas kartu gelap Bento (Bright Sage Mint) |
+| `healthyContainer` | `#DCF3E6` | Latar chip sehat, risiko rendah, banner semua aman |
+| `onHealthy` | `#FFFFFF` | Teks dan ikon di atas `healthy` |
+| `onHealthyContainer` | `#144329` | Teks dan ikon di atas `healthyContainer` |
 | `tomato` | `#D93B26` | Penyakit, peringatan penyuluh, tombol hapus |
+| `tomatoOnDark` | `#FF6B5B` | Indikator penyakit di atas kartu gelap Bento (Bright Coral-Red) |
 | `tomatoContainer` | `#FFE1DA` | Latar chip penyakit dan kartu peringatan ke penyuluh |
+| `onTomato` | `#FFFFFF` | Teks dan ikon di atas `tomato` |
+| `onTomatoContainer` | `#5A1107` | Teks dan ikon di atas `tomatoContainer` |
 | `amber` | `#F2A93B` | Status kurang yakin (`uncertain`) |
 | `amberContainer` | `#FFF0D3` | Latar banner dan chip kurang yakin |
+| `onAmber` | `#281800` | Teks dan ikon di atas `amber` dan `amberContainer` |
+| `bentoDarkSurface` | `#132238` | Latar kartu hero Bento gelap (Midnight Navy) |
+| `bentoDarkSurfaceElevated` | `#1E3250` | Latar ikon well dan track donut pada kartu Bento gelap |
+| `bentoDarkOnSurface` | `#FFFFFF` | Teks utama di atas kartu Bento gelap |
+| `bentoDarkOnSurfaceMuted` | `#A8B8CE` | Teks sekunder di atas kartu Bento gelap |
+| `barInactive` | `#E3DCCF` | Fill bar hari tidak terpilih di grafik tren |
+| `barTrack` | `#EFE9DF` | Latar jalur vertikal grafik tren |
 
 Warna kotak deteksi disinkronkan dengan `PRD.md` FR-08 dan `ML-INTEGRATION.md` §6:
 
 | Status | Warna garis | Aturan skor |
 |---|---|---|
-| Sehat | `primary` | `healthy` dengan skor `>= 0.65` (`tier_confident_min`) |
+| Sehat | `healthy` | `healthy` dengan skor `>= 0.65` (`tier_confident_min`) |
 | Penyakit | `tomato` | Kelas penyakit dengan skor `>= 0.65` (`tier_confident_min`) |
 | Kurang yakin | `amber` | Skor `0.35` sampai `< 0.65` (`tier_uncertain_min` .. `< tier_confident_min`) |
 
 Aturan kontras dan semantik:
 
-- Kontras teks normal minimal 4,5:1 (verifikasi kontras `onPrimary` di atas `primary` dan teks putih/gelap di atas `tomato` dan `amber` saat implementasi tema).
+- Kontras teks normal minimal 4,5:1 (`onPrimary` di atas `primary`, `onPrimaryContainer` di atas `primaryContainer`, `onHealthyContainer` di atas `healthyContainer`, dan teks putih/gelap di atas `tomato` dan `amber`).
 - Warna tidak pernah menjadi satu-satunya penanda status; selalu sertakan ikon dan teks label.
 
 ### 3.2 Tipografi
@@ -123,13 +141,13 @@ Aturan kontras dan semantik:
 | Callout chip | Pil `surface`, teks `caption`, bayangan halus, rotasi ringan (±6°), garis putus-putus abu ke titik bulat kecil pada gambar hero |
 | Tombol geser "Mulai" | Pil `surface` tinggi `56`, handle bulat `primary` dengan ikon panah ganda di kiri, label di tengah, ikon centang di kanan. Wajib menyediakan aksi tap dan `Semantics` untuk aksesibilitas |
 | Header ringkasan | Tanpa avatar login/nama pengguna; judul layar di kiri (mis. "Beranda" atau "Riwayat scan"), tombol ikon bulat `surface` di kanan sesuai layar (ekspor ZIP dan hapus semua di `SCR-06`) |
-| Kartu hero ringkasan | Latar `primaryContainer`, radius `24`, judul `h2`, ring progres atau donut chart di kanan menunjukkan proporsi daun sehat |
-| Kartu statistik | Latar `surface`, radius `24`, ikon dalam lingkaran lembut, label `caption`, angka `numberL` + satuan kecil |
+| Kartu hero ringkasan | Latar `bentoDarkSurface`, radius `24`, judul `h2`, ring progres atau donut chart di kanan menunjukkan proporsi daun sehat (`healthyOnDark`) vs perlu dicek (`tomatoOnDark`) |
+| Kartu statistik | Latar `surface` atau `primaryContainer`, radius `24`, ikon dalam lingkaran lembut, label `caption`, angka `numberL` + satuan kecil |
 | Strip filter / minggu | Latar `surface` / `surfaceMuted`, baris pilihan/chip horizontal dengan item terpilih berupa pil `primary` (dipakai untuk filter kelas di `SCR-06` dan filter lokasi/bedeng di `SCR-12`) |
-| Kartu entri scan | Latar `surface`, thumbnail daun membulat, nama kelas Indonesia, chip status (`primary`/`tomato`/`amber`), badge kecil "Dikoreksi" bila `is_corrected = 1`, skor dan waktu |
+| Kartu entri scan | Latar `surface`, thumbnail daun membulat, nama kelas Indonesia, chip status (`healthyContainer`/`tomatoContainer`/`amberContainer`), badge kecil "Dikoreksi" (`primaryContainer`) bila `is_corrected = 1`, skor dan waktu |
 | Nav bawah mengambang (4 tab + FAB) | Bar `surface` mengambang (radius `999`, tinggi `64`, padding bawah aman) sesuai `PRD.md` FR-23 dan `TECH-DECISIONS.md` ADR-06: kiri = `Beranda` (`SCR-12`, tab default) & `Riwayat` (`SCR-06`), tengah = **FAB Scan** (`SCR-02`), kanan = `Ensiklopedia` (`SCR-09`) & `Tentang` (`SCR-11`) |
 | Kartu cuaca (`SCR-12`) | Latar `surface`, radius `24`, chip level risiko (`Rendah`/`Sedang`/`Tinggi`), label wajib "Perkiraan", nama lokasi aktif + tombol ganti lokasi (`WeatherLocationSheet` dengan opsi deteksi otomatis & pilih kota manual setara), chip penyakit terkait ke `SCR-05`, dan atribusi `Weather data by Open-Meteo.com` |
-| FAB scan tengah | Lingkaran `primary` diameter `64`, naik `16` dari bar navigasi bawah, ikon bingkai scan berwarna `onPrimary` |
+| FAB scan tengah | Lingkaran `primary` (aktif) / `primaryContainer` (nonaktif) diameter `64`, naik `16` dari bar navigasi bawah, ikon bingkai scan berwarna `onPrimary` / `onPrimaryContainer` |
 | Kotak deteksi | Radius `8`; kotak utama/3 teratas bergaris `3 px` + chip label di sudut kiri atas (nama Indonesia + persen), kotak tambahan bergaris `1,5 px` tanpa label |
 | Sheet hasil | Bottom sheet `surface` radius atas `28`, handle atas, hasil utama, bar/persen confidence, tombol utama "Lihat penanganan", tombol sekunder "Hasil salah?" |
 | Banner ketidakpastian | Kartu `amberContainer` dengan ikon dan teks tindakan singkat (mis. "Hasil kurang yakin. Foto ulang lebih dekat dan cukup cahaya.") |
@@ -159,14 +177,14 @@ Seluruh perilaku dan transisi layar merujuk `USER-FLOWS.md`.
 - Bagian atas: foto diam hasil capture/galeri dengan semua kotak deteksi tergambar (FR-07).
 - Bagian bawah: sheet `surface` radius atas `28` menampilkan state sesuai `USER-FLOWS.md` §4:
   - **Yakin (penyakit):** chip `tomatoContainer`, nama Indonesia + nama umum, persen keyakinan, tombol utama pil `primary` "Lihat penanganan" (-> `SCR-05`), tombol sekunder "Hasil salah?" (-> `SCR-07`).
-  - **Yakin (`healthy`):** chip `primaryContainer`, pesan daun tampak sehat, tombol "Tips perawatan" (-> `SCR-05` `healthy`), tombol sekunder "Hasil salah?".
+  - **Yakin (`healthy`):** chip `healthyContainer`, pesan daun tampak sehat, tombol "Tips perawatan" (-> `SCR-05` `healthy`), tombol sekunder "Hasil salah?".
   - **Kurang yakin:** banner `amberContainer`, daftar maksimal 2 kelas kandidat (masing-masing bisa dibuka ke `SCR-05`), tombol utama "Foto ulang", tombol sekunder "Hasil salah?".
   - **Tidak terdeteksi:** ilustrasi daun tomat, pesan "Tidak menemukan daun tomat. Coba foto lebih dekat.", tombol tips (`SCR-03`) dan "Foto ulang" (tidak disimpan ke riwayat).
   - **Error / memproses:** indikator memuat atau pesan gagal baca foto + tombol kembali.
 
 ### `SCR-05` Info penyakit
 - Latar `background`, app bar dengan tombol kembali.
-- Kartu ringkas atas: nama Indonesia (`h1`), nama umum & patogen (`inkMuted`), chip keparahan (`tomatoContainer` / `amberContainer` / `primaryContainer`).
+- Kartu ringkas atas: nama Indonesia (`h1`), nama umum & patogen (`inkMuted`), chip keparahan (`tomatoContainer` / `amberContainer` / `healthyContainer`).
 - Daftar kartu `surface` radius `24` untuk Gejala, Penyebab, Penanganan, dan Pencegahan (teks singkat dari `DISEASE-KNOWLEDGE.md` / `diseases.json`, tanpa merek atau dosis).
 - Kartu peringatan `tomatoContainer` untuk "Kapan harus ke penyuluh".
 - Kartu catatan kaki: sumber rujukan dan disclaimer bahwa info direview mandiri sebagai alat bantu, bukan pengganti penyuluh.
@@ -174,7 +192,7 @@ Seluruh perilaku dan transisi layar merujuk `USER-FLOWS.md`.
 ### `SCR-06` Riwayat (tab kiri dalam)
 - Mengadaptasi layout ringkasan:
   - Header ("Riwayat scan") di kiri; tombol ikon bulat di kanan untuk Ekspor feedback (`SCR-10`) dan Hapus semua.
-  - Kartu hero `primaryContainer`: ringkasan scan + ring progres proporsi daun sehat vs perlu dicek.
+  - Kartu hero `bentoDarkSurface`: ringkasan scan + ring progres proporsi daun sehat (`healthyOnDark`) vs perlu dicek (`tomatoOnDark`).
   - Dua kartu statistik sejajar: `Total scan` dan `Perlu penanganan`.
   - Baris filter kelas berbentuk chip horizontal (plus chip "Perlu ditangani" dan filter lokasi bila dipilih) + ringkas total ukuran penyimpanan (FR-18).
   - Daftar kartu entri scan urut terbaru; setiap item membuka `SCR-06a`.
@@ -206,9 +224,9 @@ Seluruh perilaku dan transisi layar merujuk `USER-FLOWS.md`.
 ### `SCR-12` Beranda / Dashboard (tab kiri luar — default saat app dibuka)
 - Strip filter lokasi/bedeng di atas (`Semua`, tiap lokasi, `Tanpa lokasi`), tampil bila ada minimal 1 lokasi tersimpan (memengaruhi section 1–5).
 - Urutan 8 section dari atas ke bawah:
-  1. **Ringkasan kesehatan tanaman**: kartu hero `primaryContainer` dengan donut chart `fl_chart` proporsi daun sehat vs perlu dicek + total scan.
+  1. **Ringkasan kesehatan tanaman**: kartu hero `bentoDarkSurface` dengan donut chart `fl_chart` proporsi daun sehat (`healthyOnDark`) vs perlu dicek (`tomatoOnDark`) + total scan.
   2. **Scan terakhir**: kartu `surface` dengan thumbnail, nama Indonesia + nama Inggris kecil, `SeverityBadge`, waktu scan relatif, aksi tap ke `SCR-06a` dan tombol "Lihat penanganan" ke `SCR-05`.
-  3. **Perlu perhatian**: maks. 3 item scan `confident` dengan severity `tinggi` yang `handled_at == null`. Tiap item punya aksi "Tandai sudah ditangani" (bisa di-undo lewat snackbar) dan "Scan ulang" (`NavBranch.scan`). Link "Lihat semua" membuka `SCR-06` dengan filter Perlu ditangani. Bila kosong: kartu hijau lembut "Tidak ada yang perlu ditangani". Bila user datang dari tap notifikasi pengingat (`/home?highlight=<scanId>`), scroll ke item dan sorot sementara.
+  3. **Perlu perhatian**: maks. 3 item scan `confident` dengan severity `tinggi` yang `handled_at == null`. Tiap item punya aksi "Tandai sudah ditangani" (bisa di-undo lewat snackbar) dan "Scan ulang" (`NavBranch.scan`). Link "Lihat semua" membuka `SCR-06` dengan filter Perlu ditangani. Bila kosong: kartu sage lembut (`healthyContainer`) "Tidak ada yang perlu ditangani". Bila user datang dari tap notifikasi pengingat (`/home?highlight=<scanId>`), scroll ke item dan sorot sementara.
   4. **Tren 7 hari**: kartu `surface` berisi bar chart `fl_chart` 7 hari terakhir (sehat vs perlu dicek) di zona waktu perangkat; hari kosong tetap tampil sebagai bar 0.
   5. **Penyakit paling sering**: maks. 3 penyakit non-healthy `confident` beserta jumlah kasus; tampil bila ada minimal 1 scan penyakit. Tap item membuka `SCR-05`.
   6. **Risiko cuaca (opsional, online saja)**: kartu `surface` hanya dirender saat data cuaca tersedia (online atau cache layak). Menampilkan level risiko (`Rendah`/`Sedang`/`Tinggi`), label wajib "Perkiraan", alasan singkat, nama lokasi/kota aktif + tombol ganti lokasi (`WeatherLocationSheet`), chip penyakit terkait ke `SCR-05`, dan atribusi `Weather data by Open-Meteo.com`. Jika lokasi belum dipilih dan perangkat online, tampilkan kartu ringkas dengan dua tombol setara: "Deteksi lokasi" dan "Pilih kota".
@@ -244,7 +262,7 @@ Seluruh perilaku dan transisi layar merujuk `USER-FLOWS.md`.
 |---|---|
 | Hanya tampilkan tomat dan daun tomat di semua aset | Memakai foto sayur/buah lain sebagai dekorasi atau placeholder |
 | Gunakan `tomato` (`#D93B26`) khusus penyakit, peringatan, hapus | Memakai merah tomat untuk elemen dekoratif netral |
-| Pertahankan satu aksen hijau (`primary`) dan ruang putih lega | Mencampur banyak warna aksen atau gradien mencolok |
+| Pertahankan palet Navy, Warm Sand, dan Blush Pink yang harmonis dengan ruang sand lega, serta token semantik `healthy` khusus daun sehat | Mencampur banyak warna aksen di luar sistem token atau memakai gradien mencolok |
 | Gambar seluruh kotak deteksi daun tomat `>= 0.35`, label pada maks. 3 skor tertinggi | Membuang kotak deteksi yang lolos threshold atau memenuhi layar dengan 20 label teks bertumpuk |
 | Gunakan sentence case, kalimat aktif, bahasa alami (`humanizer`) | Huruf kapital semua, teks error samar, atau label kaku seperti terjemahan mesin |
 

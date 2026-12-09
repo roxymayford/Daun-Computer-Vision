@@ -59,7 +59,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
       sections.add(
         PieChartSectionData(
           value: summary.healthy.toDouble(),
-          color: AppColors.primary,
+          color: AppColors.healthyOnDark,
           radius: _selectedSlice == _DonutSliceKind.healthy ? 17 : 14,
           showTitle: false,
         ),
@@ -70,7 +70,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
       sections.add(
         PieChartSectionData(
           value: summary.sick.toDouble(),
-          color: AppColors.tomato,
+          color: AppColors.tomatoOnDark,
           radius: _selectedSlice == _DonutSliceKind.sick ? 17 : 14,
           showTitle: false,
         ),
@@ -141,7 +141,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
                         ),
                         decoration: BoxDecoration(
                           color: allGood
-                              ? AppColors.primaryContainer
+                              ? AppColors.healthyContainer
                               : AppColors.tomatoContainer,
                           borderRadius: BorderRadius.circular(
                             AppSpacing.radiusPill,
@@ -153,7 +153,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
                               : l10n.dashboardHealthStatusWatch,
                           style: AppTextStyles.caption.copyWith(
                             color: allGood
-                                ? AppColors.onPrimary
+                                ? AppColors.onHealthyContainer
                                 : AppColors.onTomatoContainer,
                             fontWeight: FontWeight.w700,
                           ),
@@ -268,7 +268,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
                                 children: <Widget>[
                                   const _DarkIconWell(
                                     icon: Icons.document_scanner_rounded,
-                                    iconColor: AppColors.primaryContainer,
+                                    iconColor: AppColors.accentOnDark,
                                   ),
                                   const SizedBox(width: AppSpacing.sm),
                                   Expanded(
@@ -288,7 +288,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
                             ),
                             _BreakdownActionRow(
                               icon: Icons.eco_rounded,
-                              iconColor: AppColors.primary,
+                              iconColor: AppColors.healthyOnDark,
                               countText: '${summary.healthy}',
                               label: l10n.dashboardHealthHealthyLabel,
                               selected:
@@ -298,7 +298,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
                             ),
                             _BreakdownActionRow(
                               icon: Icons.warning_amber_rounded,
-                              iconColor: AppColors.tomato,
+                              iconColor: AppColors.tomatoOnDark,
                               countText: '${summary.sick}',
                               label: l10n.dashboardHealthSickLabel,
                               selected: _selectedSlice == _DonutSliceKind.sick,

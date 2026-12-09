@@ -109,14 +109,14 @@ class _EmptyAttentionCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.primaryContainer,
+        color: AppColors.healthyContainer,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
       ),
       child: Row(
         children: <Widget>[
           const Icon(
             Icons.check_circle_outline_rounded,
-            color: AppColors.onPrimary,
+            color: AppColors.onHealthyContainer,
             size: 24,
           ),
           const SizedBox(width: AppSpacing.md),
@@ -127,14 +127,14 @@ class _EmptyAttentionCard extends StatelessWidget {
                 Text(
                   l10n.dashboardAttentionEmptyTitle,
                   style: AppTextStyles.title.copyWith(
-                    color: AppColors.onPrimary,
+                    color: AppColors.onHealthyContainer,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   l10n.dashboardAttentionEmptyBody,
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.onPrimary,
+                    color: AppColors.onHealthyContainer,
                   ),
                 ),
               ],
@@ -246,7 +246,7 @@ class _AttentionItemCard extends StatelessWidget {
                         onPressed: onMarkHandled,
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.primaryContainer,
-                          foregroundColor: AppColors.onPrimary,
+                          foregroundColor: AppColors.onPrimaryContainer,
                           minimumSize: const Size(
                             AppSpacing.minTouchTarget,
                             44,

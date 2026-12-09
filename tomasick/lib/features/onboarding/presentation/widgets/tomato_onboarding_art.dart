@@ -14,7 +14,7 @@ class TomatoBrandMark extends StatelessWidget {
   const TomatoBrandMark({
     super.key,
     this.size = 20,
-    this.color = AppColors.onPrimary,
+    this.color = AppColors.ink,
   });
 
   /// Square bounding size in logical pixels.
@@ -354,15 +354,15 @@ class _ScannerBeamPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: <Color>[
-            AppColors.primary.withAlpha(0),
-            AppColors.primary.withAlpha(76),
+            AppColors.accentOnDark.withAlpha(0),
+            AppColors.accentOnDark.withAlpha(76),
           ],
         ).createShader(trailRect);
       canvas.drawRect(trailRect, trailPaint);
     }
 
     final Paint beamPaint = Paint()
-      ..color = AppColors.primary
+      ..color = AppColors.accentOnDark
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
@@ -440,7 +440,7 @@ class _Chapter1CalloutOverlay extends StatelessWidget {
             >[
               (
                 label: l10n.onboardingCalloutHealthy,
-                dot: AppColors.primary,
+                dot: AppColors.healthy,
                 base: Offset(w * 0.06, availableH * 0.14),
                 target: Offset(w * 0.46, availableH * 0.56),
                 angle: -0.06,
@@ -796,7 +796,7 @@ class _RulePill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(icon, size: 16, color: AppColors.onPrimary),
+          Icon(icon, size: 16, color: AppColors.ink),
           const SizedBox(width: AppSpacing.xs),
           Flexible(
             child: Text(

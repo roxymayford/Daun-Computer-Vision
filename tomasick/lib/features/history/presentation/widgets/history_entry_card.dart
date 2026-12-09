@@ -251,8 +251,8 @@ _EntryStatusVisual _statusFor(ScanRecord scan, AppLocalizations l10n) {
   }
   if (isHealthyClass(scan.primaryClassId)) {
     return _EntryStatusVisual(
-      background: AppColors.primaryContainer,
-      foreground: AppColors.onPrimary,
+      background: AppColors.healthyContainer,
+      foreground: AppColors.onHealthyContainer,
       icon: Icons.check_circle_outline_rounded,
       label: l10n.historyStatusHealthy,
     );

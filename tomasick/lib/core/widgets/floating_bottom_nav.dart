@@ -207,10 +207,12 @@ class _CenterScanFab extends StatelessWidget {
             height: AppSpacing.navFabSize,
             child: Tooltip(
               message: label,
-              child: const Icon(
+              child: Icon(
                 Icons.center_focus_weak_rounded,
                 size: 28,
-                color: AppColors.onPrimary,
+                color: selected
+                    ? AppColors.onPrimary
+                    : AppColors.onPrimaryContainer,
               ),
             ),
           ),

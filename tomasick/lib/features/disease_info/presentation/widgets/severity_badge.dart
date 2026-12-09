@@ -36,8 +36,8 @@ SeverityStyle severityStyleFor(
 ) {
   return switch (severity) {
     DiseaseSeverity.none => SeverityStyle(
-      background: AppColors.primaryContainer,
-      foreground: AppColors.onPrimary,
+      background: AppColors.healthyContainer,
+      foreground: AppColors.onHealthyContainer,
       icon: Icons.check_circle_outline_rounded,
       label: l10n.diseaseSeverityNone,
     ),

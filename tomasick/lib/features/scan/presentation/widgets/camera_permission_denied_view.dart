@@ -81,7 +81,7 @@ class CameraPermissionDeniedView extends StatelessWidget {
                       child: const Icon(
                         Icons.eco_rounded,
                         size: 36,
-                        color: AppColors.onPrimary,
+                        color: AppColors.onPrimaryContainer,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xl),

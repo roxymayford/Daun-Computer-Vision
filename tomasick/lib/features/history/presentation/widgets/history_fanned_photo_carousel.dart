@@ -270,7 +270,7 @@ class _HistoryFannedPhotoCarouselState extends State<HistoryFannedPhotoCarousel>
                           scans.length,
                         ),
                         style: AppTextStyles.caption.copyWith(
-                          color: AppColors.onPrimary,
+                          color: AppColors.onPrimaryContainer,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -560,7 +560,9 @@ class _CalendarToggleButton extends StatelessWidget {
                         ? Icons.photo_library_rounded
                         : Icons.calendar_month_rounded,
                     size: 20,
-                    color: showCalendar ? AppColors.onPrimary : AppColors.ink,
+                    color: showCalendar
+                        ? AppColors.onPrimaryContainer
+                        : AppColors.ink,
                   ),
                 ),
               ),
@@ -726,8 +728,8 @@ _PhotoStatusColors _photoStatusFor(ScanRecord scan) {
   }
   if (isHealthyClass(scan.primaryClassId)) {
     return const _PhotoStatusColors(
-      bg: AppColors.primaryContainer,
-      fg: AppColors.onPrimary,
+      bg: AppColors.healthyContainer,
+      fg: AppColors.onHealthyContainer,
       icon: Icons.check_rounded,
     );
   }

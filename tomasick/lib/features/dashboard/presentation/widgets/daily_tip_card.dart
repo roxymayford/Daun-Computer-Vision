@@ -46,7 +46,7 @@ class DailyTipCard extends StatelessWidget {
             ),
             child: const Icon(
               Icons.lightbulb_outline_rounded,
-              color: AppColors.onPrimary,
+              color: AppColors.onPrimaryContainer,
               size: 20,
             ),
           ),

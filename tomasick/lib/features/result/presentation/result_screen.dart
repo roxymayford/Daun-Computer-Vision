@@ -489,12 +489,12 @@ class _SuccessSheetBody extends ConsumerWidget {
     final bool healthy = isHealthyClass(classId);
 
     final Color chipBg = healthy
-        ? AppColors.primaryContainer
+        ? AppColors.healthyContainer
         : AppColors.tomatoContainer;
     final Color chipFg = healthy
-        ? AppColors.onPrimary
+        ? AppColors.onHealthyContainer
         : AppColors.onTomatoContainer;
-    final Color barColor = healthy ? AppColors.primary : AppColors.tomato;
+    final Color barColor = healthy ? AppColors.healthy : AppColors.tomato;
     final IconData statusIcon = healthy
         ? Icons.check_circle_outline_rounded
         : Icons.warning_amber_rounded;
@@ -529,7 +529,7 @@ class _SuccessSheetBody extends ConsumerWidget {
             if (isCorrected)
               _StatusPill(
                 backgroundColor: AppColors.primaryContainer,
-                foregroundColor: AppColors.onPrimary,
+                foregroundColor: AppColors.onPrimaryContainer,
                 icon: Icons.edit_note_rounded,
                 label: l10n.historyCorrectedBadge,
               ),
@@ -607,7 +607,7 @@ class _SuccessSheetBody extends ConsumerWidget {
             alignment: Alignment.centerLeft,
             child: _StatusPill(
               backgroundColor: AppColors.primaryContainer,
-              foregroundColor: AppColors.onPrimary,
+              foregroundColor: AppColors.onPrimaryContainer,
               icon: Icons.edit_note_rounded,
               label: l10n.historyCorrectedBadge,
             ),
@@ -821,9 +821,11 @@ class _CandidateTile extends StatelessWidget {
     final int percent = (candidate.score * 100).round().clamp(0, 100);
     final bool healthy = isHealthyClass(candidate.classId);
     final Color badgeBg = healthy
-        ? AppColors.primaryContainer
+        ? AppColors.healthyContainer
         : AppColors.amberContainer;
-    final Color badgeFg = healthy ? AppColors.onPrimary : AppColors.onAmber;
+    final Color badgeFg = healthy
+        ? AppColors.onHealthyContainer
+        : AppColors.onAmber;
 
     return Material(
       color: AppColors.surfaceMuted,
@@ -972,13 +974,17 @@ class _ResultLocationChipState extends ConsumerState<_ResultLocationChip> {
                         ? Icons.place_rounded
                         : Icons.add_location_alt_outlined,
                     size: 16,
-                    color: hasLocation ? AppColors.onPrimary : AppColors.ink,
+                    color: hasLocation
+                        ? AppColors.onPrimaryContainer
+                        : AppColors.ink,
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
                     label,
                     style: AppTextStyles.caption.copyWith(
-                      color: hasLocation ? AppColors.onPrimary : AppColors.ink,
+                      color: hasLocation
+                          ? AppColors.onPrimaryContainer
+                          : AppColors.ink,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -987,7 +993,7 @@ class _ResultLocationChipState extends ConsumerState<_ResultLocationChip> {
                     Icons.arrow_drop_down_rounded,
                     size: 18,
                     color: hasLocation
-                        ? AppColors.onPrimary
+                        ? AppColors.onPrimaryContainer
                         : AppColors.inkMuted,
                   ),
                 ],

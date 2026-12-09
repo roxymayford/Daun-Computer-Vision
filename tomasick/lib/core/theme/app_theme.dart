@@ -13,7 +13,7 @@ abstract final class AppTheme {
       primary: AppColors.primary,
       onPrimary: AppColors.onPrimary,
       primaryContainer: AppColors.primaryContainer,
-      onPrimaryContainer: AppColors.onPrimary,
+      onPrimaryContainer: AppColors.onPrimaryContainer,
       secondary: AppColors.surfaceMuted,
       onSecondary: AppColors.ink,
       error: AppColors.tomato,

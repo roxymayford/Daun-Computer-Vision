@@ -405,7 +405,7 @@ class _DiseaseDescriptionPanel extends StatelessWidget {
               iconAlignment: IconAlignment.end,
               style: TextButton.styleFrom(
                 backgroundColor: AppColors.primaryContainer,
-                foregroundColor: AppColors.onPrimary,
+                foregroundColor: AppColors.onPrimaryContainer,
                 minimumSize: const Size(
                   AppSpacing.minTouchTarget,
                   AppSpacing.minTouchTarget,
@@ -422,7 +422,7 @@ class _DiseaseDescriptionPanel extends StatelessWidget {
               label: Text(
                 l10n.weatherDiseaseSeeDetail,
                 style: AppTextStyles.caption.copyWith(
-                  color: AppColors.onPrimary,
+                  color: AppColors.onPrimaryContainer,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -495,8 +495,8 @@ _DiseaseVisual _visualForClass(String classId) {
     ),
     _ => const _DiseaseVisual(
       icon: Icons.eco_rounded,
-      background: AppColors.primaryContainer,
-      foreground: AppColors.onPrimary,
+      background: AppColors.healthyContainer,
+      foreground: AppColors.onHealthyContainer,
     ),
   };
 }

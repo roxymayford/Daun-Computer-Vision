@@ -172,8 +172,8 @@ class _DetectionBoxPainter extends CustomPainter {
     }
     if (isHealthyClass(detection.classId)) {
       return const _BoxColors(
-        border: AppColors.primary,
-        foreground: AppColors.onPrimary,
+        border: AppColors.healthy,
+        foreground: AppColors.onHealthy,
       );
     }
     return const _BoxColors(

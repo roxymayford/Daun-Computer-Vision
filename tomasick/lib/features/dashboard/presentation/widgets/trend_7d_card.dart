@@ -150,8 +150,8 @@ class _Trend7dCardState extends State<Trend7dCard> {
               _ModeFilterChip(
                 label: l10n.dashboardHealthHealthyLabel,
                 selected: _mode == _TrendMode.healthy,
-                selectedColor: AppColors.primary,
-                selectedForeground: AppColors.onPrimary,
+                selectedColor: AppColors.healthy,
+                selectedForeground: AppColors.onHealthy,
                 disableAnimations: disableAnimations,
                 onTap: () => setState(() {
                   _mode = _TrendMode.healthy;
@@ -208,9 +208,11 @@ class _Trend7dCardState extends State<Trend7dCard> {
                             }
                           },
                       touchTooltipData: BarTouchTooltipData(
-                        getTooltipColor: (_) => _mode == _TrendMode.sick
-                            ? AppColors.tomatoContainer
-                            : AppColors.primaryContainer,
+                        getTooltipColor: (_) => switch (_mode) {
+                          _TrendMode.sick => AppColors.tomatoContainer,
+                          _TrendMode.healthy => AppColors.healthyContainer,
+                          _TrendMode.all => AppColors.primaryContainer,
+                        },
                         tooltipBorderRadius: BorderRadius.circular(
                           AppSpacing.radiusPill,
                         ),
@@ -229,9 +231,12 @@ class _Trend7dCardState extends State<Trend7dCard> {
                               int rodIndex,
                             ) {
                               final int count = rod.toY.round();
-                              final Color fg = _mode == _TrendMode.sick
-                                  ? AppColors.onTomatoContainer
-                                  : AppColors.onPrimary;
+                              final Color fg = switch (_mode) {
+                                _TrendMode.sick => AppColors.onTomatoContainer,
+                                _TrendMode.healthy =>
+                                  AppColors.onHealthyContainer,
+                                _TrendMode.all => AppColors.onPrimaryContainer,
+                              };
                               return BarTooltipItem(
                                 l10n.dashboardTrendTooltipCount(count),
                                 AppTextStyles.caption.copyWith(
@@ -345,17 +350,17 @@ class _Trend7dCardState extends State<Trend7dCard> {
     if (!isSelected) {
       barColor = AppColors.barInactive;
     } else if (_mode == _TrendMode.healthy) {
-      barColor = AppColors.primary;
+      barColor = AppColors.healthy;
     } else if (_mode == _TrendMode.sick) {
       barColor = AppColors.tomato;
     } else {
       if (day.healthyCount > 0 && day.sickCount > 0) {
-        barColor = AppColors.primary;
+        barColor = AppColors.healthy;
         stackItems = <BarChartRodStackItem>[
           BarChartRodStackItem(
             0,
             day.healthyCount.toDouble(),
-            AppColors.primary,
+            AppColors.healthy,
           ),
           BarChartRodStackItem(
             day.healthyCount.toDouble(),
@@ -366,7 +371,7 @@ class _Trend7dCardState extends State<Trend7dCard> {
       } else if (day.sickCount > 0) {
         barColor = AppColors.tomato;
       } else {
-        barColor = AppColors.primary;
+        barColor = AppColors.healthy;
       }
     }
 
@@ -493,7 +498,7 @@ class _DayBreakdownPill extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
           if (mode != _TrendMode.sick) ...<Widget>[
-            const _LegendDot(color: AppColors.primary),
+            const _LegendDot(color: AppColors.healthy),
             const SizedBox(width: AppSpacing.xs),
             Text(
               l10n.dashboardHealthHealthyLabel,

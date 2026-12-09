@@ -640,7 +640,7 @@ class _DetailSheetBody extends ConsumerWidget {
                 icon: Icons.edit_note_rounded,
                 label: l10n.historyCorrectedBadge,
                 backgroundColor: AppColors.primaryContainer,
-                foregroundColor: AppColors.onPrimary,
+                foregroundColor: AppColors.onPrimaryContainer,
               ),
             if (isHighSeverity && scan.isHandled)
               _MetaChip(
@@ -648,8 +648,8 @@ class _DetailSheetBody extends ConsumerWidget {
                 label: l10n.historyHandledBadge(
                   formatIndonesianShortDate(scan.handledAt!),
                 ),
-                backgroundColor: AppColors.primaryContainer,
-                foregroundColor: AppColors.onPrimary,
+                backgroundColor: AppColors.healthyContainer,
+                foregroundColor: AppColors.onHealthyContainer,
               ),
             _ClickableLocationMetaChip(
               label: locationName == null
@@ -678,7 +678,7 @@ class _DetailSheetBody extends ConsumerWidget {
               onPressed: onMarkHandled,
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primaryContainer,
-                foregroundColor: AppColors.onPrimary,
+                foregroundColor: AppColors.onPrimaryContainer,
               ),
               icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
               label: Text(l10n.historyMarkHandledButton),
@@ -714,12 +714,12 @@ class _DetailSheetBody extends ConsumerWidget {
     final bool healthy = isHealthyClass(classId);
 
     final Color chipBg = healthy
-        ? AppColors.primaryContainer
+        ? AppColors.healthyContainer
         : AppColors.tomatoContainer;
     final Color chipFg = healthy
-        ? AppColors.onPrimary
+        ? AppColors.onHealthyContainer
         : AppColors.onTomatoContainer;
-    final Color barColor = healthy ? AppColors.primary : AppColors.tomato;
+    final Color barColor = healthy ? AppColors.healthy : AppColors.tomato;
     final IconData statusIcon = healthy
         ? Icons.check_circle_outline_rounded
         : Icons.warning_amber_rounded;
@@ -934,9 +934,11 @@ class _CandidateTile extends StatelessWidget {
     final int percent = (candidate.score * 100).round().clamp(0, 100);
     final bool healthy = isHealthyClass(candidate.classId);
     final Color badgeBg = healthy
-        ? AppColors.primaryContainer
+        ? AppColors.healthyContainer
         : AppColors.amberContainer;
-    final Color badgeFg = healthy ? AppColors.onPrimary : AppColors.onAmber;
+    final Color badgeFg = healthy
+        ? AppColors.onHealthyContainer
+        : AppColors.onAmber;
 
     return Material(
       color: AppColors.surfaceMuted,
@@ -1011,7 +1013,7 @@ class _ClickableLocationMetaChip extends StatelessWidget {
     final Color bg = assigned
         ? AppColors.primaryContainer
         : AppColors.surfaceMuted;
-    final Color fg = assigned ? AppColors.onPrimary : AppColors.ink;
+    final Color fg = assigned ? AppColors.onPrimaryContainer : AppColors.ink;
 
     return Semantics(
       button: true,

@@ -199,7 +199,7 @@ class _WeatherLoadedCard extends ConsumerWidget {
                       ? Icons.my_location_rounded
                       : Icons.location_city_rounded,
                   size: 16,
-                  color: AppColors.onPrimary,
+                  color: AppColors.ink,
                 ),
                 label: Text(
                   '${snapshot.location.label} · ${l10n.weatherChangeLocationButton}',
@@ -262,8 +262,8 @@ class _WeatherLoadedCard extends ConsumerWidget {
         label: l10n.weatherRiskMedium,
       ),
       WeatherRiskLevel.low => (
-        bg: AppColors.primaryContainer,
-        fg: AppColors.onPrimary,
+        bg: AppColors.healthyContainer,
+        fg: AppColors.onHealthyContainer,
         label: l10n.weatherRiskLow,
       ),
     };

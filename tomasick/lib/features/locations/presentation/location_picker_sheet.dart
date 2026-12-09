@@ -485,14 +485,18 @@ class _LocationOptionTile extends StatelessWidget {
                 Icon(
                   selected ? Icons.check_circle_rounded : icon,
                   size: 20,
-                  color: selected ? AppColors.onPrimary : AppColors.inkMuted,
+                  color: selected
+                      ? AppColors.onPrimaryContainer
+                      : AppColors.inkMuted,
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
                     label,
                     style: AppTextStyles.body.copyWith(
-                      color: selected ? AppColors.onPrimary : AppColors.ink,
+                      color: selected
+                          ? AppColors.onPrimaryContainer
+                          : AppColors.ink,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                     ),
                   ),

@@ -431,7 +431,7 @@ Color _fallbackBackgroundFor(ScanRecord scan) {
     return AppColors.amberContainer;
   }
   if (isHealthyClass(scan.primaryClassId)) {
-    return AppColors.primaryContainer;
+    return AppColors.healthyContainer;
   }
   return AppColors.tomatoContainer;
 }
@@ -441,7 +441,7 @@ Color _fallbackForegroundFor(ScanRecord scan) {
     return AppColors.onAmber;
   }
   if (isHealthyClass(scan.primaryClassId)) {
-    return AppColors.onPrimary;
+    return AppColors.onHealthyContainer;
   }
   return AppColors.onTomatoContainer;
 }

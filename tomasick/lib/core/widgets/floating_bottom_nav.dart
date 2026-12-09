@@ -42,13 +42,14 @@ class FloatingBottomNav extends StatelessWidget {
             Container(
               height: AppSpacing.navHeight,
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppColors.charcoal,
                 borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                boxShadow: const <BoxShadow>[
+                border: Border.all(color: AppColors.sand.withAlpha(0x47)),
+                boxShadow: <BoxShadow>[
                   BoxShadow(
-                    color: AppColors.navShadow,
+                    color: AppColors.charcoal.withAlpha(0x99),
                     blurRadius: 24,
-                    offset: Offset(0, 8),
+                    offset: const Offset(0, 8),
                   ),
                 ],
               ),
@@ -121,7 +122,9 @@ class _NavTabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color foreground = selected ? AppColors.ink : AppColors.inkMuted;
+    final Color foreground = selected
+        ? AppColors.hotPink
+        : AppColors.sand.withAlpha(0xB8);
 
     return Semantics(
       button: true,
@@ -186,9 +189,7 @@ class _CenterScanFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color background = selected
-        ? AppColors.primary
-        : AppColors.primaryContainer;
+    final Color background = selected ? AppColors.hotPink : AppColors.sand;
 
     return Semantics(
       button: true,
@@ -198,7 +199,7 @@ class _CenterScanFab extends StatelessWidget {
         color: background,
         shape: const CircleBorder(),
         elevation: 4,
-        shadowColor: AppColors.navShadow,
+        shadowColor: AppColors.charcoal.withAlpha(0x99),
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
@@ -207,12 +208,10 @@ class _CenterScanFab extends StatelessWidget {
             height: AppSpacing.navFabSize,
             child: Tooltip(
               message: label,
-              child: Icon(
+              child: const Icon(
                 Icons.center_focus_weak_rounded,
                 size: 28,
-                color: selected
-                    ? AppColors.onPrimary
-                    : AppColors.onPrimaryContainer,
+                color: AppColors.charcoal,
               ),
             ),
           ),

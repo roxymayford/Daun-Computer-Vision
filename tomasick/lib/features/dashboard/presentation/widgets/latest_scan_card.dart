@@ -49,13 +49,14 @@ class LatestScanCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
+        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.cardShadow,
+            color: AppColors.charcoal.withAlpha(0x66),
             blurRadius: 8,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -79,7 +80,7 @@ class LatestScanCard extends StatelessWidget {
                         child: Text(
                           l10n.dashboardLatestTitle,
                           style: AppTextStyles.caption.copyWith(
-                            color: AppColors.inkMuted,
+                            color: AppColors.sand.withAlpha(0xB8),
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -159,9 +160,9 @@ class LatestScanCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: AppSpacing.xs),
-                      const BentoActionBadge(
-                        backgroundColor: AppColors.surfaceMuted,
-                        iconColor: AppColors.ink,
+                      BentoActionBadge(
+                        backgroundColor: AppColors.sand.withAlpha(0x1F),
+                        iconColor: AppColors.sand,
                         size: 28,
                       ),
                     ],
@@ -188,14 +189,18 @@ class _LatestThumbnail extends StatelessWidget {
       child: Container(
         width: 56,
         height: 56,
-        color: AppColors.surfaceMuted,
+        color: AppColors.sand.withAlpha(0x1F),
         child: Image.file(
           File(path),
           width: 56,
           height: 56,
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => const Center(
-            child: Icon(Icons.eco_rounded, color: AppColors.inkMuted, size: 26),
+          errorBuilder: (_, _, _) => Center(
+            child: Icon(
+              Icons.eco_rounded,
+              color: AppColors.sand.withAlpha(0xB8),
+              size: 26,
+            ),
           ),
         ),
       ),
@@ -216,7 +221,7 @@ class _UncertainBadge extends StatelessWidget {
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: AppColors.amberContainer,
+        color: AppColors.sand.withAlpha(0x2E),
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
       ),
       child: Row(
@@ -225,13 +230,13 @@ class _UncertainBadge extends StatelessWidget {
           const Icon(
             Icons.help_outline_rounded,
             size: 16,
-            color: AppColors.onAmber,
+            color: AppColors.sand,
           ),
           const SizedBox(width: AppSpacing.xs),
           Text(
             label,
             style: AppTextStyles.caption.copyWith(
-              color: AppColors.onAmber,
+              color: AppColors.sand,
               fontWeight: FontWeight.w600,
             ),
           ),

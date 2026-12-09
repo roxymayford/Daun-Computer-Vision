@@ -41,7 +41,7 @@ class CameraPermissionDeniedView extends StatelessWidget {
         AppSpacing.xxl;
 
     return ColoredBox(
-      color: AppColors.background,
+      color: AppColors.charcoal,
       child: SafeArea(
         bottom: false,
         child: Center(
@@ -58,13 +58,14 @@ class CameraPermissionDeniedView extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.xxl),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: AppColors.charcoal,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-                  boxShadow: const <BoxShadow>[
+                  border: Border.all(color: AppColors.sand.withAlpha(0x38)),
+                  boxShadow: <BoxShadow>[
                     BoxShadow(
-                      color: AppColors.cardShadow,
+                      color: AppColors.charcoal.withAlpha(0x66),
                       blurRadius: 8,
-                      offset: Offset(0, 2),
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
@@ -75,13 +76,13 @@ class CameraPermissionDeniedView extends StatelessWidget {
                       width: 72,
                       height: 72,
                       decoration: const BoxDecoration(
-                        color: AppColors.primaryContainer,
+                        color: AppColors.sand,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.eco_rounded,
                         size: 36,
-                        color: AppColors.onPrimaryContainer,
+                        color: AppColors.charcoal,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
@@ -95,7 +96,7 @@ class CameraPermissionDeniedView extends StatelessWidget {
                       l10n.permissionDeniedBody,
                       textAlign: TextAlign.center,
                       style: AppTextStyles.body.copyWith(
-                        color: AppColors.inkMuted,
+                        color: AppColors.sand.withAlpha(0xB8),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xxl),

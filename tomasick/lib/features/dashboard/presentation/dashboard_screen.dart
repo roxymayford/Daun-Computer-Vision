@@ -182,7 +182,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         AppSpacing.xxl;
 
     return ColoredBox(
-      color: AppColors.background,
+      color: AppColors.charcoal,
       child: SafeArea(
         bottom: false,
         child: CustomScrollView(
@@ -203,7 +203,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     Text(
                       l10n.dashboardSubtitle,
                       style: AppTextStyles.body.copyWith(
-                        color: AppColors.inkMuted,
+                        color: AppColors.sand.withAlpha(0xB8),
                       ),
                     ),
                   ],

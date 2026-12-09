@@ -16,10 +16,11 @@ Future<void> showAboutImagePreviewDialog({
     context: context,
     builder: (BuildContext dialogContext) {
       return Dialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.charcoal,
         insetPadding: const EdgeInsets.all(AppSpacing.lg),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+          side: BorderSide(color: AppColors.sand.withAlpha(0x47)),
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -46,7 +47,10 @@ Future<void> showAboutImagePreviewDialog({
                       minWidth: AppSpacing.minTouchTarget,
                       minHeight: AppSpacing.minTouchTarget,
                     ),
-                    icon: const Icon(Icons.close_rounded, color: AppColors.ink),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: AppColors.sand,
+                    ),
                   ),
                 ],
               ),
@@ -65,12 +69,12 @@ Future<void> showAboutImagePreviewDialog({
                     child: Image.asset(
                       assetPath,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => const SizedBox(
+                      errorBuilder: (_, _, _) => SizedBox(
                         height: 160,
                         child: Center(
                           child: Icon(
                             Icons.broken_image_outlined,
-                            color: AppColors.inkMuted,
+                            color: AppColors.sand.withAlpha(0xB8),
                             size: 32,
                           ),
                         ),
@@ -113,21 +117,21 @@ class AboutEdaHyperparamsSection extends StatelessWidget {
                 _PlotEvidenceTile(plot: _edaPlots[i], l10n: l10n),
               ],
               const SizedBox(height: AppSpacing.lg),
-              const Divider(height: 1, color: AppColors.divider),
+              Divider(height: 1, color: AppColors.sand.withAlpha(0x38)),
               const SizedBox(height: AppSpacing.lg),
               _SubHeading(text: l10n.aboutEdaSplitHeading),
               const SizedBox(height: AppSpacing.sm),
               for (final _KeyValueRow row in _splitRows)
                 _DataLine(label: row.label, value: row.value),
               const SizedBox(height: AppSpacing.lg),
-              const Divider(height: 1, color: AppColors.divider),
+              Divider(height: 1, color: AppColors.sand.withAlpha(0x38)),
               const SizedBox(height: AppSpacing.lg),
               _SubHeading(text: l10n.aboutEdaSourceHeading),
               const SizedBox(height: AppSpacing.sm),
               for (final _KeyValueRow row in _sourceRows)
                 _DataLine(label: row.label, value: row.value),
               const SizedBox(height: AppSpacing.lg),
-              const Divider(height: 1, color: AppColors.divider),
+              Divider(height: 1, color: AppColors.sand.withAlpha(0x38)),
               const SizedBox(height: AppSpacing.lg),
               _SubHeading(text: l10n.aboutEdaClassHeading),
               const SizedBox(height: AppSpacing.xs),
@@ -139,7 +143,7 @@ class AboutEdaHyperparamsSection extends StatelessWidget {
               for (final _ClassCount row in _classDistribution)
                 _ClassCountBarRow(item: row),
               const SizedBox(height: AppSpacing.lg),
-              const Divider(height: 1, color: AppColors.divider),
+              Divider(height: 1, color: AppColors.sand.withAlpha(0x38)),
               const SizedBox(height: AppSpacing.lg),
               _SubHeading(text: l10n.aboutEdaMetricsHeading),
               const SizedBox(height: AppSpacing.sm),
@@ -159,13 +163,13 @@ class AboutEdaHyperparamsSection extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               _ParamWrap(items: _trainingParams),
               const SizedBox(height: AppSpacing.lg),
-              const Divider(height: 1, color: AppColors.divider),
+              Divider(height: 1, color: AppColors.sand.withAlpha(0x38)),
               const SizedBox(height: AppSpacing.lg),
               _SubHeading(text: l10n.aboutHyperparamsAugmentHeading),
               const SizedBox(height: AppSpacing.sm),
               _ParamWrap(items: _augmentationParams),
               const SizedBox(height: AppSpacing.lg),
-              const Divider(height: 1, color: AppColors.divider),
+              Divider(height: 1, color: AppColors.sand.withAlpha(0x38)),
               const SizedBox(height: AppSpacing.lg),
               _SubHeading(text: l10n.aboutHyperparamsExportHeading),
               const SizedBox(height: AppSpacing.sm),
@@ -195,13 +199,14 @@ class _EvidenceCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
+        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.cardShadow,
+            color: AppColors.charcoal.withAlpha(0x66),
             blurRadius: 8,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -221,13 +226,13 @@ class _EvidenceCard extends StatelessWidget {
                   vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryContainer,
+                  color: AppColors.sand,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                 ),
                 child: Text(
                   badge,
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.onPrimaryContainer,
+                    color: AppColors.charcoal,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -268,7 +273,7 @@ class _PlotEvidenceTile extends StatelessWidget {
       button: true,
       label: l10n.aboutEdaZoomSemantic(plot.title),
       child: Material(
-        color: AppColors.surfaceMuted,
+        color: AppColors.sand.withAlpha(0x1F),
         borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
         child: InkWell(
           key: Key('about-eda-plot-${plot.id}'),
@@ -283,7 +288,7 @@ class _PlotEvidenceTile extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.sm),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
-              border: Border.all(color: AppColors.divider),
+              border: Border.all(color: AppColors.sand.withAlpha(0x38)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -294,16 +299,16 @@ class _PlotEvidenceTile extends StatelessWidget {
                       child: Text(
                         plot.title,
                         style: AppTextStyles.caption.copyWith(
-                          color: AppColors.ink,
+                          color: AppColors.sand,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xs),
-                    const Icon(
+                    Icon(
                       Icons.zoom_in_rounded,
                       size: 18,
-                      color: AppColors.inkMuted,
+                      color: AppColors.sand.withAlpha(0xB8),
                     ),
                   ],
                 ),
@@ -315,10 +320,10 @@ class _PlotEvidenceTile extends StatelessWidget {
                     child: Image.asset(
                       plot.assetPath,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => const Center(
+                      errorBuilder: (_, _, _) => Center(
                         child: Icon(
                           Icons.insert_chart_outlined_rounded,
-                          color: AppColors.inkMuted,
+                          color: AppColors.sand.withAlpha(0xB8),
                           size: 28,
                         ),
                       ),
@@ -380,7 +385,7 @@ class _ClassCountBarRow extends StatelessWidget {
                 child: Text(
                   '${item.index} ${item.classId}',
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.ink,
+                    color: AppColors.sand,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -393,7 +398,7 @@ class _ClassCountBarRow extends StatelessWidget {
           Container(
             height: 6,
             decoration: BoxDecoration(
-              color: AppColors.surfaceMuted,
+              color: AppColors.sand.withAlpha(0x1F),
               borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
             ),
             alignment: Alignment.centerLeft,
@@ -401,7 +406,7 @@ class _ClassCountBarRow extends StatelessWidget {
               widthFactor: ratio,
               child: Container(
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: AppColors.hotPink,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                 ),
               ),
@@ -431,13 +436,13 @@ class _ParamWrap extends StatelessWidget {
               vertical: AppSpacing.xs,
             ),
             decoration: BoxDecoration(
-              color: AppColors.surfaceMuted,
+              color: AppColors.sand.withAlpha(0x1F),
               borderRadius: BorderRadius.circular(AppSpacing.radiusBox),
-              border: Border.all(color: AppColors.divider),
+              border: Border.all(color: AppColors.sand.withAlpha(0x38)),
             ),
             child: Text(
               '${item.label}: ${item.value}',
-              style: AppTextStyles.caption.copyWith(color: AppColors.ink),
+              style: AppTextStyles.caption.copyWith(color: AppColors.sand),
             ),
           ),
       ],

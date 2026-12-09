@@ -14,7 +14,7 @@ abstract final class AppTextStyles {
     height: 40 / 36,
     fontWeight: FontWeight.w800,
     letterSpacing: -0.6,
-    color: AppColors.ink,
+    color: AppColors.sand,
   );
 
   /// 28 / 34 Bold (`-0.4` letter spacing) for main screen titles.
@@ -24,7 +24,7 @@ abstract final class AppTextStyles {
     height: 34 / 28,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.4,
-    color: AppColors.ink,
+    color: AppColors.sand,
   );
 
   /// 22 / 28 Bold (`-0.3` letter spacing) for hero summary card titles.
@@ -34,7 +34,7 @@ abstract final class AppTextStyles {
     height: 28 / 22,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.3,
-    color: AppColors.ink,
+    color: AppColors.sand,
   );
 
   /// 18 / 24 SemiBold for card titles, section subheadings, and sheet titles.
@@ -43,7 +43,7 @@ abstract final class AppTextStyles {
     fontSize: 18,
     height: 24 / 18,
     fontWeight: FontWeight.w600,
-    color: AppColors.ink,
+    color: AppColors.sand,
   );
 
   /// 15 / 22 Regular for readable body copy.
@@ -52,16 +52,16 @@ abstract final class AppTextStyles {
     fontSize: 15,
     height: 22 / 15,
     fontWeight: FontWeight.w400,
-    color: AppColors.ink,
+    color: AppColors.sand,
   );
 
   /// 12 / 16 Medium for status chips, tab labels, and metadata.
-  static const TextStyle caption = TextStyle(
+  static final TextStyle caption = TextStyle(
     fontFamily: fontFamily,
     fontSize: 12,
     height: 16 / 12,
     fontWeight: FontWeight.w500,
-    color: AppColors.inkMuted,
+    color: AppColors.sand.withAlpha(0xB8),
   );
 
   /// 32 / 36 Bold (`-0.5` letter spacing) for large statistic figures.
@@ -71,6 +71,6 @@ abstract final class AppTextStyles {
     height: 36 / 32,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.5,
-    color: AppColors.ink,
+    color: AppColors.sand,
   );
 }

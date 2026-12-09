@@ -14,7 +14,7 @@ class TomatoBrandMark extends StatelessWidget {
   const TomatoBrandMark({
     super.key,
     this.size = 20,
-    this.color = AppColors.ink,
+    this.color = AppColors.sand,
   });
 
   /// Square bounding size in logical pixels.
@@ -270,8 +270,8 @@ class _TopBackgroundBlend extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: <Color>[
-                AppColors.background,
-                AppColors.background.withAlpha(0),
+                AppColors.charcoal,
+                AppColors.charcoal.withAlpha(0),
               ],
             ),
           ),
@@ -301,7 +301,7 @@ class _BottomScrimBlend extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: <Color>[
                 Colors.transparent,
-                AppColors.cameraBackdrop.withAlpha(96),
+                AppColors.charcoal.withAlpha(96),
               ],
             ),
           ),
@@ -354,15 +354,15 @@ class _ScannerBeamPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: <Color>[
-            AppColors.accentOnDark.withAlpha(0),
-            AppColors.accentOnDark.withAlpha(76),
+            AppColors.hotPink.withAlpha(0),
+            AppColors.hotPink.withAlpha(76),
           ],
         ).createShader(trailRect);
       canvas.drawRect(trailRect, trailPaint);
     }
 
     final Paint beamPaint = Paint()
-      ..color = AppColors.accentOnDark
+      ..color = AppColors.hotPink
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
@@ -440,21 +440,21 @@ class _Chapter1CalloutOverlay extends StatelessWidget {
             >[
               (
                 label: l10n.onboardingCalloutHealthy,
-                dot: AppColors.healthy,
+                dot: AppColors.sand,
                 base: Offset(w * 0.06, availableH * 0.14),
                 target: Offset(w * 0.46, availableH * 0.56),
                 angle: -0.06,
               ),
               (
                 label: l10n.onboardingCalloutEarlyBlight,
-                dot: AppColors.amber,
+                dot: AppColors.sand.withAlpha(0xB8),
                 base: Offset(w * 0.45, availableH * 0.24),
                 target: Offset(w * 0.62, availableH * 0.62),
                 angle: 0.05,
               ),
               (
                 label: l10n.onboardingCalloutLateBlight,
-                dot: AppColors.tomato,
+                dot: AppColors.hotPink,
                 base: Offset(w * 0.08, availableH * 0.46),
                 target: Offset(w * 0.36, availableH * 0.78),
                 angle: -0.04,
@@ -550,13 +550,14 @@ class _CalloutChipItem extends StatelessWidget {
             vertical: AppSpacing.sm,
           ),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: AppColors.charcoal,
             borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-            boxShadow: const <BoxShadow>[
+            border: Border.all(color: AppColors.sand.withAlpha(0x47)),
+            boxShadow: <BoxShadow>[
               BoxShadow(
-                color: AppColors.navShadow,
+                color: AppColors.charcoal.withAlpha(0x99),
                 blurRadius: 12,
-                offset: Offset(0, 4),
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -578,7 +579,7 @@ class _CalloutChipItem extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.ink,
+                    color: AppColors.sand,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -614,12 +615,12 @@ class _PhotoCalloutLeaderPainter extends CustomPainter {
       if (spec.visibility <= 0.01) continue;
       final double alphaScale = spec.visibility;
       final Paint haloPaint = Paint()
-        ..color = AppColors.cameraBackdrop.withAlpha((90 * alphaScale).round())
+        ..color = AppColors.charcoal.withAlpha((90 * alphaScale).round())
         ..strokeWidth = 2.6
         ..strokeCap = StrokeCap.round
         ..style = PaintingStyle.stroke;
       final Paint linePaint = Paint()
-        ..color = AppColors.surface.withAlpha((235 * alphaScale).round())
+        ..color = AppColors.sand.withAlpha((235 * alphaScale).round())
         ..strokeWidth = 1.5
         ..strokeCap = StrokeCap.round
         ..style = PaintingStyle.stroke;
@@ -635,15 +636,12 @@ class _PhotoCalloutLeaderPainter extends CustomPainter {
         spec.targetPoint,
         7.5,
         Paint()
-          ..color = AppColors.cameraBackdrop.withAlpha(
-            (70 * alphaScale).round(),
-          ),
+          ..color = AppColors.charcoal.withAlpha((70 * alphaScale).round()),
       );
       canvas.drawCircle(
         spec.targetPoint,
         6.5,
-        Paint()
-          ..color = AppColors.surface.withAlpha((255 * alphaScale).round()),
+        Paint()..color = AppColors.sand.withAlpha((255 * alphaScale).round()),
       );
       canvas.drawCircle(
         spec.targetPoint,
@@ -783,26 +781,27 @@ class _RulePill extends StatelessWidget {
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-        boxShadow: const <BoxShadow>[
+        border: Border.all(color: AppColors.sand.withAlpha(0x47)),
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.navShadow,
+            color: AppColors.charcoal.withAlpha(0x99),
             blurRadius: 12,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(icon, size: 16, color: AppColors.ink),
+          Icon(icon, size: 16, color: AppColors.sand),
           const SizedBox(width: AppSpacing.xs),
           Flexible(
             child: Text(
               label,
               style: AppTextStyles.caption.copyWith(
-                color: AppColors.ink,
+                color: AppColors.sand,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -847,13 +846,14 @@ class _Chapter3DisclaimerOverlay extends StatelessWidget {
         final Widget card = Container(
           padding: EdgeInsets.all(cardPadding),
           decoration: BoxDecoration(
-            color: AppColors.amberContainer,
+            color: AppColors.charcoal,
             borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-            boxShadow: const <BoxShadow>[
+            border: Border.all(color: AppColors.sand.withAlpha(0x47)),
+            boxShadow: <BoxShadow>[
               BoxShadow(
-                color: AppColors.navShadow,
+                color: AppColors.charcoal.withAlpha(0x99),
                 blurRadius: 16,
-                offset: Offset(0, 6),
+                offset: const Offset(0, 6),
               ),
             ],
           ),
@@ -863,7 +863,7 @@ class _Chapter3DisclaimerOverlay extends StatelessWidget {
               const Icon(
                 Icons.info_outline_rounded,
                 size: 22,
-                color: AppColors.onAmber,
+                color: AppColors.sand,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -874,15 +874,13 @@ class _Chapter3DisclaimerOverlay extends StatelessWidget {
                     Text(
                       l10n.onboardingDisclaimerCardTitle,
                       style: AppTextStyles.title.copyWith(
-                        color: AppColors.onAmber,
+                        color: AppColors.sand,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       l10n.onboardingDisclaimerCardBody,
-                      style: AppTextStyles.body.copyWith(
-                        color: AppColors.onAmber,
-                      ),
+                      style: AppTextStyles.body.copyWith(color: AppColors.sand),
                     ),
                   ],
                 ),

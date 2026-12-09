@@ -23,7 +23,7 @@ class AppLogoMark extends StatelessWidget {
   /// Corner radius for the logo frame.
   final double borderRadius;
 
-  /// Whether to draw a subtle [AppColors.divider] frame border.
+  /// Whether to draw a subtle sand border frame.
   final bool showBorder;
 
   /// Optional semantic label; when null, the image is treated as decorative.
@@ -46,7 +46,9 @@ class AppLogoMark extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         borderRadius: radius,
-        border: showBorder ? Border.all(color: AppColors.divider) : null,
+        border: showBorder
+            ? Border.all(color: AppColors.sand.withAlpha(0x38))
+            : null,
       ),
       child: ClipRRect(
         borderRadius: radius,

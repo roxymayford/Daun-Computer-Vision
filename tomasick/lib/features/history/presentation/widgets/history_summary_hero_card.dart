@@ -36,9 +36,9 @@ class HistorySummaryHeroCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: AppColors.bentoDarkSurface,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: AppColors.bentoDarkBorder),
+        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
@@ -75,7 +75,7 @@ class HistorySummaryHeroCard extends StatelessWidget {
                                   child: Text(
                                     '$percent%',
                                     style: AppTextStyles.body.copyWith(
-                                      color: AppColors.bentoDarkOnSurface,
+                                      color: AppColors.sand,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -93,7 +93,7 @@ class HistorySummaryHeroCard extends StatelessWidget {
                             stats.totalScans,
                           ),
                           style: AppTextStyles.title.copyWith(
-                            color: AppColors.bentoDarkOnSurface,
+                            color: AppColors.sand,
                           ),
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
@@ -109,7 +109,7 @@ class HistorySummaryHeroCard extends StatelessWidget {
                         vertical: AppSpacing.xs + 2,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.bentoDarkSurfaceElevated,
+                        color: AppColors.sand.withAlpha(0x1F),
                         borderRadius: BorderRadius.circular(
                           AppSpacing.radiusPill,
                         ),
@@ -119,14 +119,14 @@ class HistorySummaryHeroCard extends StatelessWidget {
                           const Icon(
                             Icons.sd_storage_outlined,
                             size: 14,
-                            color: AppColors.accentOnDark,
+                            color: AppColors.hotPink,
                           ),
                           const SizedBox(width: AppSpacing.xs + 2),
                           Expanded(
                             child: Text(
                               storageLabel!,
                               style: AppTextStyles.caption.copyWith(
-                                color: AppColors.bentoDarkOnSurfaceMuted,
+                                color: AppColors.sand.withAlpha(0xB8),
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -139,7 +139,7 @@ class HistorySummaryHeroCard extends StatelessWidget {
                     Text(
                       l10n.historyHeroSubtitle,
                       style: AppTextStyles.caption.copyWith(
-                        color: AppColors.bentoDarkOnSurfaceMuted,
+                        color: AppColors.sand.withAlpha(0xB8),
                       ),
                     ),
                 ],
@@ -170,7 +170,7 @@ class _DualSegmentRingPainter extends CustomPainter {
     final Rect rect = Rect.fromCircle(center: center, radius: radius);
 
     final Paint trackPaint = Paint()
-      ..color = AppColors.bentoDarkSurfaceElevated
+      ..color = AppColors.sand.withAlpha(0x1F)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
     canvas.drawCircle(center, radius, trackPaint);
@@ -184,7 +184,7 @@ class _DualSegmentRingPainter extends CustomPainter {
         2 * math.pi * clampedHealthy - gapRad,
       );
       final Paint healthyPaint = Paint()
-        ..color = AppColors.healthyOnDark
+        ..color = AppColors.sand
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;
@@ -206,7 +206,7 @@ class _DualSegmentRingPainter extends CustomPainter {
       final double start =
           -math.pi / 2 + 2 * math.pi * clampedHealthy + gapRad / 2;
       final Paint attentionPaint = Paint()
-        ..color = AppColors.tomatoOnDark
+        ..color = AppColors.hotPink
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;

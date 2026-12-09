@@ -39,13 +39,14 @@ class TopDiseasesCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
+        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.cardShadow,
+            color: AppColors.charcoal.withAlpha(0x66),
             blurRadius: 8,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -63,7 +64,7 @@ class TopDiseasesCard extends StatelessWidget {
               onTap: () => onOpenDisease(diseases[i].classId),
             ),
             if (i + 1 < diseases.length)
-              const Divider(height: 1, color: AppColors.divider),
+              Divider(height: 1, color: AppColors.sand.withAlpha(0x38)),
           ],
         ],
       ),
@@ -103,14 +104,14 @@ class _TopDiseaseRow extends StatelessWidget {
                 width: 28,
                 height: 28,
                 decoration: const BoxDecoration(
-                  color: AppColors.tomatoContainer,
+                  color: AppColors.hotPink,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   '$rank',
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.onTomatoContainer,
+                    color: AppColors.charcoal,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -135,13 +136,13 @@ class _TopDiseaseRow extends StatelessWidget {
                       ),
                       child: Container(
                         height: 6,
-                        color: AppColors.surfaceMuted,
+                        color: AppColors.sand.withAlpha(0x1F),
                         alignment: Alignment.centerLeft,
                         child: FractionallySizedBox(
                           widthFactor: fraction,
                           child: Container(
                             decoration: BoxDecoration(
-                              color: AppColors.tomato,
+                              color: AppColors.hotPink,
                               borderRadius: BorderRadius.circular(
                                 AppSpacing.radiusPill,
                               ),
@@ -160,21 +161,21 @@ class _TopDiseaseRow extends StatelessWidget {
                   vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceMuted,
+                  color: AppColors.sand.withAlpha(0x1F),
                   borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                 ),
                 child: Text(
                   l10n.dashboardTopDiseasesCount(item.count),
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.ink,
+                    color: AppColors.sand,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.inkMuted,
+                color: AppColors.sand.withAlpha(0xB8),
               ),
             ],
           ),

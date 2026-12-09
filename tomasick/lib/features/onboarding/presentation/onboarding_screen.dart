@@ -119,7 +119,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
         mediaPadding.bottom + AppSpacing.primaryButtonHeight + AppSpacing.xxl;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.charcoal,
       body: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final double viewportHeight = constraints.maxHeight;
@@ -201,7 +201,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                     left: 0,
                     right: 0,
                     child: ColoredBox(
-                      color: AppColors.background,
+                      color: AppColors.charcoal,
                       child: SafeArea(
                         bottom: false,
                         child: _TopOnboardingBar(
@@ -254,13 +254,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                               children: <Widget>[
                                 if (activeStep > 0) ...<Widget>[
                                   DecoratedBox(
-                                    decoration: const BoxDecoration(
+                                    decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       boxShadow: <BoxShadow>[
                                         BoxShadow(
-                                          color: AppColors.navShadow,
+                                          color: AppColors.charcoal.withAlpha(
+                                            0x99,
+                                          ),
                                           blurRadius: 16,
-                                          offset: Offset(0, 6),
+                                          offset: const Offset(0, 6),
                                         ),
                                       ],
                                     ),
@@ -270,8 +272,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                                           : () => _goToChapter(activeStep - 1),
                                       tooltip: l10n.onboardingBackSemantic,
                                       style: IconButton.styleFrom(
-                                        backgroundColor: AppColors.surface,
-                                        foregroundColor: AppColors.ink,
+                                        backgroundColor: AppColors.charcoal,
+                                        foregroundColor: AppColors.sand,
+                                        side: BorderSide(
+                                          color: AppColors.sand.withAlpha(0x47),
+                                        ),
                                         minimumSize: const Size(
                                           AppSpacing.primaryButtonHeight,
                                           AppSpacing.primaryButtonHeight,
@@ -292,11 +297,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                                             borderRadius: BorderRadius.circular(
                                               AppSpacing.radiusPill,
                                             ),
-                                            boxShadow: const <BoxShadow>[
+                                            boxShadow: <BoxShadow>[
                                               BoxShadow(
-                                                color: AppColors.navShadow,
+                                                color: AppColors.charcoal
+                                                    .withAlpha(0x99),
                                                 blurRadius: 16,
-                                                offset: Offset(0, 6),
+                                                offset: const Offset(0, 6),
                                               ),
                                             ],
                                           ),
@@ -369,7 +375,7 @@ class _ScrollytellingHeaderStage extends StatelessWidget {
         : progress >= 1.42;
 
     return ColoredBox(
-      color: AppColors.background,
+      color: AppColors.charcoal,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screenPadding,
@@ -397,10 +403,10 @@ class _ScrollytellingHeaderStage extends StatelessWidget {
                     bodyRevealProgress: disableAnimations
                         ? 0.0
                         : scrollWindow(progress, 0.0, 0.24),
-                    bodyBaseColor: AppColors.inkMuted,
+                    bodyBaseColor: AppColors.sand.withAlpha(0xB8),
                     bodyRevealedColor: disableAnimations
-                        ? AppColors.inkMuted
-                        : AppColors.ink,
+                        ? AppColors.sand.withAlpha(0xB8)
+                        : AppColors.sand,
                     opacity: disableAnimations ? 1.0 : (1.0 - exitT),
                     dy: disableAnimations ? 0.0 : (-24.0 * exitT),
                     disableAnimations: disableAnimations,
@@ -425,8 +431,8 @@ class _ScrollytellingHeaderStage extends StatelessWidget {
                     body: l10n.onboardingSlide2Body,
                     titleRevealProgress: scrollWindow(progress, 0.44, 0.74),
                     bodyRevealProgress: scrollWindow(progress, 0.54, 0.86),
-                    bodyBaseColor: AppColors.inkFaint.withAlpha(90),
-                    bodyRevealedColor: AppColors.inkMuted,
+                    bodyBaseColor: AppColors.sand.withAlpha(0x45),
+                    bodyRevealedColor: AppColors.sand.withAlpha(0xB8),
                     opacity: (enterT * (1.0 - exitT)).clamp(0.0, 1.0),
                     dy: disableAnimations
                         ? 0.0
@@ -448,8 +454,8 @@ class _ScrollytellingHeaderStage extends StatelessWidget {
                     body: l10n.onboardingSlide3Body,
                     titleRevealProgress: scrollWindow(progress, 1.44, 1.74),
                     bodyRevealProgress: scrollWindow(progress, 1.54, 1.86),
-                    bodyBaseColor: AppColors.inkFaint.withAlpha(90),
-                    bodyRevealedColor: AppColors.inkMuted,
+                    bodyBaseColor: AppColors.sand.withAlpha(0x45),
+                    bodyRevealedColor: AppColors.sand.withAlpha(0xB8),
                     opacity: enterT,
                     dy: disableAnimations ? 0.0 : (1.0 - enterT) * 20.0,
                     disableAnimations: disableAnimations,
@@ -536,13 +542,14 @@ class _ScrollHintPill extends StatelessWidget {
         vertical: AppSpacing.xs + 2,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surface.withAlpha(235),
+        color: AppColors.charcoal.withAlpha(235),
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-        boxShadow: const <BoxShadow>[
+        border: Border.all(color: AppColors.sand.withAlpha(0x47)),
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.navShadow,
+            color: AppColors.charcoal.withAlpha(0x99),
             blurRadius: 12,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -552,13 +559,13 @@ class _ScrollHintPill extends StatelessWidget {
           const Icon(
             Icons.keyboard_arrow_down_rounded,
             size: 16,
-            color: AppColors.ink,
+            color: AppColors.sand,
           ),
           const SizedBox(width: AppSpacing.xs),
           Text(
             label,
             style: AppTextStyles.caption.copyWith(
-              color: AppColors.ink,
+              color: AppColors.sand,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -625,7 +632,7 @@ class _TopOnboardingBar extends StatelessWidget {
                         child: Container(
                           width: AppSpacing.xxl,
                           height: AppSpacing.xs + 2,
-                          color: AppColors.divider,
+                          color: AppColors.sand.withAlpha(0x38),
                           child: fill <= 0.001
                               ? null
                               : Align(
@@ -635,7 +642,7 @@ class _TopOnboardingBar extends StatelessWidget {
                                     heightFactor: 1.0,
                                     child: Container(
                                       decoration: BoxDecoration(
-                                        color: AppColors.primary,
+                                        color: AppColors.hotPink,
                                         borderRadius: BorderRadius.circular(
                                           AppSpacing.radiusPill,
                                         ),

@@ -136,11 +136,12 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: Container(
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.vertical(
+          decoration: BoxDecoration(
+            color: AppColors.charcoal,
+            borderRadius: const BorderRadius.vertical(
               top: Radius.circular(AppSpacing.radiusSheetTop),
             ),
+            border: Border.all(color: AppColors.sand.withAlpha(0x47)),
           ),
           child: SafeArea(
             top: false,
@@ -162,7 +163,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                         width: AppSpacing.xxxl + AppSpacing.sm,
                         height: AppSpacing.xs,
                         decoration: BoxDecoration(
-                          color: AppColors.divider,
+                          color: AppColors.sand.withAlpha(0x38),
                           borderRadius: BorderRadius.circular(
                             AppSpacing.radiusPill,
                           ),
@@ -214,7 +215,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                           Text(
                             l10n.feedbackSheetSubtitle,
                             style: AppTextStyles.body.copyWith(
-                              color: AppColors.inkMuted,
+                              color: AppColors.sand.withAlpha(0xB8),
                             ),
                           ),
                           const SizedBox(height: AppSpacing.lg),
@@ -253,10 +254,10 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                             decoration: InputDecoration(
                               hintText: l10n.feedbackNoteHint,
                               hintStyle: AppTextStyles.body.copyWith(
-                                color: AppColors.inkMuted,
+                                color: AppColors.sand.withAlpha(0xB8),
                               ),
                               filled: true,
-                              fillColor: AppColors.surfaceMuted,
+                              fillColor: AppColors.sand.withAlpha(0x1F),
                               contentPadding: const EdgeInsets.all(
                                 AppSpacing.lg,
                               ),
@@ -277,7 +278,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                                   AppSpacing.radiusSmallCard,
                                 ),
                                 borderSide: const BorderSide(
-                                  color: AppColors.primary,
+                                  color: AppColors.hotPink,
                                   width: 2,
                                 ),
                               ),
@@ -290,7 +291,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                               child: Container(
                                 padding: const EdgeInsets.all(AppSpacing.md),
                                 decoration: BoxDecoration(
-                                  color: AppColors.tomatoContainer,
+                                  color: AppColors.hotPink,
                                   borderRadius: BorderRadius.circular(
                                     AppSpacing.radiusSmallCard,
                                   ),
@@ -300,14 +301,14 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                                     const Icon(
                                       Icons.error_outline_rounded,
                                       size: 20,
-                                      color: AppColors.onTomatoContainer,
+                                      color: AppColors.charcoal,
                                     ),
                                     const SizedBox(width: AppSpacing.sm),
                                     Expanded(
                                       child: Text(
                                         _errorMessage!,
                                         style: AppTextStyles.body.copyWith(
-                                          color: AppColors.onTomatoContainer,
+                                          color: AppColors.charcoal,
                                         ),
                                       ),
                                     ),
@@ -327,7 +328,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                                     height: 22,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2.5,
-                                      color: AppColors.onPrimary,
+                                      color: AppColors.charcoal,
                                     ),
                                   )
                                 : Text(l10n.feedbackSubmitButton),
@@ -361,10 +362,8 @@ class _FeedbackOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color bg = selected
-        ? AppColors.primaryContainer
-        : AppColors.surfaceMuted;
-    final Color fg = selected ? AppColors.onPrimaryContainer : AppColors.ink;
+    final Color bg = selected ? AppColors.sand : AppColors.sand.withAlpha(0x1F);
+    final Color fg = selected ? AppColors.charcoal : AppColors.sand;
 
     return Semantics(
       button: true,
@@ -394,8 +393,8 @@ class _FeedbackOptionTile extends StatelessWidget {
                         : Icons.radio_button_unchecked_rounded,
                     size: 20,
                     color: selected
-                        ? AppColors.onPrimaryContainer
-                        : AppColors.inkMuted,
+                        ? AppColors.charcoal
+                        : AppColors.sand.withAlpha(0xB8),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(

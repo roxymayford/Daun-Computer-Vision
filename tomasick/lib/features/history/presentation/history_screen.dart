@@ -130,8 +130,8 @@ class HistoryScreen extends ConsumerWidget {
                     icon: Icons.delete_outline_rounded,
                     tooltip: l10n.historyDeleteAllSemantic,
                     iconColor: allScans.isEmpty
-                        ? AppColors.inkFaint
-                        : AppColors.tomato,
+                        ? AppColors.sand.withAlpha(0x73)
+                        : AppColors.hotPink,
                     onTap: allScans.isEmpty
                         ? null
                         : () => _confirmDeleteAll(
@@ -149,7 +149,7 @@ class HistoryScreen extends ConsumerWidget {
             loading: () => const SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
+                child: CircularProgressIndicator(color: AppColors.hotPink),
               ),
             ),
             error: (_, _) => SliverPadding(
@@ -237,14 +237,11 @@ class HistoryScreen extends ConsumerWidget {
                                       children: <Widget>[
                                         Expanded(
                                           child: _StatCard(
-                                            backgroundColor:
-                                                AppColors.primaryContainer,
-                                            foregroundColor:
-                                                AppColors.onPrimaryContainer,
-                                            labelColor:
-                                                AppColors.onPrimaryContainer,
-                                            badgeBackground: AppColors.ink,
-                                            badgeForeground: AppColors.surface,
+                                            backgroundColor: AppColors.sand,
+                                            foregroundColor: AppColors.charcoal,
+                                            labelColor: AppColors.charcoal,
+                                            badgeBackground: AppColors.charcoal,
+                                            badgeForeground: AppColors.sand,
                                             badgeIcon:
                                                 Icons.fact_check_outlined,
                                             label: l10n.historyStatTotalLabel,
@@ -256,17 +253,20 @@ class HistoryScreen extends ConsumerWidget {
                                         const SizedBox(height: AppSpacing.sm),
                                         Expanded(
                                           child: _StatCard(
-                                            backgroundColor: AppColors.surface,
-                                            foregroundColor: AppColors.ink,
-                                            labelColor: AppColors.inkMuted,
+                                            backgroundColor: AppColors.charcoal,
+                                            foregroundColor: AppColors.sand,
+                                            labelColor: AppColors.sand
+                                                .withAlpha(0xB8),
                                             badgeBackground:
                                                 stats.needsAttentionCount > 0
-                                                ? AppColors.tomato
-                                                : AppColors.surfaceMuted,
+                                                ? AppColors.hotPink
+                                                : AppColors.sand.withAlpha(
+                                                    0x1F,
+                                                  ),
                                             badgeForeground:
                                                 stats.needsAttentionCount > 0
-                                                ? AppColors.surface
-                                                : AppColors.inkMuted,
+                                                ? AppColors.charcoal
+                                                : AppColors.sand,
                                             badgeIcon: Icons.north_east_rounded,
                                             label:
                                                 l10n.historyStatAttentionLabel,
@@ -444,7 +444,7 @@ class _HeaderCircleButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onTap,
-    this.iconColor = AppColors.ink,
+    this.iconColor = AppColors.sand,
   });
 
   final IconData icon;
@@ -461,8 +461,10 @@ class _HeaderCircleButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: const BoxDecoration(shape: BoxShape.circle),
         child: Material(
-          color: AppColors.surface,
-          shape: const CircleBorder(),
+          color: AppColors.charcoal,
+          shape: CircleBorder(
+            side: BorderSide(color: AppColors.sand.withAlpha(0x38)),
+          ),
           child: InkWell(
             onTap: onTap,
             customBorder: const CircleBorder(),
@@ -555,7 +557,11 @@ class _StatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: selected ? Border.all(color: AppColors.tomato, width: 2) : null,
+        border: selected
+            ? Border.all(color: AppColors.hotPink, width: 2)
+            : (backgroundColor == AppColors.charcoal
+                  ? Border.all(color: AppColors.sand.withAlpha(0x38))
+                  : null),
       ),
       child: onTap == null
           ? content
@@ -670,8 +676,13 @@ class _FilterPill extends StatelessWidget {
       selected: selected,
       label: label,
       child: Material(
-        color: selected ? AppColors.primary : AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        color: selected ? AppColors.hotPink : AppColors.charcoal,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          side: selected
+              ? BorderSide.none
+              : BorderSide(color: AppColors.sand.withAlpha(0x38)),
+        ),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
@@ -690,7 +701,7 @@ class _FilterPill extends StatelessWidget {
                   Text(
                     label,
                     style: AppTextStyles.caption.copyWith(
-                      color: selected ? AppColors.onPrimary : AppColors.ink,
+                      color: selected ? AppColors.charcoal : AppColors.sand,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
@@ -699,7 +710,7 @@ class _FilterPill extends StatelessWidget {
                     Icon(
                       trailingIcon,
                       size: 16,
-                      color: selected ? AppColors.onPrimary : AppColors.ink,
+                      color: selected ? AppColors.charcoal : AppColors.sand,
                     ),
                   ],
                 ],
@@ -728,8 +739,9 @@ class _FilteredEmptyCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -739,7 +751,9 @@ class _FilteredEmptyCard extends StatelessWidget {
           Text(
             l10n.historyFilterEmptyBody,
             textAlign: TextAlign.center,
-            style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
+            style: AppTextStyles.body.copyWith(
+              color: AppColors.sand.withAlpha(0xB8),
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           OutlinedButton(
@@ -768,8 +782,9 @@ class _HistoryErrorCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

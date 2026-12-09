@@ -32,13 +32,14 @@ class QuickActionsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
+        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.cardShadow,
+            color: AppColors.charcoal.withAlpha(0x66),
             blurRadius: 8,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -55,12 +56,12 @@ class QuickActionsCard extends StatelessWidget {
                   child: _BentoActionTile(
                     label: l10n.dashboardQuickScanButton,
                     icon: Icons.center_focus_weak_rounded,
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.onPrimary,
-                    iconWellColor: AppColors.primaryContainer,
-                    iconColor: AppColors.onPrimaryContainer,
-                    badgeBackground: AppColors.onPrimary,
-                    badgeForeground: AppColors.primary,
+                    backgroundColor: AppColors.hotPink,
+                    foregroundColor: AppColors.charcoal,
+                    iconWellColor: AppColors.sand,
+                    iconColor: AppColors.charcoal,
+                    badgeBackground: AppColors.charcoal,
+                    badgeForeground: AppColors.hotPink,
                     onTap: onScan,
                   ),
                 ),
@@ -70,23 +71,23 @@ class QuickActionsCard extends StatelessWidget {
                     label: l10n.dashboardQuickGalleryButton,
                     icon: Icons.photo_library_outlined,
                     backgroundColor: galleryBusy
-                        ? AppColors.surfaceMuted
-                        : AppColors.bentoDarkSurface,
+                        ? AppColors.sand.withAlpha(0x1F)
+                        : AppColors.charcoal,
                     foregroundColor: galleryBusy
-                        ? AppColors.inkMuted
-                        : AppColors.bentoDarkOnSurface,
+                        ? AppColors.sand.withAlpha(0xB8)
+                        : AppColors.sand,
                     iconWellColor: galleryBusy
-                        ? AppColors.divider
-                        : AppColors.bentoDarkSurfaceElevated,
+                        ? AppColors.sand.withAlpha(0x38)
+                        : AppColors.sand.withAlpha(0x1F),
                     iconColor: galleryBusy
-                        ? AppColors.inkMuted
-                        : AppColors.accentOnDark,
+                        ? AppColors.sand.withAlpha(0xB8)
+                        : AppColors.hotPink,
                     badgeBackground: galleryBusy
-                        ? AppColors.divider
-                        : AppColors.bentoDarkSurfaceElevated,
+                        ? AppColors.sand.withAlpha(0x38)
+                        : AppColors.sand.withAlpha(0x1F),
                     badgeForeground: galleryBusy
-                        ? AppColors.inkMuted
-                        : AppColors.bentoDarkOnSurface,
+                        ? AppColors.sand.withAlpha(0xB8)
+                        : AppColors.sand,
                     onTap: galleryBusy ? null : onPickGallery,
                   ),
                 ),
@@ -132,6 +133,9 @@ class _BentoActionTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: backgroundColor,
           borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+          border: backgroundColor == AppColors.charcoal
+              ? Border.all(color: AppColors.sand.withAlpha(0x38))
+              : null,
         ),
         child: Material(
           color: Colors.transparent,

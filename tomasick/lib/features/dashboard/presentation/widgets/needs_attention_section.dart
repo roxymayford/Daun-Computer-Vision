@@ -109,14 +109,14 @@ class _EmptyAttentionCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.healthyContainer,
+        color: AppColors.sand,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
       ),
       child: Row(
         children: <Widget>[
           const Icon(
             Icons.check_circle_outline_rounded,
-            color: AppColors.onHealthyContainer,
+            color: AppColors.charcoal,
             size: 24,
           ),
           const SizedBox(width: AppSpacing.md),
@@ -127,14 +127,14 @@ class _EmptyAttentionCard extends StatelessWidget {
                 Text(
                   l10n.dashboardAttentionEmptyTitle,
                   style: AppTextStyles.title.copyWith(
-                    color: AppColors.onHealthyContainer,
+                    color: AppColors.charcoal,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   l10n.dashboardAttentionEmptyBody,
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.onHealthyContainer,
+                    color: AppColors.charcoal,
                   ),
                 ),
               ],
@@ -168,16 +168,21 @@ class _AttentionItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: highlighted ? AppColors.tomatoContainer : AppColors.surface,
+        color: highlighted
+            ? AppColors.hotPink.withAlpha(0x1F)
+            : AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: highlighted
-            ? Border.all(color: AppColors.tomato, width: 2)
-            : null,
-        boxShadow: const <BoxShadow>[
+        border: Border.all(
+          color: highlighted
+              ? AppColors.hotPink
+              : AppColors.sand.withAlpha(0x38),
+          width: highlighted ? 2 : 1,
+        ),
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.cardShadow,
+            color: AppColors.charcoal.withAlpha(0x66),
             blurRadius: 8,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -201,7 +206,7 @@ class _AttentionItemCard extends StatelessWidget {
                       child: Container(
                         width: 48,
                         height: 48,
-                        color: AppColors.surfaceMuted,
+                        color: AppColors.sand.withAlpha(0x1F),
                         child: Image.file(
                           File(scan.resolvedThumbPath),
                           width: 48,
@@ -210,7 +215,7 @@ class _AttentionItemCard extends StatelessWidget {
                           errorBuilder: (_, _, _) => const Center(
                             child: Icon(
                               Icons.warning_amber_rounded,
-                              color: AppColors.tomato,
+                              color: AppColors.hotPink,
                               size: 22,
                             ),
                           ),
@@ -245,8 +250,8 @@ class _AttentionItemCard extends StatelessWidget {
                       child: FilledButton.tonal(
                         onPressed: onMarkHandled,
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primaryContainer,
-                          foregroundColor: AppColors.onPrimaryContainer,
+                          backgroundColor: AppColors.sand,
+                          foregroundColor: AppColors.charcoal,
                           minimumSize: const Size(
                             AppSpacing.minTouchTarget,
                             44,

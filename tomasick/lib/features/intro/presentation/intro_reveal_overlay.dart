@@ -202,7 +202,7 @@ class _IntroRevealOverlayState extends State<IntroRevealOverlay>
               child: Opacity(
                 opacity: overlayOpacity,
                 child: ColoredBox(
-                  color: AppColors.background,
+                  color: AppColors.charcoal,
                   child: Center(
                     child: Stack(
                       alignment: Alignment.center,
@@ -216,7 +216,7 @@ class _IntroRevealOverlayState extends State<IntroRevealOverlay>
                                 width: 112,
                                 height: 112,
                                 decoration: const BoxDecoration(
-                                  color: AppColors.primaryContainer,
+                                  color: AppColors.sand,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -238,18 +238,20 @@ class _IntroRevealOverlayState extends State<IntroRevealOverlay>
                                       AppSpacing.md,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.surface,
+                                      color: AppColors.charcoal,
                                       borderRadius: BorderRadius.circular(
                                         AppSpacing.radiusCard,
                                       ),
                                       border: Border.all(
-                                        color: AppColors.divider,
+                                        color: AppColors.sand.withAlpha(0x47),
                                       ),
-                                      boxShadow: const <BoxShadow>[
+                                      boxShadow: <BoxShadow>[
                                         BoxShadow(
-                                          color: AppColors.cardShadow,
+                                          color: AppColors.charcoal.withAlpha(
+                                            0x66,
+                                          ),
                                           blurRadius: 8,
-                                          offset: Offset(0, 2),
+                                          offset: const Offset(0, 2),
                                         ),
                                       ],
                                     ),

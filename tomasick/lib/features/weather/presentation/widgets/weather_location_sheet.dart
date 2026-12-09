@@ -23,11 +23,12 @@ Future<void> showWeatherLocationSheet(
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
+    backgroundColor: AppColors.charcoal,
+    shape: RoundedRectangleBorder(
+      borderRadius: const BorderRadius.vertical(
         top: Radius.circular(AppSpacing.radiusSheetTop),
       ),
+      side: BorderSide(color: AppColors.sand.withAlpha(0x47)),
     ),
     builder: (BuildContext sheetContext) =>
         WeatherLocationSheet(focusManualSearch: focusManualSearch),
@@ -157,7 +158,7 @@ class _WeatherLocationSheetState extends ConsumerState<WeatherLocationSheet> {
                   width: AppSpacing.xxxl + AppSpacing.sm,
                   height: AppSpacing.xs,
                   decoration: BoxDecoration(
-                    color: AppColors.divider,
+                    color: AppColors.sand.withAlpha(0x38),
                     borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                   ),
                 ),
@@ -167,7 +168,9 @@ class _WeatherLocationSheetState extends ConsumerState<WeatherLocationSheet> {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 l10n.weatherSheetSubtitle,
-                style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
+                style: AppTextStyles.body.copyWith(
+                  color: AppColors.sand.withAlpha(0xB8),
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
               _AutoDetectSection(
@@ -219,14 +222,14 @@ class _WeatherLocationSheetState extends ConsumerState<WeatherLocationSheet> {
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
                   child: Center(
-                    child: CircularProgressIndicator(color: AppColors.primary),
+                    child: CircularProgressIndicator(color: AppColors.hotPink),
                   ),
                 )
               else if (_searchError != null)
                 Text(
                   _searchError!,
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.tomato,
+                    color: AppColors.hotPink,
                   ),
                 )
               else if (_hasSearched && _results.isEmpty)
@@ -247,7 +250,7 @@ class _WeatherLocationSheetState extends ConsumerState<WeatherLocationSheet> {
                     ),
                     leading: const Icon(
                       Icons.location_city_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.hotPink,
                     ),
                     title: Text(place.name, style: AppTextStyles.body),
                     subtitle: place.regionLabel.isEmpty
@@ -287,7 +290,7 @@ class _AutoDetectSection extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
+        color: AppColors.sand.withAlpha(0x1F),
         borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
       ),
       child: Column(
@@ -298,7 +301,7 @@ class _AutoDetectSection extends StatelessWidget {
               const Icon(
                 Icons.my_location_rounded,
                 size: 20,
-                color: AppColors.primary,
+                color: AppColors.hotPink,
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
@@ -333,7 +336,7 @@ class _AutoDetectSection extends StatelessWidget {
                   child: Text(
                     _errorLabel(l10n, error!),
                     style: AppTextStyles.caption.copyWith(
-                      color: AppColors.tomato,
+                      color: AppColors.hotPink,
                     ),
                   ),
                 ),

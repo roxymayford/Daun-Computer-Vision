@@ -24,13 +24,14 @@ class DailyTipCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
+        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.cardShadow,
+            color: AppColors.charcoal.withAlpha(0x66),
             blurRadius: 8,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -41,12 +42,12 @@ class DailyTipCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: const BoxDecoration(
-              color: AppColors.primaryContainer,
+              color: AppColors.sand,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.lightbulb_outline_rounded,
-              color: AppColors.onPrimaryContainer,
+              color: AppColors.charcoal,
               size: 20,
             ),
           ),
@@ -70,7 +71,7 @@ class DailyTipCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceMuted,
+                        color: AppColors.sand.withAlpha(0x1F),
                         borderRadius: BorderRadius.circular(
                           AppSpacing.radiusPill,
                         ),

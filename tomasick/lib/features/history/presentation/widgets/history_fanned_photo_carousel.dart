@@ -218,8 +218,9 @@ class _HistoryFannedPhotoCarouselState extends State<HistoryFannedPhotoCarousel>
 
     final Widget card = Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
       ),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -259,7 +260,7 @@ class _HistoryFannedPhotoCarouselState extends State<HistoryFannedPhotoCarousel>
                         vertical: AppSpacing.xs,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryContainer,
+                        color: AppColors.sand,
                         borderRadius: BorderRadius.circular(
                           AppSpacing.radiusPill,
                         ),
@@ -270,7 +271,7 @@ class _HistoryFannedPhotoCarouselState extends State<HistoryFannedPhotoCarousel>
                           scans.length,
                         ),
                         style: AppTextStyles.caption.copyWith(
-                          color: AppColors.onPrimaryContainer,
+                          color: AppColors.charcoal,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -445,8 +446,8 @@ class _HistoryFannedPhotoCarouselState extends State<HistoryFannedPhotoCarousel>
                     icon: Icon(
                       Icons.chevron_left_rounded,
                       color: activeIndex > 0
-                          ? AppColors.ink
-                          : AppColors.inkFaint,
+                          ? AppColors.sand
+                          : AppColors.sand.withAlpha(0x73),
                     ),
                   ),
                 ),
@@ -501,8 +502,8 @@ class _HistoryFannedPhotoCarouselState extends State<HistoryFannedPhotoCarousel>
                     icon: Icon(
                       Icons.chevron_right_rounded,
                       color: activeIndex < scans.length - 1
-                          ? AppColors.ink
-                          : AppColors.inkFaint,
+                          ? AppColors.sand
+                          : AppColors.sand.withAlpha(0x73),
                     ),
                   ),
                 ),
@@ -550,8 +551,8 @@ class _CalendarToggleButton extends StatelessWidget {
                   height: 36,
                   decoration: BoxDecoration(
                     color: showCalendar
-                        ? AppColors.primaryContainer
-                        : AppColors.surfaceMuted,
+                        ? AppColors.sand
+                        : AppColors.sand.withAlpha(0x1F),
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
@@ -560,9 +561,7 @@ class _CalendarToggleButton extends StatelessWidget {
                         ? Icons.photo_library_rounded
                         : Icons.calendar_month_rounded,
                     size: 20,
-                    color: showCalendar
-                        ? AppColors.onPrimaryContainer
-                        : AppColors.ink,
+                    color: showCalendar ? AppColors.charcoal : AppColors.sand,
                   ),
                 ),
               ),
@@ -628,7 +627,7 @@ class _FannedCardItem extends StatelessWidget {
                     AppSpacing.radiusSmallCard + AppSpacing.xs,
                   ),
                   border: Border.all(
-                    color: AppColors.surface,
+                    color: AppColors.charcoal,
                     width: AppSpacing.xs,
                   ),
                 ),
@@ -662,7 +661,7 @@ class _FannedCardItem extends StatelessWidget {
                             color: status.bg,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: AppColors.surface,
+                              color: AppColors.charcoal,
                               width: 2,
                             ),
                           ),
@@ -680,15 +679,18 @@ class _FannedCardItem extends StatelessWidget {
                               vertical: AppSpacing.xs,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.bentoDarkSurface,
+                              color: AppColors.charcoal,
                               borderRadius: BorderRadius.circular(
                                 AppSpacing.radiusPill,
+                              ),
+                              border: Border.all(
+                                color: AppColors.sand.withAlpha(0x47),
                               ),
                             ),
                             child: Text(
                               '$percent%',
                               style: AppTextStyles.caption.copyWith(
-                                color: AppColors.bentoDarkOnSurface,
+                                color: AppColors.sand,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -721,21 +723,21 @@ class _PhotoStatusColors {
 _PhotoStatusColors _photoStatusFor(ScanRecord scan) {
   if (scan.tier == ConfidenceTier.uncertain) {
     return const _PhotoStatusColors(
-      bg: AppColors.amberContainer,
-      fg: AppColors.onAmber,
+      bg: AppColors.charcoal,
+      fg: AppColors.sand,
       icon: Icons.help_outline_rounded,
     );
   }
   if (isHealthyClass(scan.primaryClassId)) {
     return const _PhotoStatusColors(
-      bg: AppColors.healthyContainer,
-      fg: AppColors.onHealthyContainer,
+      bg: AppColors.sand,
+      fg: AppColors.charcoal,
       icon: Icons.check_rounded,
     );
   }
   return const _PhotoStatusColors(
-    bg: AppColors.tomatoContainer,
-    fg: AppColors.onTomatoContainer,
+    bg: AppColors.hotPink,
+    fg: AppColors.charcoal,
     icon: Icons.warning_amber_rounded,
   );
 }

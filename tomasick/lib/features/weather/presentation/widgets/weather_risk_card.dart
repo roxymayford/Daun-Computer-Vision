@@ -85,7 +85,7 @@ class _WeatherPromptCardState extends ConsumerState<_WeatherPromptCard> {
               const Icon(
                 Icons.cloud_outlined,
                 size: 20,
-                color: AppColors.primary,
+                color: AppColors.hotPink,
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
@@ -97,7 +97,9 @@ class _WeatherPromptCardState extends ConsumerState<_WeatherPromptCard> {
           const SizedBox(height: AppSpacing.xs),
           Text(
             l10n.weatherSetupSubtitle,
-            style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
+            style: AppTextStyles.body.copyWith(
+              color: AppColors.sand.withAlpha(0xB8),
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           Row(
@@ -199,7 +201,7 @@ class _WeatherLoadedCard extends ConsumerWidget {
                       ? Icons.my_location_rounded
                       : Icons.location_city_rounded,
                   size: 16,
-                  color: AppColors.ink,
+                  color: AppColors.sand,
                 ),
                 label: Text(
                   '${snapshot.location.label} · ${l10n.weatherChangeLocationButton}',
@@ -252,18 +254,18 @@ class _WeatherLoadedCard extends ConsumerWidget {
   ) {
     return switch (level) {
       WeatherRiskLevel.high => (
-        bg: AppColors.tomatoContainer,
-        fg: AppColors.onTomatoContainer,
+        bg: AppColors.hotPink,
+        fg: AppColors.charcoal,
         label: l10n.weatherRiskHigh,
       ),
       WeatherRiskLevel.medium => (
-        bg: AppColors.amberContainer,
-        fg: AppColors.onAmber,
+        bg: AppColors.sand.withAlpha(0x2E),
+        fg: AppColors.sand,
         label: l10n.weatherRiskMedium,
       ),
       WeatherRiskLevel.low => (
-        bg: AppColors.healthyContainer,
-        fg: AppColors.onHealthyContainer,
+        bg: AppColors.sand,
+        fg: AppColors.charcoal,
         label: l10n.weatherRiskLow,
       ),
     };
@@ -290,13 +292,14 @@ class _WeatherCardShell extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
+        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.cardShadow,
+            color: AppColors.charcoal.withAlpha(0x66),
             blurRadius: 8,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -318,7 +321,7 @@ class _ForecastTag extends StatelessWidget {
         vertical: 2,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
+        color: AppColors.sand.withAlpha(0x1F),
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
       ),
       child: Text(label, style: AppTextStyles.caption),

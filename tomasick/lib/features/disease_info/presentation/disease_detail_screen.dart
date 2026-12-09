@@ -29,14 +29,14 @@ class DiseaseDetailScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.charcoal,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.charcoal,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.ink),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.sand),
           tooltip: l10n.resultBackButton,
           constraints: const BoxConstraints(
             minWidth: AppSpacing.minTouchTarget,
@@ -47,7 +47,7 @@ class DiseaseDetailScreen extends ConsumerWidget {
       ),
       body: diseaseAsync.when(
         loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
+          child: CircularProgressIndicator(color: AppColors.hotPink),
         ),
         error: (Object error, StackTrace stackTrace) => _MissingEntryView(
           l10n: l10n,
@@ -102,13 +102,15 @@ class _DiseaseDetailContent extends StatelessWidget {
                 Text(
                   disease.nameCommon,
                   style: AppTextStyles.title.copyWith(
-                    color: AppColors.inkMuted,
+                    color: AppColors.sand.withAlpha(0xB8),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   disease.pathogen,
-                  style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.sand.withAlpha(0xB8),
+                  ),
                 ),
               ],
             ),
@@ -150,7 +152,7 @@ class _DiseaseDetailContent extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(AppSpacing.xl),
             decoration: BoxDecoration(
-              color: AppColors.tomatoContainer,
+              color: AppColors.hotPink,
               borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
             ),
             child: Column(
@@ -161,14 +163,14 @@ class _DiseaseDetailContent extends StatelessWidget {
                     const Icon(
                       Icons.warning_amber_rounded,
                       size: 20,
-                      color: AppColors.onTomatoContainer,
+                      color: AppColors.charcoal,
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         l10n.diseaseSectionSeeExpert,
                         style: AppTextStyles.title.copyWith(
-                          color: AppColors.onTomatoContainer,
+                          color: AppColors.charcoal,
                         ),
                       ),
                     ),
@@ -177,9 +179,7 @@ class _DiseaseDetailContent extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   disease.seeExpertWhen,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.onTomatoContainer,
-                  ),
+                  style: AppTextStyles.body.copyWith(color: AppColors.charcoal),
                 ),
               ],
             ),
@@ -205,7 +205,7 @@ class _DiseaseDetailContent extends StatelessWidget {
                   Text(disease.sources[i].url, style: AppTextStyles.caption),
                 ],
                 const SizedBox(height: AppSpacing.lg),
-                const Divider(color: AppColors.divider, height: 1),
+                Divider(color: AppColors.sand.withAlpha(0x38), height: 1),
                 const SizedBox(height: AppSpacing.lg),
                 Text(l10n.diseaseDisclaimerNote, style: AppTextStyles.caption),
               ],
@@ -227,13 +227,14 @@ class _SurfaceCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
+        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.cardShadow,
+            color: AppColors.charcoal.withAlpha(0x66),
             blurRadius: 8,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -252,7 +253,7 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        Icon(icon, size: 20, color: AppColors.ink),
+        Icon(icon, size: 20, color: AppColors.sand),
         const SizedBox(width: AppSpacing.sm),
         Expanded(child: Text(title, style: AppTextStyles.title)),
       ],
@@ -291,7 +292,7 @@ class _BulletSectionCard extends StatelessWidget {
                   child: Text(
                     numbered ? '${i + 1}.' : '•',
                     style: AppTextStyles.body.copyWith(
-                      color: AppColors.inkMuted,
+                      color: AppColors.sand.withAlpha(0xB8),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -327,10 +328,10 @@ class _MissingEntryView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              const Icon(
+              Icon(
                 Icons.info_outline_rounded,
                 size: 36,
-                color: AppColors.inkMuted,
+                color: AppColors.sand.withAlpha(0xB8),
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
@@ -342,7 +343,9 @@ class _MissingEntryView extends StatelessWidget {
               Text(
                 l10n.diseaseMissingBody(className),
                 textAlign: TextAlign.center,
-                style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
+                style: AppTextStyles.body.copyWith(
+                  color: AppColors.sand.withAlpha(0xB8),
+                ),
               ),
               const SizedBox(height: AppSpacing.xl),
               FilledButton(

@@ -88,7 +88,7 @@ class ScrollRevealDisplayTitle extends StatelessWidget {
     final List<String> beforeTokens = _tokenizeWords(titleBefore);
     final List<String> afterTokens = _tokenizeWords(titleAfter);
     final int totalCount = beforeTokens.length + 1 + afterTokens.length;
-    final Color baseColor = AppColors.ink.withAlpha(40);
+    final Color baseColor = AppColors.sand.withAlpha(40);
 
     final int logoSlotIndex = beforeTokens.length;
     final double logoT = _tokenRevealProgress(
@@ -106,7 +106,7 @@ class ScrollRevealDisplayTitle extends StatelessWidget {
           style: TextStyle(
             color: Color.lerp(
               baseColor,
-              AppColors.ink,
+              AppColors.sand,
               _tokenRevealProgress(
                 index: i,
                 totalCount: totalCount,
@@ -139,7 +139,7 @@ class ScrollRevealDisplayTitle extends StatelessWidget {
           style: TextStyle(
             color: Color.lerp(
               baseColor,
-              AppColors.ink,
+              AppColors.sand,
               _tokenRevealProgress(
                 index: logoSlotIndex + 1 + i,
                 totalCount: totalCount,

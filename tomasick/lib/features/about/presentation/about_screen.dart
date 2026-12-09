@@ -37,9 +37,9 @@ class AboutScreen extends ConsumerWidget {
               AppSpacing.xxxl;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.charcoal,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.charcoal,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         automaticallyImplyLeading: false,
@@ -48,7 +48,7 @@ class AboutScreen extends ConsumerWidget {
                 onPressed: () => context.pop(),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
-                  color: AppColors.ink,
+                  color: AppColors.sand,
                 ),
                 tooltip: l10n.aboutBackSemantic,
                 constraints: const BoxConstraints(
@@ -86,7 +86,7 @@ class AboutScreen extends ConsumerWidget {
                             Text(
                               l10n.aboutTagline,
                               style: AppTextStyles.body.copyWith(
-                                color: AppColors.inkMuted,
+                                color: AppColors.sand.withAlpha(0xB8),
                               ),
                             ),
                           ],
@@ -95,7 +95,7 @@ class AboutScreen extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  const Divider(height: 1, color: AppColors.divider),
+                  Divider(height: 1, color: AppColors.sand.withAlpha(0x38)),
                   const SizedBox(height: AppSpacing.lg),
                   _InfoRow(
                     label: l10n.aboutAppVersionLabel,
@@ -172,15 +172,16 @@ class AboutScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(AppSpacing.xl),
               decoration: BoxDecoration(
-                color: AppColors.amberContainer,
+                color: AppColors.sand.withAlpha(0x2E),
                 borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+                border: Border.all(color: AppColors.sand.withAlpha(0x38)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   const Icon(
                     Icons.info_outline_rounded,
-                    color: AppColors.onAmber,
+                    color: AppColors.sand,
                     size: 22,
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -191,14 +192,14 @@ class AboutScreen extends ConsumerWidget {
                         Text(
                           l10n.aboutDisclaimerTitle,
                           style: AppTextStyles.title.copyWith(
-                            color: AppColors.onAmber,
+                            color: AppColors.sand,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           l10n.aboutDisclaimerBody,
                           style: AppTextStyles.body.copyWith(
-                            color: AppColors.onAmber,
+                            color: AppColors.sand,
                           ),
                         ),
                       ],
@@ -250,7 +251,7 @@ class _CreatorAvatar extends StatelessWidget {
       button: true,
       label: semanticLabel,
       child: Material(
-        color: AppColors.surfaceMuted,
+        color: AppColors.sand.withAlpha(0x1F),
         shape: RoundedRectangleBorder(borderRadius: outerRadius),
         child: InkWell(
           key: const Key('about-creator-avatar'),
@@ -261,7 +262,10 @@ class _CreatorAvatar extends StatelessWidget {
             height: 76,
             decoration: BoxDecoration(
               borderRadius: outerRadius,
-              border: Border.all(color: AppColors.divider, width: 2),
+              border: Border.all(
+                color: AppColors.sand.withAlpha(0x38),
+                width: 2,
+              ),
             ),
             child: ClipRRect(
               borderRadius: innerRadius,
@@ -271,11 +275,11 @@ class _CreatorAvatar extends StatelessWidget {
                 height: 72,
                 fit: BoxFit.cover,
                 semanticLabel: semanticLabel,
-                errorBuilder: (_, _, _) => const Center(
+                errorBuilder: (_, _, _) => Center(
                   child: Icon(
                     Icons.person_outline_rounded,
                     size: 32,
-                    color: AppColors.inkMuted,
+                    color: AppColors.sand.withAlpha(0xB8),
                   ),
                 ),
               ),
@@ -297,13 +301,14 @@ class _SurfaceCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
+        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.cardShadow,
+            color: AppColors.charcoal.withAlpha(0x66),
             blurRadius: 8,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -350,7 +355,7 @@ class _BulletLine extends StatelessWidget {
             width: 6,
             height: 6,
             decoration: const BoxDecoration(
-              color: AppColors.primary,
+              color: AppColors.hotPink,
               shape: BoxShape.circle,
             ),
           ),

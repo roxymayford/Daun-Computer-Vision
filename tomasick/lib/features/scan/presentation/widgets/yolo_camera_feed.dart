@@ -201,7 +201,7 @@ class _YoloCameraFeedState extends State<YoloCameraFeed> {
   @override
   Widget build(BuildContext context) {
     if (!widget.isActive) {
-      return const ColoredBox(color: AppColors.cameraBackdrop);
+      return const ColoredBox(color: AppColors.charcoal);
     }
 
     return YOLOView(

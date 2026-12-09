@@ -313,7 +313,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           );
 
     return ColoredBox(
-      color: AppColors.cameraBackdrop,
+      color: AppColors.charcoal,
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
@@ -448,7 +448,7 @@ class _CameraTopPillButton extends StatelessWidget {
       button: true,
       label: label,
       child: Material(
-        color: AppColors.cameraControlScrim,
+        color: AppColors.charcoal.withAlpha(0xB8),
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
         child: InkWell(
           onTap: onTap,
@@ -466,16 +466,12 @@ class _CameraTopPillButton extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Icon(
-                    icon,
-                    size: 18,
-                    color: AppColors.cameraControlForeground,
-                  ),
+                  Icon(icon, size: 18, color: AppColors.sand),
                   const SizedBox(width: AppSpacing.sm),
                   Text(
                     label,
                     style: AppTextStyles.caption.copyWith(
-                      color: AppColors.cameraControlForeground,
+                      color: AppColors.sand,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -509,9 +505,7 @@ class _CameraTopIconButton extends StatelessWidget {
       toggled: active,
       label: semanticLabel,
       child: Material(
-        color: active
-            ? AppColors.primaryContainer
-            : AppColors.cameraControlScrim,
+        color: active ? AppColors.sand : AppColors.charcoal.withAlpha(0xB8),
         shape: const CircleBorder(),
         child: InkWell(
           onTap: onTap,
@@ -524,9 +518,7 @@ class _CameraTopIconButton extends StatelessWidget {
               child: Icon(
                 icon,
                 size: 22,
-                color: active
-                    ? AppColors.onPrimaryContainer
-                    : AppColors.cameraControlForeground,
+                color: active ? AppColors.charcoal : AppColors.sand,
               ),
             ),
           ),
@@ -560,13 +552,14 @@ class _BottomLivePanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        boxShadow: const <BoxShadow>[
+        border: Border.all(color: AppColors.sand.withAlpha(0x47)),
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.cardShadow,
+            color: AppColors.charcoal.withAlpha(0x66),
             blurRadius: 8,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -619,7 +612,7 @@ class _BottomLivePanel extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.body.copyWith(
-                      color: AppColors.onPrimary,
+                      color: AppColors.charcoal,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -642,13 +635,13 @@ class _BottomLivePanel extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: const BoxDecoration(
-              color: AppColors.primaryContainer,
+              color: AppColors.sand,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.eco_rounded,
               size: 20,
-              color: AppColors.onPrimaryContainer,
+              color: AppColors.charcoal,
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -666,22 +659,26 @@ class _BottomLivePanel extends StatelessWidget {
     final bool healthy = isHealthyClass(primaryClassId);
     final Color chipBg;
     final Color chipFg;
+    final Color statusTextColor;
     final IconData icon;
     final String statusText;
 
     if (!confident) {
-      chipBg = AppColors.amberContainer;
-      chipFg = AppColors.onAmber;
+      chipBg = AppColors.sand.withAlpha(0x2E);
+      chipFg = AppColors.sand;
+      statusTextColor = AppColors.sand;
       icon = Icons.help_outline_rounded;
       statusText = l10n.scanStatusUncertain;
     } else if (healthy) {
-      chipBg = AppColors.healthyContainer;
-      chipFg = AppColors.onHealthyContainer;
+      chipBg = AppColors.sand;
+      chipFg = AppColors.charcoal;
+      statusTextColor = AppColors.sand;
       icon = Icons.check_circle_outline_rounded;
       statusText = l10n.scanStatusHealthy;
     } else {
-      chipBg = AppColors.tomatoContainer;
-      chipFg = AppColors.onTomatoContainer;
+      chipBg = AppColors.hotPink;
+      chipFg = AppColors.charcoal;
+      statusTextColor = AppColors.hotPink;
       icon = Icons.warning_amber_rounded;
       statusText = l10n.scanStatusDisease;
     }
@@ -714,7 +711,7 @@ class _BottomLivePanel extends StatelessWidget {
               ),
               Text(
                 statusText,
-                style: AppTextStyles.caption.copyWith(color: chipFg),
+                style: AppTextStyles.caption.copyWith(color: statusTextColor),
               ),
             ],
           ),
@@ -743,13 +740,13 @@ class _GuideFramePainter extends CustomPainter {
       Radius.circular(radius),
     );
     final Paint subtlePaint = Paint()
-      ..color = AppColors.surface.withAlpha(72)
+      ..color = AppColors.sand.withAlpha(72)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     canvas.drawRRect(rrect, subtlePaint);
 
     final Paint cornerPaint = Paint()
-      ..color = AppColors.surface.withAlpha(225)
+      ..color = AppColors.sand.withAlpha(225)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.0
       ..strokeCap = StrokeCap.round
@@ -790,10 +787,8 @@ class _LoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const ColoredBox(
-      color: AppColors.cameraBackdrop,
-      child: Center(
-        child: CircularProgressIndicator(color: AppColors.accentOnDark),
-      ),
+      color: AppColors.charcoal,
+      child: Center(child: CircularProgressIndicator(color: AppColors.hotPink)),
     );
   }
 }
@@ -812,7 +807,7 @@ class _FatalErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.background,
+      color: AppColors.charcoal,
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.screenPadding),
@@ -821,8 +816,9 @@ class _FatalErrorView extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.xxl),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppColors.charcoal,
                 borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+                border: Border.all(color: AppColors.sand.withAlpha(0x38)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -830,7 +826,7 @@ class _FatalErrorView extends StatelessWidget {
                   const Icon(
                     Icons.error_outline_rounded,
                     size: 40,
-                    color: AppColors.tomato,
+                    color: AppColors.hotPink,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(

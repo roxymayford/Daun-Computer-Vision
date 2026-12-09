@@ -120,7 +120,7 @@ class _HistoryScanCalendarState extends State<HistoryScanCalendar> {
               ),
               icon: const Icon(
                 Icons.chevron_left_rounded,
-                color: AppColors.ink,
+                color: AppColors.sand,
               ),
             ),
             Expanded(
@@ -145,7 +145,7 @@ class _HistoryScanCalendarState extends State<HistoryScanCalendar> {
               ),
               icon: const Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.ink,
+                color: AppColors.sand,
               ),
             ),
           ],
@@ -255,10 +255,10 @@ class _EmptyDayCell extends StatelessWidget {
           width: 34,
           height: 34,
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.primaryContainer : Colors.transparent,
+            color: isSelected ? AppColors.sand : Colors.transparent,
             shape: BoxShape.circle,
             border: isToday && !isSelected
-                ? Border.all(color: AppColors.primary, width: 1.5)
+                ? Border.all(color: AppColors.hotPink, width: 1.5)
                 : null,
           ),
           alignment: Alignment.center,
@@ -267,9 +267,11 @@ class _EmptyDayCell extends StatelessWidget {
             child: Text(
               '${day.day}',
               style: AppTextStyles.caption.copyWith(
-                color: isSelected || isToday
-                    ? AppColors.ink
-                    : AppColors.inkMuted,
+                color: isSelected
+                    ? AppColors.charcoal
+                    : (isToday
+                          ? AppColors.sand
+                          : AppColors.sand.withAlpha(0xB8)),
                 fontWeight: isSelected || isToday
                     ? FontWeight.w700
                     : FontWeight.w500,
@@ -305,8 +307,8 @@ class _PhotoStackDayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<ScanRecord> stackScans = scans.take(3).toList(growable: false);
     final Color frontBorderColor = (isSelected || isToday)
-        ? AppColors.primary
-        : AppColors.surface;
+        ? AppColors.hotPink
+        : AppColors.sand.withAlpha(0x55);
 
     return Semantics(
       button: true,
@@ -330,7 +332,9 @@ class _PhotoStackDayCell extends StatelessWidget {
                   _MiniStackedPhoto(
                     scan: stackScans[i],
                     layerIndex: i,
-                    borderColor: i == 0 ? frontBorderColor : AppColors.surface,
+                    borderColor: i == 0
+                        ? frontBorderColor
+                        : AppColors.sand.withAlpha(0x55),
                     borderWidth: i == 0 && (isSelected || isToday) ? 2.0 : 1.5,
                   ),
                 if (scans.length > 1)
@@ -343,9 +347,12 @@ class _PhotoStackDayCell extends StatelessWidget {
                         horizontal: AppSpacing.xs,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.bentoDarkSurface,
+                        color: AppColors.charcoal,
                         borderRadius: BorderRadius.circular(
                           AppSpacing.radiusPill,
+                        ),
+                        border: Border.all(
+                          color: AppColors.sand.withAlpha(0x47),
                         ),
                       ),
                       alignment: Alignment.center,
@@ -354,7 +361,7 @@ class _PhotoStackDayCell extends StatelessWidget {
                         child: Text(
                           '${scans.length}',
                           style: AppTextStyles.caption.copyWith(
-                            color: AppColors.bentoDarkOnSurface,
+                            color: AppColors.sand,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -428,20 +435,20 @@ class _MiniStackedPhoto extends StatelessWidget {
 
 Color _fallbackBackgroundFor(ScanRecord scan) {
   if (scan.tier == ConfidenceTier.uncertain) {
-    return AppColors.amberContainer;
+    return AppColors.charcoal;
   }
   if (isHealthyClass(scan.primaryClassId)) {
-    return AppColors.healthyContainer;
+    return AppColors.sand;
   }
-  return AppColors.tomatoContainer;
+  return AppColors.hotPink;
 }
 
 Color _fallbackForegroundFor(ScanRecord scan) {
   if (scan.tier == ConfidenceTier.uncertain) {
-    return AppColors.onAmber;
+    return AppColors.sand;
   }
   if (isHealthyClass(scan.primaryClassId)) {
-    return AppColors.onHealthyContainer;
+    return AppColors.charcoal;
   }
-  return AppColors.onTomatoContainer;
+  return AppColors.charcoal;
 }

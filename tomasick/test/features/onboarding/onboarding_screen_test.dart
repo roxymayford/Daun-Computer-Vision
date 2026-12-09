@@ -401,7 +401,7 @@ void main() {
         final TextSpan midRoot = titleTextSpan();
         final TextSpan midFirst = midRoot.children!.first as TextSpan;
         final TextSpan midLast = midRoot.children!.last as TextSpan;
-        expect(midFirst.style!.color, equals(AppColors.ink));
+        expect(midFirst.style!.color, equals(AppColors.sand));
         expect(midFirst.style!.color!.a, greaterThan(midLast.style!.color!.a));
 
         // Finish Chapter 2 reveal at p = 1.00.
@@ -420,8 +420,8 @@ void main() {
         final TextSpan fullRoot = titleTextSpan();
         final TextSpan fullFirst = fullRoot.children!.first as TextSpan;
         final TextSpan fullLast = fullRoot.children!.last as TextSpan;
-        expect(fullFirst.style!.color, equals(AppColors.ink));
-        expect(fullLast.style!.color, equals(AppColors.ink));
+        expect(fullFirst.style!.color, equals(AppColors.sand));
+        expect(fullLast.style!.color, equals(AppColors.sand));
       },
     );
 

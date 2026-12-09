@@ -10,7 +10,7 @@ Aplikasi Android berbasis **Flutter** untuk deteksi penyakit daun tomat secara l
 | NIM | `241011401315` |
 | Kelas | `05TPLP023` |
 | ID Paket | `id.citradigital.tomasick` |
-| Versi Rilis Terbaru | `1.2.1` (`build 21`, APK Universal `68.3 MiB`) |
+| Rilis APK Resmi | [Tomasick v1.1.8 (Build 18)](https://github.com/roxymayford/Daun-Computer-Vision/releases/tag/v1.1.8) (APK Universal ARM32 & ARM64, `67.6 MiB`, [Unduh Langsung APK](https://github.com/roxymayford/Daun-Computer-Vision/releases/download/v1.1.8/tomasick_v1.1.8_build18.apk)) |
 
 ## Ringkasan Fitur
 

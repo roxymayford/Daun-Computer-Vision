@@ -7,15 +7,20 @@
 **Sistem deteksi penyakit daun tomat langsung di perangkat Android menggunakan Ultralytics YOLO26n dan Flutter**
 
 <p>
+  <a href="https://github.com/roxymayford/Daun-Computer-Vision/releases/tag/v1.1.8">
+    <img src="https://img.shields.io/badge/Rilis_APK-v1.1.8_(Build_18)-FF3D8B?style=for-the-badge&logo=android&logoColor=white" alt="Unduh APK Tomasick v1.1.8 Build 18" />
+  </a>
   <img src="https://img.shields.io/badge/Flutter-3.50.1-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter 3.50.1" />
   <img src="https://img.shields.io/badge/Model-Ultralytics_YOLO26n-0066FF?style=for-the-badge" alt="Ultralytics YOLO26n" />
   <img src="https://img.shields.io/badge/LiteRT_w8a32-2.69_MB-1E1E1C?style=for-the-badge" alt="LiteRT 2.69 MB" />
-  <img src="https://img.shields.io/badge/mAP50_Test-95.26%25-FF3D8B?style=for-the-badge" alt="mAP50 95.26%" />
+  <img src="https://img.shields.io/badge/mAP50_Test-95.26%25-3DDC84?style=for-the-badge" alt="mAP50 95.26%" />
   <img src="https://img.shields.io/badge/Android-API_24%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android API 24+" />
   <img src="https://img.shields.io/badge/Lisensi-AGPL_3.0-D8CBB3?style=for-the-badge" alt="Lisensi AGPL 3.0" />
 </p>
 
 <p>
+  <a href="https://github.com/roxymayford/Daun-Computer-Vision/releases/tag/v1.1.8"><b>Unduh APK v1.1.8</b></a>
+  &nbsp;&bull;&nbsp;
   <a href="#identitas-pembuat">Identitas</a>
   &nbsp;&bull;&nbsp;
   <a href="#fitur-utama">Fitur</a>
@@ -42,7 +47,7 @@
 | Kelas | `05TPLP023` |
 | Mata Kuliah | Citra Digital |
 | Nama Aplikasi | Tomasick (`id.citradigital.tomasick`) |
-| Rilis Aplikasi Terbaru | `v1.2.1+build21` (APK Universal ARM32 & ARM64, `68.3 MiB`) |
+| Rilis APK Resmi | [Tomasick v1.1.8 (Build 18)](https://github.com/roxymayford/Daun-Computer-Vision/releases/tag/v1.1.8) (APK Universal ARM32 & ARM64, `67.6 MiB`) |
 
 ## Fitur Utama
 
@@ -136,15 +141,17 @@ Model aktif yang dibundel di aplikasi berasal dari eksperimen **`E4_merged_n_640
 
 ## Hasil Rilis Aplikasi Android
 
-Aplikasi **Tomasick** (`tomasick/`) telah dibangun dan diverifikasi melalui workflow otomatis GitHub Actions hingga build **`#21` (`v1.2.1+build21`)**:
+Aplikasi **Tomasick** (`tomasick/`) telah dibangun dan dipublikasikan melalui rilis resmi GitHub **`v1.1.8` (Build 18)** yang dibangun lewat GitHub Actions:
 
 | Aspek Rilis | Hasil Terverifikasi |
 | :--- | :--- |
-| Berkas APK Rilis Terbaru | `tomasick-v1.2.1+build21-universal-release.apk` (`71.608.417` byte / `~68.3 MiB`, batas `<= 80 MiB`) |
-| Arsitektur ABI & SDK | Universal ARM (`armeabi-v7a` & `arm64-v8a`), `minSdk 24` (Android 7.0), `compileSdk 37` |
+| Halaman Rilis GitHub | [Tomasick v1.1.8 (Build 18)](https://github.com/roxymayford/Daun-Computer-Vision/releases/tag/v1.1.8) |
+| Unduhan Langsung APK | [tomasick_v1.1.8_build18.apk](https://github.com/roxymayford/Daun-Computer-Vision/releases/download/v1.1.8/tomasick_v1.1.8_build18.apk) (`70.876.593` byte / `67.6 MiB`, batas `<= 80 MiB`) |
+| Checksum `SHA256` | `4687be69f249184002180c54436598eb8c773212ea565f78e165f1d0b1181e67` |
+| Arsitektur ABI & SDK | Universal ARM (`ARM32 & ARM64`), `minSdk 24` (Android 7.0), `compileSdk 37` |
 | Signing Sertifikat Rilis | Ditandatangani persisten lewat GitHub Actions Secrets (`CN=tomasick`, mendukung update menimpa instalasi lama) |
 | Izin Aplikasi | `CAMERA` wajib; `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `INTERNET`, dan `ACCESS_COARSE_LOCATION` opsional; bebas izin baca penyimpanan media |
-| Sistem Desain & Layar | 12 layar fungsional (`SCR01` hingga `SCR12`), palet 3 warna ketat (`#1E1E1C`, `#D8CBB3`, `#FF3D8B`), dan 5 varian font `Helvetica` |
+| Fitur & Pengalaman Layar | 12 layar fungsional (`SCR01` hingga `SCR12`), onboarding gulir vertikal kata demi kata, Dashboard Bento, Riwayat galeri & kalender, dan bukti EDA di Layar Tentang |
 | Kualitas Kode & Pengujian | Dilengkapi unit test, widget test, serta pengujian migrasi skema Drift v1 ke v2 (`flutter analyze` & `flutter test` dijalankan lokal) |
 
 ### Spesifikasi Kontrak Model di Aplikasi (`best.tflite`)

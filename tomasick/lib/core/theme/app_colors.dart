@@ -2,41 +2,41 @@ import 'package:material_ui/material_ui.dart';
 
 /// Semantic color tokens defined in `docs/DESIGN.md` §3.1.
 abstract final class AppColors {
-  /// Primary screen background — Warm Sand (`#F5EFE6`).
-  static const Color background = Color(0xFFF5EFE6);
+  /// Primary screen background — Light Warm Sand (`#F3EDE2`).
+  static const Color background = Color(0xFFF3EDE2);
 
   /// Surface for cards, bottom sheets, and floating bottom nav (`#FFFFFF`).
   static const Color surface = Color(0xFFFFFFFF);
 
-  /// Muted surface for neutral chips, inputs, and inactive pills — Soft Sand (`#ECE4D7`).
-  static const Color surfaceMuted = Color(0xFFECE4D7);
+  /// Muted surface for neutral chips, inputs, and inactive pills — Warm Sand (`#E7DEC9`).
+  static const Color surfaceMuted = Color(0xFFE7DEC9);
 
-  /// Brand primary Deep Navy (`#162A45`).
-  static const Color primary = Color(0xFF162A45);
+  /// Brand primary Hot Pink (`#FF3D8B`).
+  static const Color primary = Color(0xFFFF3D8B);
 
-  /// Soft Blush Pink container for summary hero cards and badges (`#F8D8E3`).
-  static const Color primaryContainer = Color(0xFFF8D8E3);
+  /// Soft Hot Pink container for summary hero cards and badges (`#FFD8E8`).
+  static const Color primaryContainer = Color(0xFFFFD8E8);
 
-  /// High-contrast foreground on [primary] (`#FFFFFF`).
-  static const Color onPrimary = Color(0xFFFFFFFF);
+  /// High-contrast foreground on [primary] — Charcoal (`#1E1E1C`).
+  static const Color onPrimary = Color(0xFF1E1E1C);
 
-  /// High-contrast foreground on [primaryContainer] — Deep Navy (`#162A45`).
-  static const Color onPrimaryContainer = Color(0xFF162A45);
+  /// High-contrast foreground on [primaryContainer] — Charcoal (`#1E1E1C`).
+  static const Color onPrimaryContainer = Color(0xFF1E1E1C);
 
-  /// Peony Pink highlight on dark Midnight Navy Bento cards (`#F09BB8`).
-  static const Color accentOnDark = Color(0xFFF09BB8);
+  /// Hot Pink highlight on dark Charcoal Bento cards (`#FF3D8B`).
+  static const Color accentOnDark = Color(0xFFFF3D8B);
 
-  /// Primary text and heading color — Deep Midnight Navy (`#132238`).
-  static const Color ink = Color(0xFF132238);
+  /// Primary text and heading color — Charcoal (`#1E1E1C`).
+  static const Color ink = Color(0xFF1E1E1C);
 
-  /// Secondary text and caption label color (`#5A6577`).
-  static const Color inkMuted = Color(0xFF5A6577);
+  /// Secondary text and caption label color (`#5C584F`).
+  static const Color inkMuted = Color(0xFF5C584F);
 
-  /// Faint placeholder and inactive icon color (`#8F98A8`).
-  static const Color inkFaint = Color(0xFF8F98A8);
+  /// Faint placeholder and inactive icon color (`#8E887B`).
+  static const Color inkFaint = Color(0xFF8E887B);
 
-  /// Subtle section divider color (`#E4DDD2`).
-  static const Color divider = Color(0xFFE4DDD2);
+  /// Subtle section divider color — Sand (`#D8CBB3`).
+  static const Color divider = Color(0xFFD8CBB3);
 
   /// Semantic Sage Emerald for healthy leaves and safe status (`#2E8555`).
   static const Color healthy = Color(0xFF2E8555);
@@ -77,14 +77,14 @@ abstract final class AppColors {
   /// High-contrast foreground on [amber] and [amberContainer] (`#281800`).
   static const Color onAmber = Color(0xFF281800);
 
-  /// Semi-transparent dark navy scrim for top floating controls over live camera.
-  static const Color cameraControlScrim = Color(0xA6132238);
+  /// Semi-transparent Charcoal scrim for top floating controls over live camera.
+  static const Color cameraControlScrim = Color(0xA61E1E1C);
 
   /// Foreground color on [cameraControlScrim].
   static const Color cameraControlForeground = Color(0xFFFFFFFF);
 
-  /// Dark navy camera backdrop behind viewfinder (`#0C1524`).
-  static const Color cameraBackdrop = Color(0xFF0C1524);
+  /// Deep Charcoal camera backdrop behind viewfinder (`#141412`).
+  static const Color cameraBackdrop = Color(0xFF141412);
 
   /// Subtle card shadow (`rgba(0,0,0,0.04)`).
   static const Color cardShadow = Color(0x0A000000);
@@ -92,11 +92,11 @@ abstract final class AppColors {
   /// Floating navigation bar shadow (`rgba(0,0,0,0.08)`).
   static const Color navShadow = Color(0x14000000);
 
-  /// Deep Midnight Navy surface for Bento hero cards (`#132238`).
-  static const Color bentoDarkSurface = Color(0xFF132238);
+  /// Charcoal surface for Bento hero cards (`#1E1E1C`).
+  static const Color bentoDarkSurface = Color(0xFF1E1E1C);
 
-  /// Elevated dark navy surface for Bento icon wells and donut tracks (`#1E3250`).
-  static const Color bentoDarkSurfaceElevated = Color(0xFF1E3250);
+  /// Elevated Charcoal surface for Bento icon wells and donut tracks (`#2D2D2A`).
+  static const Color bentoDarkSurfaceElevated = Color(0xFF2D2D2A);
 
   /// Subtle rim border on dark Bento cards (`rgba(255,255,255,0.10)`).
   static const Color bentoDarkBorder = Color(0x1AFFFFFF);
@@ -104,15 +104,15 @@ abstract final class AppColors {
   /// High-contrast primary foreground on dark Bento cards (`#FFFFFF`).
   static const Color bentoDarkOnSurface = Color(0xFFFFFFFF);
 
-  /// Muted secondary caption foreground on dark Bento cards (`#A8B8CE`).
-  static const Color bentoDarkOnSurfaceMuted = Color(0xFFA8B8CE);
+  /// Muted secondary caption foreground on dark Bento cards — Sand (`#D8CBB3`).
+  static const Color bentoDarkOnSurfaceMuted = Color(0xFFD8CBB3);
 
   /// Subtle translucent vertical pill silhouette on dark Bento cards (`rgba(255,255,255,0.08)`).
   static const Color bentoDarkDecorBar = Color(0x14FFFFFF);
 
-  /// Soft neutral sand pill bar fill for inactive days in `Trend7dCard` (`#E3DCCF`).
-  static const Color barInactive = Color(0xFFE3DCCF);
+  /// Sand pill bar fill for inactive days in `Trend7dCard` (`#D8CBB3`).
+  static const Color barInactive = Color(0xFFD8CBB3);
 
-  /// Subtle full-height vertical sand slot track behind pill bars (`#EFE9DF`).
-  static const Color barTrack = Color(0xFFEFE9DF);
+  /// Subtle full-height vertical sand slot track behind pill bars (`#EDE5D6`).
+  static const Color barTrack = Color(0xFFEDE5D6);
 }

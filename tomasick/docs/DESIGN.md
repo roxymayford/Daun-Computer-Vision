@@ -4,7 +4,7 @@
 |---|---|
 | Tujuan | Acuan tunggal keputusan visual, token desain, komponen, dan tata letak layar tomasick |
 | Status | final |
-| Versi | 1.2 (2026-12-09) |
+| Versi | 1.3 (2026-12-09) |
 | Dirujuk | `PRD.md`, `USER-FLOWS.md`, `ARCHITECTURE.md`, `ML-INTEGRATION.md`, `DATA-MODEL.md`, `DISEASE-KNOWLEDGE.md`, `TECH-DECISIONS.md` |
 
 ## 1. Arah desain
@@ -13,8 +13,8 @@ Acuan visual diambil **hanya dari dua layar utama** (onboarding dan ringkasan/da
 
 Ciri gaya yang dipertahankan dari kedua layar utama acuan:
 
-- Latar sand hangat bersih (`#F5EFE6`) dengan kartu putih bersudut membulat besar (`24`) dan kartu hero Bento Midnight Navy (`#132238`).
-- Palet merek **Coastal Navy & Blush**: Deep Navy (`#162A45`) untuk aksi utama (`primary`), Blush Pink (`#F8D8E3`) untuk kartu ringkasan serta penanda terpilih (`primaryContainer`), dan Peony Pink (`#F09BB8`) untuk aksen di kartu gelap (`accentOnDark`).
+- Latar sand hangat bersih (`#F3EDE2`) dengan kartu putih bersudut membulat besar (`24`) dan kartu hero Bento Charcoal (`#1E1E1C`).
+- Palet merek **Charcoal, Sand & Hot Pink**: Hot Pink (`#FF3D8B`) untuk aksi utama (`primary`) serta aksen di kartu gelap (`accentOnDark`), Soft Hot Pink (`#FFD8E8`) untuk kartu ringkasan serta penanda terpilih (`primaryContainer`), Charcoal (`#1E1E1C`) untuk teks/kontras utama & hero gelap, serta Sand (`#D8CBB3` / `#F3EDE2`) untuk pemisah, latar, dan keterangan di kartu gelap.
 - Judul besar, tebal, dengan jarak baris rapat dan ikon sebaris di dalam judul.
 - Kartu ringkasan Bento gelap dengan indikator progres melingkar (ring/donut) di sisi kanan.
 - Callout chip berbentuk pil dengan garis putus-putus yang menunjuk titik objek pada foto hero.
@@ -23,7 +23,7 @@ Ciri gaya yang dipertahankan dari kedua layar utama acuan:
 
 Adaptasi untuk tomasick:
 
-- Deep Navy (`primary`), Warm Sand (`background`), dan Blush/Peony Pink (`primaryContainer` / `accentOnDark`): identitas visual merek, kartu ringkasan, dan aksi utama.
+- Charcoal (`#1E1E1C`), Sand (`#D8CBB3` / `#F3EDE2`), dan Hot Pink (`#FF3D8B`): identitas visual merek, kartu ringkasan, dan aksi utama.
 - Hijau sage (`healthy` / `healthyOnDark`): daun sehat, progres baik, dan status aman/risiko rendah (dipisahkan dari warna merek agar status sehat tetap jelas secara semantik).
 - Merah tomat (`tomato` / `tomatoOnDark`): penyakit, peringatan ke penyuluh, dan aksi destruktif (makna semantik, bukan dekorasi).
 - Amber (`amber`): hasil kurang yakin yang perlu foto ulang.
@@ -56,18 +56,18 @@ Di seluruh aplikasi, hanya tanaman dan daun tomat yang boleh terlihat sebagai ma
 
 | Token | Hex | Pemakaian |
 |---|---|---|
-| `background` | `#F5EFE6` | Latar layar utama (Warm Sand) |
+| `background` | `#F3EDE2` | Latar layar utama (Light Warm Sand) |
 | `surface` | `#FFFFFF` | Kartu, bottom sheet, navigasi bawah |
-| `surfaceMuted` | `#ECE4D7` | Chip netral, input catatan, pill nonaktif (Soft Sand) |
-| `primary` | `#162A45` | Tombol utama, FAB scan tengah aktif, pill terpilih (Deep Navy) |
-| `primaryContainer` | `#F8D8E3` | Kartu KPI/ringkasan, chip terpilih, FAB nonaktif (Blush Pink) |
-| `onPrimary` | `#FFFFFF` | Teks dan ikon di atas `primary` |
-| `onPrimaryContainer` | `#162A45` | Teks dan ikon di atas `primaryContainer` (Deep Navy) |
-| `accentOnDark` | `#F09BB8` | Aksen highlight dan ikon di atas kartu gelap Bento (Peony Pink) |
-| `ink` | `#132238` | Teks utama dan judul (Deep Midnight Navy) |
-| `inkMuted` | `#5A6577` | Teks sekunder, label keterangan |
-| `inkFaint` | `#8F98A8` | Placeholder, ikon nonaktif |
-| `divider` | `#E4DDD2` | Garis pemisah tipis bila perlu |
+| `surfaceMuted` | `#E7DEC9` | Chip netral, input catatan, pill nonaktif (Warm Sand) |
+| `primary` | `#FF3D8B` | Tombol utama, FAB scan tengah aktif, pill terpilih (Hot Pink) |
+| `primaryContainer` | `#FFD8E8` | Kartu KPI/ringkasan, chip terpilih, FAB nonaktif (Soft Hot Pink) |
+| `onPrimary` | `#1E1E1C` | Teks dan ikon di atas `primary` (Charcoal) |
+| `onPrimaryContainer` | `#1E1E1C` | Teks dan ikon di atas `primaryContainer` (Charcoal) |
+| `accentOnDark` | `#FF3D8B` | Aksen highlight dan ikon di atas kartu gelap Bento (Hot Pink) |
+| `ink` | `#1E1E1C` | Teks utama dan judul (Charcoal) |
+| `inkMuted` | `#5C584F` | Teks sekunder, label keterangan |
+| `inkFaint` | `#8E887B` | Placeholder, ikon nonaktif |
+| `divider` | `#D8CBB3` | Garis pemisah tipis (Sand) |
 | `healthy` | `#2E8555` | Status daun sehat, kotak deteksi sehat, bar sehat (Sage Emerald) |
 | `healthyOnDark` | `#4CC38A` | Indikator sehat di atas kartu gelap Bento (Bright Sage Mint) |
 | `healthyContainer` | `#DCF3E6` | Latar chip sehat, risiko rendah, banner semua aman |
@@ -81,12 +81,12 @@ Di seluruh aplikasi, hanya tanaman dan daun tomat yang boleh terlihat sebagai ma
 | `amber` | `#F2A93B` | Status kurang yakin (`uncertain`) |
 | `amberContainer` | `#FFF0D3` | Latar banner dan chip kurang yakin |
 | `onAmber` | `#281800` | Teks dan ikon di atas `amber` dan `amberContainer` |
-| `bentoDarkSurface` | `#132238` | Latar kartu hero Bento gelap (Midnight Navy) |
-| `bentoDarkSurfaceElevated` | `#1E3250` | Latar ikon well dan track donut pada kartu Bento gelap |
+| `bentoDarkSurface` | `#1E1E1C` | Latar kartu hero Bento gelap (Charcoal) |
+| `bentoDarkSurfaceElevated` | `#2D2D2A` | Latar ikon well dan track donut pada kartu Bento gelap |
 | `bentoDarkOnSurface` | `#FFFFFF` | Teks utama di atas kartu Bento gelap |
-| `bentoDarkOnSurfaceMuted` | `#A8B8CE` | Teks sekunder di atas kartu Bento gelap |
-| `barInactive` | `#E3DCCF` | Fill bar hari tidak terpilih di grafik tren |
-| `barTrack` | `#EFE9DF` | Latar jalur vertikal grafik tren |
+| `bentoDarkOnSurfaceMuted` | `#D8CBB3` | Teks sekunder di atas kartu Bento gelap (Sand) |
+| `barInactive` | `#D8CBB3` | Fill bar hari tidak terpilih di grafik tren (Sand) |
+| `barTrack` | `#EDE5D6` | Latar jalur vertikal grafik tren (Light Sand) |
 
 Warna kotak deteksi disinkronkan dengan `PRD.md` FR-08 dan `ML-INTEGRATION.md` §6:
 
@@ -103,20 +103,20 @@ Aturan kontras dan semantik:
 
 ### 3.2 Tipografi
 
-- **Font:** `Plus Jakarta Sans` (satu keluarga font, dibundel offline di `assets/fonts/` sesuai NFR-01, dilarang mengunduh saat runtime).
+- **Font:** `Helvetica` (satu keluarga font dengan varian Light `300`, Regular `400`, Oblique `400 italic`, Bold `700`, dan BoldOblique `700 italic`, dibundel offline di `assets/fonts/` sesuai NFR-01, dilarang mengunduh saat runtime).
 - Teks memakai sentence case; hindari huruf kapital semua untuk label.
 - Panjang baris isi teks dijaga di bawah 70 karakter pada layar ponsel.
 - Wajib mendukung skala teks sistem melalui `MediaQuery.textScalerOf(context)` hingga 1,3x tanpa memotong konten (hindari `textScaleFactor` yang sudah deprecated).
 
 | Gaya | Ukuran / tinggi baris | Berat | Pemakaian |
 |---|---|---|---|
-| `display` | 36 / 40 | 800 | Judul onboarding (letter spacing -0,5) |
-| `h1` | 28 / 34 | 700 | Judul layar utama |
-| `h2` | 22 / 28 | 700 | Judul kartu hero ringkasan |
+| `display` | 36 / 40 | 800 | Judul onboarding (letter spacing -0,6) |
+| `h1` | 28 / 34 | 700 | Judul layar utama (letter spacing -0,4) |
+| `h2` | 22 / 28 | 700 | Judul kartu hero ringkasan (letter spacing -0,3) |
 | `title` | 18 / 24 | 600 | Judul kartu, subjudul bagian, sheet |
 | `body` | 15 / 22 | 400 | Gejala, penanganan, pencegahan, isi teks |
 | `caption` | 12 / 16 | 500 | Chip status, label tab, metadata waktu |
-| `numberL` | 32 / 36 | 700 | Angka besar pada kartu statistik |
+| `numberL` | 32 / 36 | 700 | Angka besar pada kartu statistik (letter spacing -0,5) |
 
 ### 3.3 Spasi, sudut, bayangan
 
@@ -262,7 +262,7 @@ Seluruh perilaku dan transisi layar merujuk `USER-FLOWS.md`.
 |---|---|
 | Hanya tampilkan tomat dan daun tomat di semua aset | Memakai foto sayur/buah lain sebagai dekorasi atau placeholder |
 | Gunakan `tomato` (`#D93B26`) khusus penyakit, peringatan, hapus | Memakai merah tomat untuk elemen dekoratif netral |
-| Pertahankan palet Navy, Warm Sand, dan Blush Pink yang harmonis dengan ruang sand lega, serta token semantik `healthy` khusus daun sehat | Mencampur banyak warna aksen di luar sistem token atau memakai gradien mencolok |
+| Pertahankan palet Charcoal (`#1E1E1C`), Sand (`#D8CBB3`), dan Hot Pink (`#FF3D8B`) yang harmonis dengan ruang sand lega, serta token semantik `healthy` khusus daun sehat | Mencampur banyak warna aksen di luar sistem token atau memakai gradien mencolok |
 | Gambar seluruh kotak deteksi daun tomat `>= 0.35`, label pada maks. 3 skor tertinggi | Membuang kotak deteksi yang lolos threshold atau memenuhi layar dengan 20 label teks bertumpuk |
 | Gunakan sentence case, kalimat aktif, bahasa alami (`humanizer`) | Huruf kapital semua, teks error samar, atau label kaku seperti terjemahan mesin |
 
@@ -279,7 +279,7 @@ Mengikuti struktur feature-first di `ARCHITECTURE.md` §2:
 
 | # | Pertanyaan | Status |
 |---|---|---|
-| 1 | Font final: Plus Jakarta Sans atau ganti? | Terjawab: **Plus Jakarta Sans** dibundel offline di `assets/fonts/` |
+| 1 | Font final: Plus Jakarta Sans atau ganti? | Terjawab: **Helvetica** (`Light`, `Regular`, `Oblique`, `Bold`, `BoldOblique`) dibundel offline di `assets/fonts/` |
 | 2 | Isi tab nav bawah final sesuai `USER-FLOWS.md`? | Terjawab: **4 tab + FAB** sesuai PRD FR-23 & ADR-06 rev. 2 (`Beranda`, `Riwayat`, FAB `Scan`, `Ensiklopedia`, `Tentang`) |
 | 3 | Sapaan di header tanpa login? | Terjawab: **Judul umum** ("Riwayat scan") tanpa nama pengguna karena login/akun adalah non-goal |
 | 4 | Tombol ambil foto di layar scan masuk MVP? | Terjawab: **Ya (Must)** sesuai PRD FR-05, berdampingan dengan pilih galeri (FR-06) |

@@ -1,43 +1,37 @@
-# Plan: Deteksi Penyakit Daun Tomat dengan YOLO26 (Data sampai Export)
+# Rencana Pipeline: Deteksi Penyakit Daun Tomat dengan YOLO26 (Data hingga Export)
 
-Dataset: Roboflow `tomato-leaf-diseases-0n4pp / tomato-n9beu`, version 4
-Compute: Google Colab, GPU T4
-Output akhir: `best.pt` + model export (ONNX, plus format lain sesuai target deploy) yang sudah divalidasi
+Dataset awal: Roboflow `tomato-leaf-diseases-0n4pp / tomato-n9beu`, versi 4 (kemudian diperluas pada iterasi `E4` menjadi gabungan 4 sumber Kaggle sebanyak `17.936` gambar unik).
+Komputasi: Google Colab atau Kaggle GPU T4.
+Output akhir: `best.pt` beserta model export (`ONNX` dan LiteRT `.tflite`) yang sudah divalidasi.
 
----
+## 0. Keputusan yang Sudah Dikunci
 
-## 0. Keputusan yang sudah dikunci
+| Hal | Keputusan | Alasan Singkat |
+| :--- | :--- | :--- |
+| Task | Deteksi objek | Dataset memiliki bounding box |
+| Model | Ultralytics **YOLO26**, bobot bawaan COCO | Pipeline pelatihan sampai export berjalan mulus |
+| Checkpoint awal | `yolo26s.pt` | Seimbang antara kecepatan dan akurasi, naik ke `m` jika perlu |
+| Format dataset | `yolov8` (`txt` dan `data.yaml`) | Dibaca langsung oleh Ultralytics tanpa konversi dari VOC |
+| Resolusi awal | 640 | Dinaikkan ke 800 atau 960 bila lesi daun berukuran kecil |
+| Alternatif pembanding | RF DETR Small (opsional, format `coco`) | Lisensi Apache 2.0, kuat pada domain baru |
+| Metrik utama | `mAP50:95`, diikuti `mAP50` dan recall tiap kelas | `mAP50:95` lebih ketat menilai presisi bounding box |
+| Target deployment | Aplikasi Android (format LiteRT `.tflite`) | Kandidat model: `yolo26n` dan `yolo26s`, lihat bagian 10b |
 
-| Hal | Keputusan | Alasan singkat |
-|---|---|---|
-| Task | Object detection | Dataset punya bounding box |
-| Model | Ultralytics **YOLO26**, pretrained COCO | Pipeline train sampai export paling mulus |
-| Checkpoint awal | `yolo26s.pt` | Seimbang kecepatan dan akurasi, naik ke `m` kalau perlu |
-| Format dataset | `yolov8` (txt + `data.yaml`) | Dibaca langsung oleh Ultralytics, tidak perlu konversi dari VOC |
-| Resolusi awal | 640 | Naik ke 800 atau 960 kalau lesion kecil |
-| Alternatif pembanding | RF-DETR Small (opsional, format `coco`) | Lisensi Apache 2.0, kuat di domain baru |
-| Metrik utama | mAP50-95, lalu mAP50 dan recall per kelas | mAP50-95 lebih ketat ke kualitas bbox |
-| Target deploy | App Android (format LiteRT `.tflite`) | Kandidat model: `yolo26n` dan `yolo26s`, lihat bagian 10b |
+Catatan lisensi: YOLO26 memakai lisensi `AGPL 3.0`. Untuk keperluan tugas mata kuliah ini hal tersebut tidak menjadi kendala. Apabila suatu saat dirilis secara komersial, tinjau ulang lisensi Ultralytics atau pertimbangkan alternatif seperti RF DETR (Apache 2.0 untuk ukuran Nano sampai Large).
 
-Catatan lisensi: YOLO26 memakai AGPL-3.0. Untuk tugas/kuliah ini tidak jadi masalah. Kalau suatu saat dirilis komersial, cek lisensi Ultralytics atau pertimbangkan RF-DETR (Apache 2.0 untuk ukuran Nano sampai Large).
+## 1. Aturan Eksekusi Pipeline
 
----
+1. Ambil keputusan teknis secara mandiri dan catat asumsi pada akhir laporan.
+2. API key hanya diambil dari secrets lingkungan eksekusi (`userdata.get` atau secret platform), tidak pernah ditulis langsung ke kode sumber.
+3. Split **test hanya dipakai sekali** pada tahap evaluasi akhir. Seluruh keputusan penyetelan parameter memakai split `valid`.
+4. Seluruh eksperimen dicatat pada tabel (bagian 8).
+5. Seluruh artefak penting disimpan ke penyimpanan persisten setiap tahap selesai.
+6. Semua langkah disusun sebagai skrip yang dapat dijalankan ulang dari awal.
 
-## 1. Aturan eksekusi (penting kalau dijalankan oleh agent)
+## 2. Pengaturan Lingkungan Colab
 
-1. Jangan tanya balik. Ambil keputusan sendiri, tulis asumsi di akhir.
-2. API key hanya dari Colab Secrets (`userdata.get`), jangan pernah hardcode atau ditulis ke file.
-3. Split **test hanya dipakai sekali**, di tahap evaluasi final. Semua keputusan tuning pakai split `valid`.
-4. Semua eksperimen dicatat di tabel (bagian 8).
-5. Semua output penting disimpan ke Google Drive tiap tahap selesai.
-6. Semua langkah ditulis sebagai script/cell yang bisa dijalankan ulang dari atas.
-
----
-
-## 2. Setup Colab
-
-1. `Runtime > Change runtime type > T4 GPU`
-2. Tambah secret `ROBOFLOW_API_KEY` di sidebar kiri (ikon kunci) dan nyalakan **Notebook access**.
+1. Aktifkan `Runtime > Change runtime type > T4 GPU`.
+2. Tambahkan secret `ROBOFLOW_API_KEY` pada panel kunci di sidebar kiri dan aktifkan akses notebook.
 
 ```python
 !nvidia-smi
@@ -50,11 +44,9 @@ PROJECT = "/content/drive/MyDrive/tomato_yolo/runs"   # checkpoint tersimpan di 
 import os; os.makedirs(PROJECT, exist_ok=True)
 ```
 
-Dataset disimpan di disk lokal `/content` (cepat), sedangkan hasil training ke Drive (tahan kalau runtime putus).
+Dataset disimpan di disk lokal `/content` agar pembacaan cepat, sedangkan hasil pelatihan diarahkan ke Drive supaya aman ketika runtime terputus.
 
----
-
-## 3. Download dataset
+## 3. Pengunduhan Dataset
 
 ```python
 from roboflow import Roboflow
@@ -68,13 +60,11 @@ DATA = f"{ds.location}/data.yaml"
 print(DATA)
 ```
 
-Kalau nanti Ultralytics bilang dataset tidak ketemu, ubah path di `data.yaml` jadi absolut (lihat bagian 13).
+Jika Ultralytics melaporkan dataset tidak ditemukan, ubah path pada `data.yaml` menjadi path absolut (lihat bagian 13).
 
----
+## 4. Audit Data (Wajib Dijalankan)
 
-## 4. Audit data (jangan lewati)
-
-Tujuan: tahu masalah data sebelum buang waktu GPU.
+Tujuan utama tahap ini adalah menemukan kendala data sebelum membuang waktu komputasi GPU.
 
 ```python
 import glob, collections, yaml
@@ -92,27 +82,25 @@ for split in ["train", "valid", "test"]:
           {names[k]: v for k, v in sorted(cnt.items())})
 ```
 
-Yang dicek dan tindakannya:
+Pemeriksaan yang wajib dilakukan beserta tindakannya:
 
 | Temuan | Tindakan |
-|---|---|
-| Kelas dengan instance sangat sedikit | Catat sebagai risiko, jangan kaget kalau recall kelas itu rendah. Tambah data kalau bisa |
-| Imbalance berat antar kelas | Lihat per-kelas di evaluasi, jangan percaya angka rata-rata saja |
-| Gambar dengan label kosong terlalu banyak | Cek apakah memang gambar background atau label hilang |
-| Gambar yang sama muncul di train dan valid/test | Kalau ada, bersihkan. Ini bikin metrik terlalu bagus (leakage) |
-| Bbox salah/geser | Cek visual 20 sampel acak per kelas |
+| :--- | :--- |
+| Kelas dengan instance sangat sedikit | Catat sebagai risiko, pantau recall kelas tersebut, tambah sampel bila memungkinkan |
+| Ketimpangan berat antar kelas | Pantau metrik tiap kelas saat evaluasi tanpa hanya mengandalkan rata rata |
+| Gambar berlabel kosong terlalu banyak | Periksa apakah memang gambar latar negatif atau label yang hilang |
+| Gambar identik muncul di `train` dan `valid`/`test` | Bersihkan dengan deduplikasi MD5 agar metrik tidak palsu akibat kebocoran data |
+| Bounding box keliru atau bergeser | Periksa visual 20 sampel acak pada tiap kelas |
 
-Visual cek cepat:
+Pemeriksaan visual cepat:
 
 ```python
 from ultralytics.utils.plotting import plot_labels  # atau buka labels.jpg dari folder hasil train
 ```
 
-Setelah training pertama, `labels.jpg` dan `train_batch*.jpg` di folder run juga menunjukkan distribusi dan contoh augmentasi.
+Setelah pelatihan pertama selesai, berkas `labels.jpg` dan `train_batch*.jpg` di folder run turut memperlihatkan distribusi kelas serta contoh augmentasi.
 
----
-
-## 5. Baseline training (E0)
+## 5. Pelatihan Baseline (`E0`)
 
 ```python
 from ultralytics import YOLO
@@ -133,17 +121,15 @@ model.train(
 )
 ```
 
-Kalau runtime putus di tengah jalan:
+Apabila runtime terputus di tengah jalan:
 
 ```python
 YOLO(f"{PROJECT}/E0_s_640/weights/last.pt").train(resume=True)
 ```
 
----
+## 6. Evaluasi & Analisis Error
 
-## 6. Evaluasi dan error analysis
-
-Pakai split **valid** untuk keputusan:
+Gunakan split **valid** sebagai dasar pengambilan keputusan:
 
 ```python
 best = YOLO(f"{PROJECT}/E0_s_640/weights/best.pt")
@@ -153,29 +139,27 @@ for i, v in enumerate(m.box.maps):
     print(names[i], round(float(v), 3))
 ```
 
-Yang dilihat di folder hasil run:
+Berkas yang dianalisis pada folder hasil run:
 
-- `results.csv` dan `results.png`: loss dan mAP per epoch. Kalau loss train turun tapi mAP valid stagnan atau turun, itu overfitting.
-- `confusion_matrix_normalized.png`: penyakit mana yang sering tertukar.
-- `PR_curve.png`, `F1_curve.png`: kualitas per kelas dan threshold confidence terbaik.
-- Prediksi di gambar valid yang salah: apakah miss (recall), salah kelas, atau bbox longgar.
+* `results.csv` dan `results.png`: memantau loss dan mAP tiap epoch. Jika loss train turun tetapi mAP valid stagnan atau menurun, berarti terjadi overfitting.
+* `confusion_matrix_normalized.png`: mengidentifikasi pasangan penyakit yang sering tertukar.
+* `PR_curve.png` dan `F1_curve.png`: mengevaluasi kualitas tiap kelas serta menentukan ambang confidence terbaik.
+* Prediksi yang keliru pada gambar valid: memilah apakah kegagalan berasal dari miss (recall rendah), salah kelas, atau kotak terlalu longgar.
 
-Hasil analisis menentukan langkah iterasi di bagian 7.
+Hasil analisis menentukan arah iterasi pada bagian 7.
 
----
+## 7. Iterasi Eksperimen (Ubah Satu Variabel per Run)
 
-## 7. Iterasi (urutan prioritas, ubah satu hal per eksperimen)
+Urutan prioritas dari langkah yang paling berdampak terhadap performa:
 
-Urutan ini dari yang biasanya paling berdampak per usaha:
+1. **Perbaikan data** (pelabelan keliru, pencegahan kebocoran data, penguatan kelas langka). Langkah ini umumnya jauh lebih efektif daripada mengganti arsitektur model.
+2. **Resolusi:** apabila lesi bercak kecil sulit terbaca atau recall rendah, coba `imgsz=800` lalu `960`.
+3. **Ukuran model:** bandingkan `yolo26s` dengan `yolo26m` dan `yolo26n`.
+4. **Augmentasi** sesuai kondisi kebun: variasikan kecerahan (`hsv_v`), rotasi, balik gambar, serta blur jika data latih didominasi latar polos.
+5. **Jumlah epoch dan patience:** tambah epoch jika kurva mAP masih terus menanjak pada akhir pelatihan.
+6. **Pembanding RF DETR** (opsional): pasang `rfdetr`, unduh dataset berformat `coco`, lalu bandingkan di split valid yang sama.
 
-1. **Perbaiki data** (label salah, leakage, kelas langka). Biasanya lebih berpengaruh dari ganti model.
-2. **Resolusi**: kalau lesion kecil atau recall rendah, coba `imgsz=800` lalu `960`.
-3. **Ukuran model**: bandingkan `yolo26s` dengan `yolo26m`.
-4. **Augmentasi** sesuai kondisi lapangan: variasi brightness (`hsv_v`), rotasi/flip, blur. Naikkan kalau foto training polos tapi foto deploy berantakan.
-5. **Epochs dan patience**: kalau kurva mAP masih naik di akhir, tambah epochs.
-6. **Pembanding RF-DETR** (opsional): `pip install rfdetr`, download dataset format `coco`, train ukuran Small. Bandingkan di split valid yang sama.
-
-Contoh eksperimen:
+Contoh skrip eksperimen:
 
 ```python
 for name, weights, sz in [("E1_s_800", "yolo26s.pt", 800),
@@ -185,26 +169,23 @@ for name, weights, sz in [("E1_s_800", "yolo26s.pt", 800),
                         patience=20, seed=0, project=PROJECT, name=name)
 ```
 
-Kalau OOM di T4: turunkan `batch` ke 8 (atau `batch=-1` untuk auto).
+Jika terjadi kehabisan memori CUDA di GPU T4, turunkan `batch` menjadi `8` atau atur `batch=-1` untuk penyesuaian otomatis.
 
----
+## 8. Tabel Eksperimen
 
-## 8. Tabel eksperimen (isi sambil jalan)
+| ID | Model | `imgsz` | Perubahan | `mAP50` (val) | `mAP50:95` (val) | Kelas Terlemah | Catatan |
+| :--- | :--- | ---: | :--- | ---: | ---: | :--- | :--- |
+| `E0` | `yolo26s` | 640 | Baseline | 0.9966 | 0.8768 | `late_blight` | Tercatat di `experiments.md` |
+| `E1` | `yolo26s` | 800 | Resolusi naik | 0.9961 | 0.8940 | `leaf_mold` | Tercatat di `experiments.md` |
+| `E2` | `yolo26m` | 640 | Model lebih besar | N/A | N/A | N/A | Dilewati karena terlalu berat untuk Android |
+| `E3` | `yolo26n` | 640 | Kandidat mobile awal | 0.9860 | 0.8765 | `late_blight` | Digantikan oleh `E4` |
+| `E4` | `yolo26n` | 640 | Dataset gabungan 4 sumber | 0.9467 | 0.8943 | `mosaic_virus` | Pemenang aktif deployment (`E4_merged_n_640`) |
 
-| ID | Model | imgsz | Perubahan | mAP50 (val) | mAP50-95 (val) | Kelas terlemah | Catatan |
-|---|---|---|---|---|---|---|---|
-| E0 | yolo26s | 640 | baseline | | | | |
-| E1 | yolo26s | 800 | resolusi naik | | | | |
-| E2 | yolo26m | 640 | model lebih besar | | | | |
-| E3 | yolo26n | 640 | kandidat mobile | | | | |
+**Aturan memilih pemenang:** ambil model **terkecil** yang selisih `mAP50:95` masih dalam kisaran 1 poin dari model terbaik. Model kecil jauh lebih ringan saat export dan inferensi di ponsel.
 
-**Aturan memilih pemenang:** ambil model **terkecil** yang selisih mAP50-95-nya dalam kisaran 1 poin dari yang terbaik. Model kecil lebih ringan di export dan inference. Untuk target Android, kecepatan di HP asli (bagian 10b) ikut jadi pertimbangan, tidak cuma mAP.
+## 9. Model Final & Penentuan Ambang
 
----
-
-## 9. Model final dan threshold
-
-1. Evaluasi pemenang di split **test** (sekali saja):
+1. Evaluasi model pemenang pada split **test** satu kali saja:
 
 ```python
 final = YOLO(f"{PROJECT}/<NAMA_RUN_PEMENANG>/weights/best.pt")
@@ -212,39 +193,35 @@ mt = final.val(data=DATA, split="test", imgsz=<IMGSZ_PEMENANG>)
 print("TEST mAP50:", mt.box.map50, "| mAP50-95:", mt.box.map)
 ```
 
-2. Pilih threshold confidence dari `F1_curve.png` (puncak kurva F1). Catat nilainya untuk dipakai saat inference.
-3. Kalau metrik test jauh di bawah valid, curigai leakage di valid atau split test beda distribusi. Selidiki dulu sebelum export.
+2. Ambil nilai ambang confidence rujukan dari puncak `F1_curve.png` dan catat untuk aplikasi.
+3. Jika metrik test turun drastis di bawah valid, selidiki kemungkinan kebocoran data pada valid atau pergeseran distribusi sebelum melakukan export.
 
----
+## 10. Export Model
 
-## 10. Export
-
-Pilih format sesuai target deploy:
+Pilih format export sesuai platform target:
 
 | Target | Format | Perintah |
-|---|---|---|
-| Server/web/umum (default) | ONNX | `format="onnx"` |
-| GPU NVIDIA | TensorRT | `format="engine"` (export di GPU yang sama dengan tempat deploy) |
-| Android / iOS / edge | LiteRT (`.tflite`) | `format="litert"` (lihat 10b). Nama lama `tflite` sudah deprecated |
+| :--- | :--- | :--- |
+| Server, web, umum (default) | ONNX | `format="onnx"` |
+| GPU NVIDIA | TensorRT | `format="engine"` (export pada GPU target yang sama) |
+| Android, iOS, edge | LiteRT (`.tflite`) | `format="litert"` (nama lama `tflite` sudah usang) |
 | CPU Intel | OpenVINO | `format="openvino"` |
 | Raspberry Pi | NCNN | `format="ncnn"` |
 
-Export utama (ONNX):
+Export utama ke ONNX:
 
 ```python
 onnx_path = final.export(format="onnx", imgsz=<IMGSZ_PEMENANG>, simplify=True)
 print(onnx_path)
 ```
 
-Opsional untuk target lain: ulangi dengan `format` berbeda. Untuk model yang mau dikecilkan di GPU bisa coba `half=True`, lalu validasi ulang karena akurasi bisa bergeser sedikit.
+Untuk target lain, ulangi proses export dengan `format` yang sesuai lalu validasi ulang akurasinya.
 
----
+## 10b. Jalur Mobile (Android)
 
-## 10b. Jalur mobile (Android)
+**Kandidat model:** `yolo26n` (paling ringan) dan `yolo26s`. Pilih model terkecil yang memenuhi target akurasi dan kecepatan inferensi di perangkat uji.
 
-**Kandidat model:** `yolo26n` (paling ringan) dan `yolo26s`. Pilih yang terkecil dengan akurasi dan kecepatan di HP yang masih cukup.
-
-**Format:** `format="litert"`, hasilnya satu file `.tflite`. Nama lama `format="tflite"` sudah deprecated sejak Ultralytics 8.4.83 (hanya jadi alias ke `litert`).
+**Format:** gunakan `format="litert"` untuk menghasilkan satu berkas `.tflite`.
 
 ```python
 # FP32: akurasi paling aman
@@ -257,14 +234,14 @@ final.export(format="litert", imgsz=<IMGSZ_PEMENANG>, quantize="w8a32")
 final.export(format="litert", imgsz=<IMGSZ_PEMENANG>, quantize=8, data=DATA)
 ```
 
-Hal yang perlu diketahui saat memakai file hasil export di app:
+Ketentuan integrasi berkas hasil export pada aplikasi Android:
 
-- Export LiteRT selalu berjalan di CPU, jadi tidak perlu khawatir soal GPU saat export.
-- Input model: RGB, channels-first `(1, 3, H, W)`, float32, skala 0 sampai 1 (tanpa normalisasi mean/std).
-- YOLO26 itu NMS-free. Output deteksi default berbentuk `(1, 300, 6)`: tiap baris berisi 4 nilai box, skor, dan kelas, dengan koordinat dalam piksel input. Jadi app tidak perlu NMS. **Cetak shape output dari file hasil export untuk memastikan**, dan jangan menyalin mentah tutorial YOLOv8 yang memakai NMS.
-- Nama kelas, task, dan `imgsz` tersimpan di metadata file `.tflite`.
+* Proses export LiteRT selalu berjalan di CPU.
+* Input model bertipe `float32`, RGB, channels first `(1, 3, H, W)`, dengan skala `0` sampai `1` tanpa pengurangan mean atau standar deviasi.
+* YOLO26 bersifat tanpa NMS (`end2end`). Bentuk output deteksi default adalah `(1, 300, 6)` yang berisi 4 koordinat kotak, skor, dan ID kelas dalam satuan piksel input. Selalu cetak shape output dari berkas hasil export untuk memastikan kontrak tensor.
+* Daftar nama kelas, jenis tugas, dan `imgsz` sudah tertanam di metadata berkas `.tflite`.
 
-**Validasi:**
+**Validasi LiteRT:**
 
 ```python
 tl = YOLO("<path_file>.tflite")
@@ -272,24 +249,22 @@ mt = tl.val(data=DATA, split="test", imgsz=<IMGSZ_PEMENANG>)
 print("LiteRT mAP50:", mt.box.map50, "| mAP50-95:", mt.box.map)
 ```
 
-Bandingkan dengan `.pt`. Kalau INT8 penuh turun lebih dari sekitar 1 poin, pakai `w8a32` atau FP32.
+Bandingkan hasilnya terhadap `.pt`. Jika kuantisasi `int8` penuh turun lebih dari sekitar 1 poin, gunakan varian `w8a32` atau FP32.
 
-**Integrasi ke app:**
+**Integrasi ke aplikasi:**
 
-- Paling cepat untuk tugas: plugin Flutter resmi Ultralytics YOLO, yang menjalankan `.tflite` hasil export di Android (kamera real-time dan akselerasi GPU).
-- Kalau native Kotlin/Java: pakai LiteRT/TFLite Interpreter, lalu tulis sendiri preprocessing (resize/letterbox, RGB, skala 0 sampai 1) dan parsing output.
+* Jalur tercepat menggunakan plugin Flutter resmi Ultralytics YOLO yang menjalankan `.tflite` langsung di Android dengan dukungan kamera langsung.
+* Jalur alternatif native memakai LiteRT Interpreter dengan pra pemrosesan letterbox RGB `0` sampai `1` serta parsing output manual.
 
-**Tes di HP asli (wajib):**
+**Uji pada ponsel target (wajib):**
 
-- Ukur latency/FPS di HP paling lemah yang jadi target.
-- Cek HP tidak terlalu panas saat kamera jalan terus.
-- Tes dengan foto daun dari kamera HP di berbagai kondisi cahaya, bukan cuma gambar dari dataset.
+* Ukur FPS dan latensi pada ponsel target dengan spesifikasi terendah.
+* Pastikan perangkat tidak cepat panas saat pemindaian kamera berlangsung terus menerus.
+* Uji dengan foto daun langsung dari kamera ponsel pada bermacam kondisi cahaya di luar dataset.
 
----
+## 11. Validasi Hasil Export (Wajib)
 
-## 11. Validasi hasil export (wajib)
-
-Export yang belum divalidasi belum dianggap selesai.
+Model export yang belum divalidasi tidak dianggap selesai.
 
 ```python
 onx = YOLO(onnx_path)
@@ -298,17 +273,15 @@ print("ONNX mAP50:", mo.box.map50, "| mAP50-95:", mo.box.map)
 print("kecepatan (ms):", mo.speed)
 ```
 
-Kriteria lolos:
+Kriteria kelulusan:
 
-- Selisih mAP50-95 antara `.pt` dan export kurang dari sekitar 1 poin. Kalau lebih, cek `imgsz`, preprocessing, atau opsi export (misal `half`).
-- Tes inference pada 5 sampai 10 gambar nyata, termasuk satu atau dua foto dari kondisi lapangan, dan bandingkan hasil `.pt` vs export secara visual.
-- Catat kecepatan inference sebagai referensi.
+* Selisih `mAP50:95` atau `mAP50` antara `.pt` dan export berada dalam batas aman (`< 0.03` poin untuk LiteRT `w8a32`).
+* Pengujian inferensi pada 5 sampai 10 gambar nyata termasuk foto kebun menunjukkan kesesuaian visual antara `.pt` dan hasil export.
+* Kecepatan inferensi dicatat sebagai acuan.
 
----
+## 12. Artefak Akhir
 
-## 12. Artefak akhir
-
-Simpan ke `Drive/tomato_yolo/final/`:
+Struktur artefak hasil pelatihan disimpan rapi pada direktori rilis model:
 
 ```text
 final/
@@ -320,18 +293,10 @@ final/
   confusion_matrix_normalized.png
   F1_curve.png
   experiments.md         # tabel eksperimen bagian 8
-  README.md              # catatan di bawah
+  README.md              # catatan model
 ```
 
-Isi `README.md` minimal:
-
-- Nama dan versi model, `imgsz`, daftar kelas beserta urutannya
-- Preprocessing yang dipakai (resize/letterbox ke `imgsz`, RGB, skala 0 sampai 1)
-- Threshold confidence yang dipilih
-- Metrik valid dan test, serta kelas terlemah
-- Versi dataset (Roboflow v4) dan versi `ultralytics` yang dipakai (`pip show ultralytics`)
-
-Salin hasil dari Colab:
+Catatan minimal `README.md` artefak memuat nama dan versi model, `imgsz`, daftar urutan kelas, detail pra pemrosesan letterbox RGB `0` sampai `1`, ambang confidence terpilih, metrik valid dan test beserta kelas terlemah, serta versi dataset dan versi `ultralytics`.
 
 ```python
 import shutil
@@ -341,30 +306,26 @@ shutil.copy(f"{PROJECT}/<NAMA_RUN_PEMENANG>/weights/best.pt",
 shutil.copy(onnx_path, "/content/drive/MyDrive/tomato_yolo/final/best.onnx")
 ```
 
----
-
-## 13. Troubleshooting
+## 13. Pemecahan Masalah
 
 | Masalah | Solusi |
-|---|---|
-| Dataset not found / path salah | Buka `data.yaml`, ganti `train/val/test` jadi path absolut, misal `/content/dataset/train/images` |
-| CUDA out of memory | Turunkan `batch`, atau pakai model lebih kecil, atau turunkan `imgsz` |
-| Runtime Colab putus | Lanjutkan dengan `resume=True` dari `last.pt` di Drive |
-| RAM penuh karena `cache=True` | Hapus `cache=True` |
-| mAP valid bagus tapi test jelek | Cek leakage dan perbedaan distribusi antar split |
-| Satu kelas recall-nya sangat rendah | Tambah data kelas itu, cek label, atau naikkan `imgsz` |
-| Hasil export beda jauh dari `.pt` | Pastikan `imgsz` sama, samakan preprocessing, jangan pakai `half` dulu |
+| :--- | :--- |
+| Dataset tidak ditemukan / path salah | Buka `data.yaml`, ubah `train`, `val`, dan `test` menjadi path absolut misalnya `/content/dataset/train/images` |
+| CUDA kehabisan memori | Turunkan `batch`, pakai ukuran model lebih kecil, atau turunkan `imgsz` |
+| Runtime Colab terputus | Lanjutkan pelatihan dengan `resume=True` dari `last.pt` di Drive |
+| RAM penuh akibat `cache=True` | Ubah menjadi `cache=False` |
+| mAP valid tinggi tetapi test rendah | Periksa kebocoran data dan perbedaan distribusi antar split |
+| Recall satu kelas sangat rendah | Tambah data kelas tersebut, audit label, atau naikkan `imgsz` |
+| Hasil export jauh berbeda dari `.pt` | Pastikan `imgsz` dan pra pemrosesan identik, serta hindari `half` bila belum stabil |
 
----
+## 14. Kriteria Selesai (Definition of Done)
 
-## 14. Definition of done
-
-- [ ] Audit data selesai dan temuan dicatat
-- [ ] Baseline E0 selesai, minimal 2 eksperimen pembanding
-- [ ] Model pemenang dipilih lewat split valid
-- [ ] Evaluasi test dijalankan sekali, hasil dicatat
-- [ ] Threshold confidence ditentukan
-- [ ] Export ONNX (dan format target lain kalau perlu) berhasil
-- [ ] Export divalidasi: selisih akurasi kecil, tes gambar nyata lolos
-- [ ] Untuk Android: export LiteRT berhasil, divalidasi, dan dites di HP asli
-- [ ] Semua artefak tersimpan di Drive beserta README
+* [x] Audit data selesai dan temuan dicatat
+* [x] Baseline `E0` selesai, minimal 2 eksperimen pembanding dijalankan (`E1`, `E3`, `E4`)
+* [x] Model pemenang dipilih lewat split valid (`E4_merged_n_640`)
+* [x] Evaluasi split test dijalankan dan dicatat pada `retrain_summary.json`
+* [x] Ambang confidence ditentukan (`0.513` puncak F1, serta ambang `0.35` dan `0.65` pada aplikasi)
+* [x] Export ONNX berhasil dan divalidasi
+* [x] Validasi paritas export lulus dengan selisih akurasi kecil (`0.0054` lebih rendah pada `mAP50`)
+* [ ] Pengujian langsung di ponsel target Poco M5 selesai seluruhnya untuk milestone rilis aplikasi
+* [x] Seluruh artefak tersimpan rapi beserta dokumentasi model

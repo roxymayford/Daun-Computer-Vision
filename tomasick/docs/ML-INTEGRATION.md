@@ -1,58 +1,58 @@
-# ML-INTEGRATION — tomasick
+# Integrasi Model Machine Learning: Tomasick
 
 | Header | Isi |
-|---|---|
-| Tujuan | Kontrak antara file model dan kode app |
-| Status | final |
-| Versi | 1.0 (2026-12-05) |
-| Dirujuk | `ARCHITECTURE.md`, `../../README.md`, `../../ml/docs/experiments.md`, metadata di `best.tflite` |
+| :--- | :--- |
+| Tujuan | Kontrak integrasi antara berkas model YOLO26n dan kode aplikasi Flutter |
+| Status | Final |
+| Versi | 1.1 (9 Desember 2026) |
+| Dokumen Terkait | [Arsitektur](ARCHITECTURE.md), [README Monorepo](../../README.md), [Tabel Eksperimen ML](../../ml/docs/experiments.md), metadata di `best.tflite` |
 
-## 1. Model terpilih
+## 1. Model Terpilih
 
 | Item | Nilai |
-|---|---|
-| Arsitektur | Ultralytics YOLO26n, run `E4_merged_n_640` (pretrained COCO) |
-| Ultralytics | 8.4.227 |
-| Dataset | Gabungan 4 sumber Kaggle (`17.936` gambar unik: `14.237` unik / `16.541` efektif `train`, `3.144` `val`, `555` `test`; termasuk `800`/`150`/`120` citra negatif non-tomat PlantDoc & *upsampling* 3x foto lapangan); detail di `../../ml/docs/eda_and_hyperparameters.md` |
-| File app | `best.tflite` = varian `tflite_e2e_w8a32` (NMS-free / `end2end`, weight int8, aktivasi float32) |
-| Ukuran | 2.69 MB (2 822 037 byte) |
-| Sumber file | `ml/models/flutter/best.tflite` + `labels.txt` |
-| Fallback | `variants/best_e2e_fp32.tflite` (9.41 MB) bila w8a32 bermasalah di delegate |
-| Lisensi | AGPL-3.0 (metadata model) |
+| :--- | :--- |
+| Arsitektur | Ultralytics YOLO26n, run `E4_merged_n_640` (bobot awal COCO) |
+| Versi Ultralytics | `8.4.227` |
+| Dataset pelatihan | Gabungan 4 sumber Kaggle sebanyak `17.936` gambar unik (`14.237` train unik atau `16.541` efektif, `3.144` val, `555` test), mencakup `1.070` citra negatif selain tomat PlantDoc dan upsampling 3x foto lapangan ([EDA & Hyperparameter](../../ml/docs/eda_and_hyperparameters.md)) |
+| Berkas di aplikasi | `best.tflite` varian `tflite_e2e_w8a32` (arsitektur tanpa NMS, bobot INT8, aktivasi FP32) |
+| Ukuran berkas | `2.69 MB` (`2.822.037` byte) |
+| Sumber berkas | `ml/models/flutter/best.tflite` dan `labels.txt` |
+| Varian cadangan | `ml/models/flutter/variants/best_e2e_fp32.tflite` (`9.41 MB`) apabila kuantisasi `w8a32` bermasalah pada delegate perangkat |
+| Lisensi | `AGPL 3.0` sesuai metadata bawaan model |
 
-## 2. Export (sudah dilakukan, untuk reproduksi)
+## 2. Perintah Export (Reproduksi)
 
 ```python
 from ultralytics import YOLO
-YOLO("best.pt").export(format="litert", quantize="w8a32", imgsz=640)  # end2end default YOLO26 → (1,300,6)
+YOLO("best.pt").export(format="litert", quantize="w8a32", imgsz=640)  # end2end default YOLO26 -> (1, 300, 6)
 ```
 
-`int8` penuh tidak dipakai (turun 1.72 poin mAP50-95 vs FP32). Raw head `(1,14,8400)` hanya dipakai jika jalur custom butuh NMS sendiri.
+Kuantisasi `int8` penuh tidak dipakai karena menurunkan akurasi lebih besar dibanding FP32. Varian output mentah `(1, 14, 8400)` hanya dipakai jika jalur custom membutuhkan perhitungan NMS manual.
 
-## 3. Kontrak tensor
+## 3. Kontrak Tensor
 
-| Item | Nilai | Status |
-|---|---|---|
-| Input shape | 640×640×3 RGB float32, nilai `pixel/255` (tanpa mean/std) | README training |
-| Layout input | NCHW `(1, 3, 640, 640)` `float32` | Terkonfirmasi dari log export Kaggle (`litert_torch 0.10.0`); jalur plugin tidak terpengaruh |
-| Output | `(1, 300, 6)` `float32`: `[x1, y1, x2, y2, score, class_id]` | Terverifikasi (experiments.md dan log export Kaggle) |
-| Skala koordinat output | Piksel 640 (README) atau ternormalisasi 0–1 | Verifikasi di M1 bila memakai fallback custom |
-| NMS | Tidak perlu (end2end) | — |
-| Metadata tertanam | `metadata.json` di dalam `.tflite`: `task=detect`, `imgsz=[640,640]`, `end2end=true`, `names{0..9}` | Terverifikasi |
+| Komponen | Nilai | Status Verifikasi |
+| :--- | :--- | :--- |
+| Dimensi input | `640x640x3` RGB `float32`, skala `pixel / 255.0` tanpa pengurangan mean atau deviasi standar | Terverifikasi dari konfigurasi pelatihan |
+| Layout input | NCHW `(1, 3, 640, 640)` bertipe `float32` | Terkonfirmasi dari log export Kaggle (`litert_torch 0.10.0`) dan `LiteRtModel.kt` |
+| Bentuk output | `(1, 300, 6)` bertipe `float32` dengan urutan `[x1, y1, x2, y2, score, class_id]` | Terverifikasi dari validasi export |
+| Skala koordinat output | Piksel ruang `640` yang dipetakan oleh plugin ke koordinat bingkai asli dan ternormalisasi `0` sampai `1` | Terverifikasi di `ultralytics_yolo 0.8.1` |
+| Langkah NMS | Tidak diperlukan karena head sudah berarsitektur `end2end` | Terverifikasi |
+| Metadata tertanam | `metadata.json` di dalam `.tflite` berisi `task=detect`, `imgsz=[640, 640]`, `end2end=true`, `names{0..9}` | Terverifikasi |
 
-## 4. Preprocessing
+## 4. Pra Pemrosesan Citra
 
-| Langkah | Jalur plugin (utama) | Jalur custom (fallback) |
-|---|---|---|
-| Orientasi | Ditangani plugin (rotasi sensor) | Terapkan EXIF/rotasi sensor sebelum resize |
-| Resize | Letterbox 640 oleh plugin | Letterbox 640, padding abu (114) |
-| Warna | RGB | YUV/JPEG → RGB |
-| Normalisasi | Plugin | `/255.0` |
+| Tahap | Jalur Plugin (Utama) | Jalur Custom (Cadangan) |
+| :--- | :--- | :--- |
+| Orientasi | Ditangani plugin mengikuti rotasi sensor kamera | Terapkan rotasi EXIF sebelum resize |
+| Resize | Letterbox ke `640x640` oleh plugin | Letterbox `640x640` dengan padding abu `114` |
+| Ruang warna | RGB | Konversi YUV atau JPEG ke RGB |
+| Normalisasi | Ditangani plugin | Pembagian piksel dengan `255.0` |
 
-## 5. Label map
+## 5. Peta Label (`labels.txt`)
 
-| class_id | label (`labels.txt`) | Nama Indonesia (UI) |
-|---|---|---|
+| `class_id` | Label (`labels.txt`) | Nama Bahasa Indonesia (UI) |
+| ---: | :--- | :--- |
 | 0 | `bacterial_spot` | Bercak bakteri |
 | 1 | `early_blight` | Bercak kering (early blight) |
 | 2 | `healthy` | Sehat |
@@ -60,15 +60,15 @@ YOLO("best.pt").export(format="litert", quantize="w8a32", imgsz=640)  # end2end 
 | 4 | `leaf_mold` | Kapang daun |
 | 5 | `mosaic_virus` | Virus mosaik |
 | 6 | `septoria_spot` | Bercak septoria |
-| 7 | `spotted_spider_mites` | Tungau laba-laba |
+| 7 | `spotted_spider_mites` | Tungau laba laba |
 | 8 | `target_spot` | Bercak target |
 | 9 | `yellow_leaf_curl` | Keriting daun kuning (TYLCV) |
 
-Aturan: `labels.txt`, metadata model, dan `diseases.json` (`class_id`) harus identik urutannya. Dicek oleh unit test (TESTING). Mengubah label map = perubahan terlarang tanpa persetujuan.
+Aturan konsistensi: urutan indeks pada `labels.txt`, metadata di dalam `best.tflite`, serta field `class_id` di `assets/data/diseases.json` wajib identik dan diverifikasi otomatis oleh uji unit. Perubahan peta label memerlukan pelatihan ulang dan sinkronisasi penuh antar dokumen.
 
-## 6. Threshold dan ketidakpastian
+## 6. Ambang Keyakinan & Penanganan Ketidakpastian
 
-Disimpan di `assets/config/app_config.json`:
+Seluruh parameter runtime dikelola pada berkas `assets/config/app_config.json`:
 
 ```json
 {
@@ -83,41 +83,40 @@ Disimpan di `assets/config/app_config.json`:
 }
 ```
 
-| Aturan | Isi |
-|---|---|
-| Ambang plugin | = `tier_uncertain_min` (0.35) agar deteksi Kurang yakin tetap diterima app |
-| IoU | Tidak dipakai (end2end tanpa NMS) |
-| Tier | Lihat FR-08; skor acuan = skor hasil utama setelah FR-09 |
-| Ringkasan multi-kotak | FR-09, FR-10 diimplementasi di `ResultSummarizer` |
-| Asal angka | 0.513 = puncak F1 split valid E4 (0.93); 0.65/0.35 = titik awal konservatif anti-FP, **disetel ulang** dari set foto lapangan (TC kualitas) |
+| Aturan | Penjelasan |
+| :--- | :--- |
+| Ambang plugin | Disamakan dengan `tier_uncertain_min` (`0.35`) agar kandidat Kurang yakin tetap diteruskan ke aplikasi |
+| Ambang IoU | Tidak dipakai karena model berjalan tanpa NMS |
+| Pengelompokan tier | Mengacu pada `FR08` menggunakan skor hasil utama setelah aturan prioritas `FR09` |
+| Ringkasan banyak kotak | Diterapkan pada kelas domain `ResultSummarizer` |
+| Dasar pemilihan angka | Puncak F1 validasi `E4` berada di `0.513` (`0.93`); nilai `0.65` dan `0.35` dipilih sebagai titik awal konservatif penekan deteksi palsu dan disetel ulang menggunakan set foto lapangan |
 
-## 7. Target latensi di Poco M5
+## 7. Target Latensi di Perangkat Uji (Poco M5)
 
 | Metrik | Target | Catatan |
-|---|---|---|
-| FPS live | ≥ 8 (cap 10) | G-01 |
-| Latensi foto diam | ≤ 1 s | G-02 |
-| Referensi | 159.75 ms/img CPU Colab (bukan HP) | Angka HP: TBD (diisi dari TC performa di Poco M5) |
+| :--- | :--- | :--- |
+| FPS kamera langsung | Minimal 8 FPS (batas 10 FPS) | Mengacu target `G01` |
+| Latensi analisis foto diam | Maksimal 1 detik | Mengacu target `G02` |
+| Referensi CPU offline | `159.75 ms` per gambar pada CPU Colab (`E3`) | Angka perangkat nyata dicatat pada tugas `T7.4` |
 
-Delegate: GPU dulu, fallback CPU (XNNPACK) bila GPU gagal/lebih lambat. Pilihan dicatat di log.
+Delegate default memakai CPU XNNPACK (`useGpu: false`) untuk menjaga kompatibilitas graf kuantisasi `w8a32` dan `end2end` pada GPU Mali perangkat menengah; perbandingan performa langsung dicatat pada `TCP7`.
 
-## 8. Versi dan update model
+## 8. Versi & Pembaruan Model
 
-- Model dibundel di APK (offline). Update = rilis APK baru.
-- `model_version` di `app_config.json` disimpan di setiap baris scan dan ditampilkan di SCR-11.
-- Mengganti model wajib: ulang uji parity (§9) + TC kualitas + naikkan `model_version`.
+* Model dibundel langsung di dalam APK agar aplikasi berjalan penuh offline; pembaruan model dilakukan lewat rilis APK versi baru.
+* Nilai `model_version` dari `app_config.json` dicatat di tiap baris riwayat pemindaian dan ditampilkan di layar Tentang (`SCR11`).
+* Penggantian berkas model wajib disertai pengujian ulang paritas, uji kualitas lapangan, serta pembaruan `model_version`.
 
-## 9. Uji parity Python vs on-device
+## 9. Uji Paritas Python vs Perangkat Android
 
-1. Python: `YOLO("best.tflite").val(data=..., split="test")` → mAP50 harus ≥ `.pt` − 0.03 (G-07). Status saat ini (`E4_merged_n_640`): `0.9526` vs `0.9580` di `merged_test` (selisih `-0.0054`, lolos); `0.9995` pada `v4_test`.
-2. Siapkan 20 foto acuan (`test/fixtures/parity/`) + `expected.json` dari `YOLO("best.tflite").predict(conf=0.35)`.
-3. Integration test di Poco M5 menjalankan `YOLO.predict` pada 20 foto itu.
-4. Lulus bila: kelas hasil utama sama pada ≥ 19/20 foto dan selisih skor ≤ 0.05.
+1. Validasi Python lewat `YOLO("best.tflite").val(data=..., split="test")` menuntut `mAP50` tidak turun lebih dari `0.03` dibanding `.pt` (`G07`). Hasil `E4_merged_n_640` mencapai `0.9526` dibanding `0.9580` pada `merged_test` (selisih `0.0054` lebih rendah, lolos) dan `0.9995` pada `v4_test`.
+2. Pengujian paritas perangkat memakai 20 foto acuan (`test/fixtures/parity/`) beserta `expected.json` dari `YOLO("best.tflite").predict(conf=0.35)`.
+3. Integration test di Poco M5 menjalankan `YOLO.predict` pada 20 foto tersebut dan dinyatakan lolos bila minimal 19 dari 20 foto menghasilkan kelas utama identik dengan selisih skor maksimal `0.05`.
 
-## 10. Open Questions
+## 10. Pertanyaan Teknis yang Sudah Terjawab
 
-| # | Pertanyaan | Status / Rencana |
-|---|---|---|
-| 1 | Layout input (NCHW vs NHWC) dan skala koordinat output | **Terjawab (T1.3):** terverifikasi di `ultralytics_yolo 0.8.1` (`LiteRtModel.kt`, `ObjectDetector.kt`, `Predictor.kt`). Input model NCHW `(1, 3, 640, 640)` (`args_0`) dan output end2end `(1, 300, 6)` (`output_0`) otomatis dikenali plugin (`inputUsesNchw = true`, `postprocessEndToEnd` tanpa NMS). `best.tflite` memuat `metadata.json` (`imgsz=[640,640]`, `end2end=true`, `names{0..9}`), dan plugin mengekspos `boundingBox` (piksel frame asli) serta `normalizedBox` (`0.0..1.0` relatif frame tegak). |
-| 2 | Pembatasan FPS live di plugin | **Terjawab (T1.3):** terverifikasi di `YOLOStreamingConfig` (`ultralytics_yolo 0.8.1`) mendukung `maxFPS: 10` dan `inferenceFrequency: 10` secara native (`YOLOView.kt` throttling nanodetik), serta dipadukan dengan `FpsThrottler` di sisi Dart (`10 FPS`) sebagai batas keras. |
-| 3 | Delegate tercepat di Poco M5 (GPU vs CPU) untuk w8a32 | Default aman `useGpu: false` (CPU XNNPACK) untuk model `w8a32` + `end2end` agar menghindari crash/inisialisasi GPU driver Mali-G57 (`LiteRtModel.kt` mencatat graf int8/end2end sering gagal di delegate GPU); perbandingan performa GPU vs CPU diverifikasi lagi saat TC-P7 di Poco M5 |
+| Nomor | Pertanyaan Teknis | Keputusan Terverifikasi |
+| :--- | :--- | :--- |
+| 1 | Layout input dan skala koordinat output | Terverifikasi pada `ultralytics_yolo 0.8.1` (`LiteRtModel.kt`, `ObjectDetector.kt`, `Predictor.kt`): input NCHW `(1, 3, 640, 640)` (`args_0`) dan output `(1, 300, 6)` (`output_0`) dikenali otomatis (`inputUsesNchw = true`, `postprocessEndToEnd` tanpa NMS). |
+| 2 | Pembatasan FPS langsung pada plugin | Terverifikasi pada `YOLOStreamingConfig` yang mendukung `maxFPS: 10` dan `inferenceFrequency: 10` di sisi native (`YOLOView.kt`), dipadukan pembatas `FpsThrottler` di Dart (`10 FPS`). |
+| 3 | Pilihan delegate di Poco M5 | Setelan awal aman menggunakan CPU XNNPACK (`useGpu: false`) agar menghindari kendala driver Mali pada graf `w8a32`, lalu dievaluasi ulang dalam `TCP7`. |

@@ -1,173 +1,158 @@
-# TECH-DECISIONS — tomasick
+# Catatan Keputusan Teknis (ADR): Tomasick
 
 | Header | Isi |
-|---|---|
-| Tujuan | Catatan keputusan teknis (ADR) |
-| Status | final |
-| Versi | 1.1 (2026-12-05) |
-| Dirujuk | `PRD.md`, `USER-FLOWS.md`, `ARCHITECTURE.md`, `ML-INTEGRATION.md`, `DATA-MODEL.md` |
+| :--- | :--- |
+| Tujuan | Dokumentasi keputusan arsitektur (`ADR01` hingga `ADR15`) serta daftar pustaka terkunci |
+| Status | Final |
+| Versi | 1.2 (9 Desember 2026) |
+| Dokumen Terkait | [PRD](PRD.md), [Alur Pengguna](USER-FLOWS.md), [Arsitektur](ARCHITECTURE.md), [Integrasi ML](ML-INTEGRATION.md), [Model Data](DATA-MODEL.md) |
 
-## ADR-01 — State management: Riverpod
+## `ADR01`: Manajemen State Memakai Riverpod
 
-| | |
-|---|---|
-| Konteks | Perlu state async (model, kamera, DB), lifecycle scan, dan mudah di-test |
-| Opsi | Riverpod; Bloc/Cubit; Provider |
-| Keputusan | **Riverpod** (`flutter_riverpod`, `Notifier`/`AsyncNotifier`) |
-| Konsekuensi | Dependency injection lewat provider (repository bisa di-override di test); tim harus konsisten memakai satu gaya (tanpa codegen di MVP agar sederhana) |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Konteks | Dibutuhkan manajemen state asinkron (model ML, kamera, database), pengelolaan siklus hidup scan, serta kemudahan injeksi dependensi saat pengujian |
+| Alternatif | Riverpod, Bloc atau Cubit, Provider |
+| Keputusan | Memakai **Riverpod** (`flutter_riverpod` dengan `Notifier` dan `AsyncNotifier`) |
+| Konsekuensi | Seluruh repository dapat di override secara bersih dalam pengujian unit maupun widget tanpa boilerplate berlebih |
 
-## ADR-02 — Database lokal: drift
+## `ADR02`: Database Lokal Memakai Drift
 
-| | |
-|---|---|
-| Konteks | Riwayat + detections + feedback, relasi, filter, migrasi |
-| Opsi | drift; sqflite; Isar/Hive |
-| Keputusan | **drift** (SQLite), background isolate |
-| Konsekuensi | Butuh `build_runner` untuk codegen; migrasi terstruktur + test skema (DATA-MODEL §6) |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Konteks | Penyimpanan relasional untuk tabel `scans`, `detections`, `feedback`, `locations`, dan `reminders` beserta dukungan migrasi bertahap |
+| Alternatif | Drift, `sqflite`, Isar atau Hive |
+| Keputusan | Memakai **Drift** di atas SQLite yang berjalan pada background isolate |
+| Konsekuensi | Memerlukan `build_runner` untuk codegen serta mendukung snapshot skema dan uji migrasi terstruktur |
 
-## ADR-03 — Kamera: bawaan plugin `ultralytics_yolo`
+## `ADR03`: Pengendalian Kamera Lewat Plugin `ultralytics_yolo`
 
-| | |
-|---|---|
-| Konteks | Live detection butuh kamera + inference dengan latensi rendah |
-| Opsi | Kamera bawaan `YOLOView` (CameraX native); `camera` package + inference terpisah |
-| Keputusan | **`YOLOView`** untuk live; capture still lewat `YOLOViewController.capturePhoto(withOverlays: false)` (CameraX `ImageCapture` resolusi penuh + orientasi tegak otomatis, fallback `captureFrame` bila perangkat hanya mendukung 2 use-case) |
-| Konsekuensi | Frame tidak melewati Dart (cepat), tapi kontrol frame terbatas pada API plugin |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Konteks | Pemindaian langsung membutuhkan aliran pratinjau kamera dan inferensi berlatensi rendah |
+| Alternatif | Kamera bawaan `YOLOView` (CameraX native) dibanding paket `camera` dengan jembatan inferensi terpisah |
+| Keputusan | Memakai **`YOLOView`** untuk mode langsung, dan pengambilan foto diam lewat `YOLOViewController.capturePhoto(withOverlays: false)` untuk menangkap resolusi penuh dengan orientasi tegak otomatis (fallback `captureFrame` bila perangkat terbatas) |
+| Konsekuensi | Frame diproses langsung di kode native sehingga jauh lebih cepat dan bebas overhead salinan byte ke Dart |
 
-## ADR-04 — Runtime inference: `ultralytics_yolo` (LiteRT)
+## `ADR04`: Runtime Inferensi LiteRT via `ultralytics_yolo`
 
-| | |
-|---|---|
-| Konteks | Model YOLO26n `.tflite` end2end `(1,300,6)` dengan metadata tertanam |
-| Opsi | Plugin resmi `ultralytics_yolo`; `tflite_flutter` custom |
-| Keputusan | **`ultralytics_yolo`**: `YOLOView` (live) + `YOLO.predict` (foto diam). `tflite_flutter` hanya fallback bila uji parity (ML-INTEGRATION §9) atau target performa gagal |
-| Konsekuensi | Lisensi AGPL-3.0 (diterima untuk tugas, dicantumkan di SCR-11); preprocessing/letterbox/delegate ditangani plugin; detail tensor tetap diverifikasi di M1 |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Konteks | Model YOLO26n `.tflite` berarsitektur tanpa NMS `(1, 300, 6)` dengan metadata tertanam |
+| Alternatif | Plugin resmi `ultralytics_yolo` dibanding wrapper manual `tflite_flutter` |
+| Keputusan | Memakai **`ultralytics_yolo`** (`YOLOView` dan `YOLO.predict`), dengan `tflite_flutter` hanya sebagai opsi cadangan bila pengujian paritas gagal |
+| Konsekuensi | Pra pemrosesan letterbox, normalisasi, dan manajemen delegate ditangani oleh plugin, serta mencantumkan lisensi `AGPL 3.0` di layar Tentang |
 
-## ADR-05 — Strategi isolate
+## `ADR05`: Strategi Eksekusi Isolate
 
-| | |
-|---|---|
-| Konteks | NFR-07: UI tidak boleh jank |
-| Keputusan | Inference di thread native plugin; kompres foto/thumbnail/ZIP via `Isolate.run`; drift `createInBackground`; logika ringkasan di main isolate |
-| Konsekuensi | Data yang dikirim ke isolate harus bisa dikirim (bytes/path), bukan objek UI |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Konteks | Menjaga UI thread tetap mulus sesuai `NFR07` |
+| Keputusan | Inferensi berjalan di thread native plugin; kompresi foto, pembuatan thumbnail, serta pengemasan ZIP dijalankan di `Isolate.run`; kueri Drift berjalan di `NativeDatabase.createInBackground`; logika ringkasan ringan berjalan di main isolate |
+| Konsekuensi | Parameter lintas isolate hanya membawa data serial seperti path atau byte tanpa referensi objek UI |
 
-## ADR-06 — Navigasi: go_router dengan shell 5 branch (4 tab + FAB)
+## `ADR06`: Navigasi dengan `go_router` Shell 5 Cabang
 
-| | |
-|---|---|
-| Konteks | FR-01, FR-23: tab Beranda, Riwayat, FAB Scan tengah, Ensiklopedia, Tentang; layar detail di atas shell |
-| Keputusan | **go_router** `StatefulShellRoute.indexedStack` dengan enum `NavBranch { home, history, scan, encyclopedia, about }`; route awal `/home`; `/onboarding` lewat redirect bila `onboarding_done=false`; `ResultScreen` mengembalikan `ResultExit.done` (pindah ke Beranda) atau `ResultExit.retake` (tetap di Scan) |
-| Konsekuensi | Lifecycle kamera mengamati `activeNavBranchProvider == NavBranch.scan` (ARCHITECTURE §6); tidak ada index numerik hardcode |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Konteks | Mengelola 4 tab navigasi dan 1 tombol FAB tengah beserta layar detail di atas shell |
+| Keputusan | Memakai `go_router` `StatefulShellRoute.indexedStack` dengan enum `NavBranch { home, history, scan, encyclopedia, about }`, rute awal `/home`, pengalihan `/onboarding` bila `onboarding_done=false`, dan pengembalian `ResultExit` dari layar hasil |
+| Konsekuensi | Siklus hidup kamera memantau `activeNavBranchProvider == NavBranch.scan` tanpa indeks numerik yang rapuh |
 
-| Route | SCR |
-|---|---|
-| `/onboarding` | SCR-01 |
-| `/home` (`?highlight=scanId`) | SCR-12 |
-| `/history`, `/history/:id` | SCR-06, SCR-06a |
-| `/history/export` | SCR-10 |
-| `/scan` | SCR-02 (+ sheet SCR-03, state SCR-08) |
-| `/scan/result` | SCR-04 |
-| `/diseases`, `/diseases/:classId` | SCR-09, SCR-05 |
-| `/about` | SCR-11 (tab kanan luar) |
+| Pola Rute | Layar Tujuan |
+| :--- | :--- |
+| `/onboarding` | `SCR01` |
+| `/home` (`?highlight=scanId`) | `SCR12` |
+| `/history`, `/history/:id` | `SCR06`, `SCR06a` |
+| `/history/export` | `SCR10` |
+| `/scan` | `SCR02` (bersama sheet `SCR03` dan state `SCR08`) |
+| `/scan/result` | `SCR04` |
+| `/diseases`, `/diseases/:classId` | `SCR09`, `SCR05` |
+| `/about` | `SCR11` |
 
-## ADR-07 — Konfigurasi di asset JSON
+## `ADR07`: Konfigurasi Model dalam Aset JSON
 
-| | |
-|---|---|
-| Keputusan | Ambang, FPS cap, path & versi model di `assets/config/app_config.json` (ML-INTEGRATION §6) |
-| Konsekuensi | Tuning tanpa ubah kode; nilai divalidasi saat start (unit test) |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Keputusan | Seluruh ambang confidence, batas FPS, serta lokasi dan versi model disimpan di `assets/config/app_config.json` |
+| Konsekuensi | Kalibrasi ambang lapangan cukup mengubah konfigurasi tanpa menyentuh kode inti aplikasi |
 
-## ADR-08 — Distribusi: APK universal
+## `ADR08`: Distribusi APK Rilis Universal ARM
 
-| | |
-|---|---|
-| Konteks | Proyek tugas, dibagikan langsung (bukan Play Store) |
-| Keputusan | `flutter build apk --release --target-platform android-arm,android-arm64` (single universal ARM APK `armeabi-v7a` + `arm64-v8a`, tanpa `--split-per-abi`; meniadakan ABI emulator `x86`/`x86_64` agar ukuran tetap ≤ 80 MB), `applicationId = id.citradigital.tomasick`, `compileSdk = 37` (syarat `permission_handler_android 14.1.1`), `minSdk = 24`. Build dan signing dijalankan di GitHub Actions (ADR-11); keystore release persisten disimpan di GitHub Actions Secrets dan `versionCode` dinaikkan otomatis per build (`--build-number=${{ github.run_number }}`) agar APK baru dapat langsung menimpa instalasi sebelumnya (in-place update) |
-| Konsekuensi | APK lebih besar dari split; ukuran dan signing diverifikasi dari artifact GitHub Actions |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Konteks | Aplikasi tugas dibagikan langsung sebagai berkas APK tunggal |
+| Keputusan | Memakai target `android-arm,android-arm64` (`armeabi-v7a` dan `arm64-v8a`) tanpa ABI emulator x86 agar ukuran tetap di bawah batas 80 MiB, `applicationId = id.citradigital.tomasick`, `compileSdk = 37`, `minSdk = 24`, dan nomor versi otomatis bertambah per build CI agar pembaruan dapat menimpa instalasi lama tanpa menghapus riwayat |
+| Konsekuensi | Berkas APK tunggal kompatibel di hampir seluruh ponsel Android fisik sambil tetap hemat ukuran (`68.3 MiB`) |
 
-## ADR-09 — Lokalisasi
+## `ADR09`: Lokalisasi Antarmuka
 
-| | |
-|---|---|
-| Keputusan | `flutter_localizations` + `intl`, file `app_id.arb`; tidak ada string UI hardcode |
-| Konsekuensi | Menambah Inggris cukup dengan `app_en.arb` |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Keputusan | Seluruh teks antarmuka dikelola melalui `flutter_localizations`, `intl`, dan `lib/app/l10n/app_id.arb` tanpa teks tersembunyi di widget |
+| Konsekuensi | Penambahan bahasa lain pada pengembangan mendatang cukup menambah berkas ARB baru |
 
-## ADR-10 — Galeri tanpa izin storage
+## `ADR10`: Akses Galeri Tanpa Izin Penyimpanan
 
-| | |
-|---|---|
-| Keputusan | `image_picker` (memakai Android Photo Picker di Android 13+; fallback sistem di versi lama) |
-| Konsekuensi | NFR-02 terpenuhi di Android modern dan Android 7–12 melalui `image_picker_android` (`PickVisualMedia` + backport Photo Picker Play Services); terverifikasi di manifest `image_picker_android 0.8.13+25` tidak menambahkan `READ_EXTERNAL_STORAGE` ataupun `READ_MEDIA_IMAGES` |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Keputusan | Memakai paket `image_picker` yang memanfaatkan Android Photo Picker resmi |
+| Konsekuensi | Aplikasi bebas dari permintaan izin sensitif `READ_EXTERNAL_STORAGE` maupun `READ_MEDIA_IMAGES` sesuai `NFR02` |
 
-## ADR-11 — Build APK lewat GitHub Actions
+## `ADR11`: Pembuatan & Signing APK via GitHub Actions
 
-| | |
-|---|---|
-| Konteks | Mesin pengembangan lokal hanya 2 GB RAM + 2 GB swap, tidak cukup untuk menjalankan Android SDK, Gradle, dan `flutter build apk` (risiko OOM) |
-| Opsi | Build lokal dengan swap besar; build di GitHub Actions (`ubuntu-latest`, ~7 GB RAM) |
-| Keputusan | Semua build APK (debug dan release universal) dijalankan di GitHub Actions lewat workflow `.github/workflows/build-apk.yml` di root monorepo `Daun-Computer-Vision/` (`working-directory: tomasick`; `timeout-minutes: 20`, setup Java 21, Flutter stable, `flutter pub get`, `flutter build apk --release --target-platform android-arm,android-arm64`, cek ukuran ≤ 80 MB, verifikasi izin & signature, upload artifact). Keystore release disimpan di GitHub Actions Secrets (`ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`). `dart format`, `flutter analyze`, dan `flutter test -j 1` dijalankan lokal di mesin ini sebelum push (tidak diulang di CI agar hemat menit runner), dan pemantauan status CI memakai jeda timer terjadwal (4 menit awal + 2 menit berikutnya, tanpa `gh run watch`/polling rapat) |
-| Konsekuensi | Perlu push ke GitHub untuk menghasilkan APK; mesin lokal tetap ringan tanpa Android SDK/JDK |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Konteks | Lingkungan pengembangan lokal berkapasitas 2 GB RAM difokuskan untuk pengkodean, pemformatan, analisis statis, dan pengujian, sedangkan kompilasi Gradle dan signing rilis dijalankan di runner CI |
+| Keputusan | Workflow `.github/workflows/build-apk.yml` menjalankan build release universal dengan Java 21, Flutter `3.50.1`, cache Android SDK 37 dan NDK 28.2, verifikasi ukuran di bawah 80 MiB, pemeriksaan daftar izin manifest, serta penandatanganan persisten dari GitHub Actions Secrets (`CN=tomasick`) |
+| Konsekuensi | Mesin lokal terhindar dari beban memori Gradle sambil memastikan setiap artefak APK rilis terverifikasi otomatis |
 
-## ADR-12 — Cuaca opsional: Open-Meteo + `http` + `geolocator` + Geocoding manual
+## `ADR12`: Kartu Cuaca Opsional (`OpenMeteo` + `http` + `geolocator`)
 
-| | |
-|---|---|
-| Konteks | FR-31, NFR-01, NFR-02: konteks cuaca saat online tanpa backend dan tanpa memblokir penggunaan offline |
-| Opsi | Open-Meteo (tanpa API key) dengan `http` vs `dio`; lokasi otomatis saja vs manual saja vs keduanya |
-| Keputusan | **Open-Meteo Forecast & Geocoding API** lewat `http` (lebih ringan dari `dio`), cache 2 jam di `shared_preferences`, timeout 4 detik dalam `try/catch`. Lokasi mendukung **keduanya secara setara**: deteksi otomatis kasar (`geolocator` + `ACCESS_COARSE_LOCATION` diminta saat user memilih) dan pencarian kota manual via Geocoding Open-Meteo, bebas diganti kapan saja. Hanya dipakai non-komersial dengan atribusi `"Weather data by Open-Meteo.com"` |
-| Konsekuensi | Menambah izin `INTERNET` dan `ACCESS_COARSE_LOCATION` (opsional saat dipakai); offline tanpa cache langsung menyembunyikan kartu cuaca |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Konteks | Menyediakan informasi risiko kelembapan dan hujan saat online tanpa mengganggu penggunaan utama secara offline |
+| Keputusan | Memakai API prakiraan dan pencarian kota `OpenMeteo` melalui paket `http` dengan batas waktu 4 detik, cache 2 jam di `shared_preferences`, dukungan lokasi otomatis kasar (`ACCESS_COARSE_LOCATION`) dan pencarian kota manual secara setara, serta atribusi `Weather data by Open-Meteo.com` |
+| Konsekuensi | Saat perangkat offline tanpa cache yang valid, kartu cuaca otomatis disembunyikan tanpa memunculkan error |
 
-## ADR-13 — Grafik Dashboard: `fl_chart`
+## `ADR13`: Visualisasi Grafik Dashboard via `fl_chart`
 
-| | |
-|---|---|
-| Konteks | FR-25, FR-27: donut ringkasan kesehatan & bar chart tren 7 hari di Beranda |
-| Keputusan | Memakai **`fl_chart`** dengan `Semantics` ringkasan teks untuk aksesibilitas TalkBack |
-| Konsekuensi | Konsisten dengan token warna `DESIGN.md`; widget tetap dibungkus sehingga mudah diganti bila perlu |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Keputusan | Memakai pustaka `fl_chart` untuk grafik donat proporsi kesehatan dan grafik batang tren 7 hari yang dibungkus label aksesibilitas `Semantics` |
+| Konsekuensi | Konsisten dengan token warna `Charcoal`, `Sand`, dan `Hot Pink` serta ramah pembaca layar TalkBack |
 
-## ADR-14 — Pengingat tindak lanjut: `flutter_local_notifications` mode inexact
+## `ADR14`: Pengingat Lokal dengan Mode Inexact
 
-| | |
-|---|---|
-| Konteks | FR-30, NFR-02: ingatkan pengguna scan ulang dalam 1/3/7 hari tanpa server |
-| Keputusan | **`flutter_local_notifications`** + `timezone` + `flutter_timezone` dengan `AndroidScheduleMode.inexactAllowWhileIdle`, izin `POST_NOTIFICATIONS` (diminta saat user menjadwalkan) dan `RECEIVE_BOOT_COMPLETED` untuk bertahan setelah reboot |
-| Konsekuensi | Tidak membutuhkan izin sensitif `SCHEDULE_EXACT_ALARM`; memerlukan core library desugaring di `android/app/build.gradle.kts` |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Keputusan | Memakai `flutter_local_notifications`, `timezone`, dan `flutter_timezone` dengan mode `AndroidScheduleMode.inexactAllowWhileIdle`, izin opsional `POST_NOTIFICATIONS`, dan `RECEIVE_BOOT_COMPLETED` |
+| Konsekuensi | Menghindari izin sensitif alarm presisi tinggi sambil tetap menjaga pengingat bertahan sesudah ponsel dinyalakan ulang |
 
-## ADR-15 — Severity scan diturunkan saat runtime dari `diseases.json`
+## `ADR15`: Penurunan Nilai Keparahan Secara Runtime
 
-| | |
-|---|---|
-| Konteks | Dashboard membutuhkan filter dan badge severity (`sehat`, `sedang`, `tinggi`, `uncertain`) tanpa menduplikasi kebenaran data |
-| Keputusan | `severity` **tidak disimpan** sebagai kolom di `scans`; nilainya diturunkan saat runtime dari `primaryClassId` via `DiseaseRepository` + `ConfidenceTier` (`uncertain` dipetakan ke "perlu dicek", tidak memicu Perlu perhatian) |
-| Konsekuensi | Perubahan pemetaan severity di `diseases.json` langsung berlaku ke seluruh riwayat lama tanpa migrasi DB |
+| Aspek | Keterangan |
+| :--- | :--- |
+| Keputusan | Tingkat keparahan (`sehat`, `sedang`, `tinggi`) tidak disimpan di kolom tabel `scans`, melainkan diturunkan saat runtime dari `primaryClassId` melalui `DiseaseRepository` |
+| Konsekuensi | Pembaruan tingkat keparahan di `diseases.json` otomatis berlaku untuk seluruh riwayat terdahulu tanpa perlu migrasi database |
 
-## Dependency utama
+## Daftar Dependensi Utama (`pubspec.yaml`)
 
-Versi dikunci di `pubspec.lock` (aturan: jangan menebak versi; paket M6 ditambahkan bertahap per task T6.1–T6.10).
-
-| Package | Fungsi | Versi |
-|---|---|---|
-| Flutter SDK (stable) | Framework | `3.50.1` (Dart `3.14.0`) |
-| `material_ui` | Material widgets (bawaan template Flutter 3.50.1; menggantikan `flutter/material.dart` yang deprecated) | `1.12.0` (`^1.1.0`) |
-| `ultralytics_yolo` | Kamera + inference | `0.8.1` (`^0.8.1`) |
-| `flutter_riverpod` | State | `3.5.0` (`^3.5.0`) |
-| `go_router` | Navigasi | `18.1.5` (`^18.1.5`) |
-| `drift`, `drift_flutter`, `drift_dev`, `build_runner` | DB | `drift` `2.35.4` (`^2.35.4`), `drift_flutter` `0.3.1` (`^0.3.1`), `drift_dev` `2.35.3` (`^2.35.3`), `build_runner` `2.17.1` (`^2.17.1`) |
-| `path_provider` | Direktori app | `2.1.6` (`^2.1.6`) |
-| `image` | Kompres & thumbnail | `4.13.1` (`^4.13.1`) |
-| `image_picker` | Galeri | `1.2.4` (`^1.2.4`) |
-| `shared_preferences` | Flag onboarding | `2.5.6` (`^2.5.6`) |
-| `permission_handler` | Izin kamera & buka pengaturan | `13.0.2` (`^13.0.2`) |
-| `archive` | Buat ZIP | `4.7.1` (`^4.7.1`) |
-| `share_plus` | Share sheet | `13.3.1` (`^13.3.1`) |
-| `uuid` | Nama file | `4.6.0` (`^4.6.0`) |
-| `logging` | Log | `1.3.0` (`^1.3.0`) |
-| `flutter_localizations`, `intl` | l10n | SDK + `intl` `0.20.3` |
-| `flutter_lints` / `very_good_analysis` | Lint | `flutter_lints` `6.0.0` (`^6.0.0`) |
-| `mocktail` | Mock di test | `1.0.5` (`^1.0.5`) |
-| `flutter_launcher_icons` (dev, M6 T6.1) | Generate ikon adaptive + monochrome Android | `0.14.4` (`^0.14.4`) |
-| `fl_chart` (M6 T6.5) | Donut & bar chart Beranda | `1.3.2` (`^1.3.2`) |
-| `flutter_local_notifications`, `timezone`, `flutter_timezone` (M6 T6.9) | Pengingat scan ulang lokal | `23.0.4` (`^23.0.4`), `0.11.2` (`^0.11.2`), `5.1.1` (`^5.1.1`) |
-| `http`, `geolocator` (M6 T6.10) | Open-Meteo & lokasi kasar opsional | `1.6.0` (`^1.6.0`), `14.0.1` (`^14.0.1`) |
-
-Menambah dependency di luar tabel ini perlu persetujuan.
+| Paket | Fungsi | Versi Terkunci |
+| :--- | :--- | :--- |
+| Flutter SDK (stable) | Framework aplikasi | `3.50.1` (Dart `3.14.0`) |
+| `material_ui` | Widget antarmuka Material 3 bawaan Flutter 3.50.1 | `^1.1.0` |
+| `ultralytics_yolo` | Kamera langsung dan inferensi LiteRT | `^0.8.1` |
+| `flutter_riverpod` | Manajemen state dan injeksi dependensi | `^3.5.0` |
+| `go_router` | Navigasi deklaratif berbasis shell 5 cabang | `^18.1.5` |
+| `drift`, `drift_flutter`, `drift_dev`, `build_runner` | Database SQLite lokal dan codegen | `drift` `^2.35.4`, `drift_flutter` `^0.3.1`, `drift_dev` `^2.35.3`, `build_runner` `^2.17.1` |
+| `path_provider` | Akses direktori dokumen privat aplikasi | `^2.1.6` |
+| `image`, `image_picker` | Kompresi JPEG dan pemilih foto galeri | `image` `^4.13.1`, `image_picker` `^1.2.4` |
+| `shared_preferences` | Penyimpanan preferensi onboarding dan cache cuaca | `^2.5.6` |
+| `permission_handler` | Pengelolaan izin kamera dan pintasan pengaturan | `^13.0.2` |
+| `archive`, `share_plus`, `uuid` | Pembuatan ZIP koreksi, share sheet, dan penamaan unik | `archive` `^4.7.1`, `share_plus` `^13.3.1`, `uuid` `^4.6.0` |
+| `logging`, `flutter_localizations`, `intl` | Pencatatan log lokal serta format tanggal dan l10n | `logging` `^1.3.0`, `intl` `0.20.3` |
+| `fl_chart` | Grafik donat dan batang pada Beranda | `^1.3.2` |
+| `flutter_local_notifications`, `timezone`, `flutter_timezone` | Penjadwalan pengingat pemeriksaan ulang | `23.0.4` (`^23.0.4`), `^0.11.2`, `^5.1.1` |
+| `http`, `geolocator` | Klien prakiraan `OpenMeteo` dan lokasi kasar opsional | `http` `^1.6.0`, `geolocator` `^14.0.1` |
+| `flutter_lints`, `mocktail`, `flutter_launcher_icons` | Analisis statis, mock pengujian, dan pembuat ikon aplikasi | `flutter_lints` `^6.0.0`, `mocktail` `^1.0.5`, `flutter_launcher_icons` `^0.14.4` |

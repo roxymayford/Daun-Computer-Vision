@@ -1,190 +1,184 @@
-# DISEASE-KNOWLEDGE: tomasick
+# Basis Pengetahuan Penyakit Daun Tomat: Tomasick
 
 | Header | Isi |
-|---|---|
-| Tujuan | Konten info penyakit per kelas (sumber untuk `assets/data/diseases.json`) |
-| Status | final |
-| Versi | 1.0 (2026-12-05) |
-| Dirujuk | `ML-INTEGRATION.md` §5 (label map), `DATA-MODEL.md` §4 (format JSON) |
+| :--- | :--- |
+| Tujuan | Konten referensi penyakit tiap kelas sebagai sumber berkas `assets/data/diseases.json` |
+| Status | Final |
+| Versi | 1.1 (9 Desember 2026) |
+| Dokumen Terkait | [Integrasi ML](ML-INTEGRATION.md) bagian 5 (peta label), [Model Data](DATA-MODEL.md) bagian 4 (skema JSON) |
 
-> **Catatan:** Konten dirangkum dari rujukan publik dan direview sendiri oleh pemilik proyek (non-pakar, kebutuhan tugas Citra Digital). Hasil deteksi bersifat alat bantu, bukan diagnosis pasti. Saran kimia hanya menyebut nama bahan aktif umum, tanpa merek dan dosis; selalu ikuti label kemasan dan anjuran penyuluh.
+> **Catatan:** Materi pada dokumen ini dirangkum dari rujukan pertanian publik dan ditinjau mandiri oleh penulis untuk keperluan tugas Citra Digital. Hasil aplikasi merupakan alat bantu pengenalan awal, bukan diagnosis pasti. Saran pengendalian kimia hanya mencantumkan nama bahan aktif umum tanpa merek atau takaran dosis; pengguna dianjurkan membaca label kemasan resmi serta berkonsultasi dengan penyuluh pertanian.
 
-## Sumber rujukan
+## Sumber Rujukan
 
 | ID | Sumber | URL |
-|---|---|---|
-| S-01 | University of Minnesota Extension: halaman penyakit tomat (early blight, septoria, late blight, bacterial spot, leaf mold) | https://extension.umn.edu/ (cari judul penyakit) |
-| S-02 | UC IPM: Tomato Pest Management Guidelines | https://ipm.ucanr.edu/agriculture/tomato/ |
-| S-03 | Cornell Vegetable MD Online: Disease Factsheets | https://www.vegetables.cornell.edu/pest-management/disease-factsheets/ |
-| S-04 | PlantVillage (Penn State): Tomato | https://plantvillage.psu.edu/topics/tomato/infos |
-| S-05 | Wisconsin Horticulture: Septoria Leaf Spot | https://hort.extension.wisc.edu/articles/septoria-leaf-spot/ |
-| S-06 | Balitsa / Kementan (pedoman PHT OPT tomat dan virus kuning keriting) dan UC IPM TYLCV | https://ipm.ucanr.edu/agriculture/tomato/ |
+| :--- | :--- | :--- |
+| `S01` | University of Minnesota Extension: penyakit daun tomat (`early blight`, `septoria`, `late blight`, `bacterial spot`, `leaf mold`) | `https://extension.umn.edu/` |
+| `S02` | UC IPM: Tomato Pest Management Guidelines | `https://ipm.ucanr.edu/agriculture/tomato/` |
+| `S03` | Cornell Vegetable MD Online: Disease Factsheets | `https://www.vegetables.cornell.edu/pest-management/disease-factsheets/` |
+| `S04` | PlantVillage (Penn State): Tomato Information | `https://plantvillage.psu.edu/topics/tomato/infos` |
+| `S05` | Wisconsin Horticulture: Septoria Leaf Spot | `https://hort.extension.wisc.edu/articles/septoria-leaf-spot/` |
+| `S06` | Balitsa / Kementan (pedoman PHT OPT tomat dan virus kuning keriting) beserta UC IPM TYLCV | `https://ipm.ucanr.edu/agriculture/tomato/` |
 
-## Teks umum (tampil di semua entri penyakit)
+## Catatan Umum pada Semua Entri
 
-- Hasil aplikasi adalah perkiraan, bukan diagnosis pasti.
-- Untuk serangan luas atau ragu, hubungi penyuluh pertanian setempat (BPP).
-
----
+* Hasil pemeriksaan aplikasi bersifat perkiraan awal, bukan diagnosis laboratorium pasti.
+* Apabila gejala menyebar luas atau meragukan, segera hubungi penyuluh pertanian setempat (BPP).
 
 ## 0. `bacterial_spot` (Bercak bakteri)
 
-| Bagian | Isi |
-|---|---|
+| Bagian | Penjelasan |
+| :--- | :--- |
 | Nama umum | Bacterial spot |
-| Penyebab | Bakteri *Xanthomonas* spp. Menyebar lewat percikan air hujan, alat, tangan, dan benih terinfeksi |
-| Keparahan | sedang sampai tinggi (cuaca hangat dan basah) |
-| Gejala | Bercak kecil (< 3 mm) cokelat kehitaman, sering dengan lingkaran kuning; pusat bercak bisa berlubang; daun menguning dan rontok |
-| Penanganan | Buang daun bergejala; jangan bekerja saat tanaman basah; bersihkan alat; semprotan berbahan aktif tembaga dapat membantu menekan penyebaran (konsultasikan ke penyuluh) |
-| Pencegahan | Benih/bibit sehat; rotasi tanaman 2 sampai 3 musim dengan non-Solanaceae; siram di pangkal (bukan dari atas); jarak tanam cukup |
-| Ke penyuluh bila | Bercak juga muncul di buah atau menyebar cepat ke banyak tanaman |
-| Sumber | S-01, S-02, S-03 |
-| Status | Direview pemilik proyek (non-pakar) |
+| Penyebab | Bakteri *Xanthomonas* spp. yang menyebar lewat percikan air hujan, alat pangkas, tangan pekerja, dan benih terinfeksi |
+| Keparahan | Sedang sampai tinggi terutama pada cuaca hangat dan basah |
+| Gejala | Bercak kecil (`< 3 mm`) berwarna cokelat kehitaman, sering dikelilingi lingkaran kuning; bagian tengah bercak dapat berlubang, lalu daun menguning dan rontok |
+| Penanganan | Pangkas dan buang daun bergejala; hindari bekerja saat tajuk tanaman basah; bersihkan alat pertanian; penyemprotan bahan aktif tembaga dapat membantu menekan penyebaran sesuai anjuran penyuluh |
+| Pencegahan | Gunakan benih atau bibit sehat; lakukan rotasi tanaman 2 sampai 3 musim dengan tanaman selain famili Solanaceae; siram di pangkal batang dan jaga jarak tanam |
+| Ke penyuluh bila | Bercak mulai muncul pada buah atau menyebar cepat ke banyak tanaman |
+| Sumber | `S01`, `S02`, `S03` |
+| Status | Ditinjau mandiri oleh pemilik proyek |
 
 ## 1. `early_blight` (Bercak kering)
 
-| Bagian | Isi |
-|---|---|
+| Bagian | Penjelasan |
+| :--- | :--- |
 | Nama umum | Early blight |
-| Penyebab | Jamur *Alternaria solani* / *A. tomatophila*; bertahan di sisa tanaman dan gulma |
-| Keparahan | sedang |
-| Gejala | Bercak cokelat kehitaman dengan lingkaran konsentris (seperti papan target) dikelilingi kuning; mulai dari daun tua di bagian bawah |
-| Penanganan | Pangkas dan musnahkan daun bawah yang terinfeksi; perbaiki sirkulasi udara; fungisida berbahan aktif seperti mankozeb, klorotalonil, atau tembaga sesuai anjuran |
-| Pencegahan | Mulsa untuk mencegah percikan tanah; siram di pangkal; rotasi tanaman; bersihkan sisa tanaman setelah panen; pemupukan seimbang |
-| Ke penyuluh bila | Bercak naik ke daun atas atau batang/buah ikut terserang |
-| Sumber | S-01, S-02, S-04 |
-| Status | Direview pemilik proyek (non-pakar) |
+| Penyebab | Jamur *Alternaria solani* atau *A. tomatophila* yang bertahan pada sisa tanaman sakit dan gulma |
+| Keparahan | Sedang |
+| Gejala | Bercak cokelat kehitaman berpola lingkaran konsentris seperti papan target dengan tepi menguning, umumnya berawal dari daun tua bagian bawah |
+| Penanganan | Pangkas dan musnahkan daun bawah yang terinfeksi; tingkatkan sirkulasi udara antar tanaman; gunakan fungisida berbahan aktif mankozeb, klorotalonil, atau tembaga sesuai aturan |
+| Pencegahan | Pasang mulsa untuk menahan percikan tanah; siram di area pangkal; terapkan rotasi tanaman, pembersihan sisa panen, dan pemupukan seimbang |
+| Ke penyuluh bila | Bercak merambat ke daun pucuk, batang, atau buah ikut terserang |
+| Sumber | `S01`, `S02`, `S04` |
+| Status | Ditinjau mandiri oleh pemilik proyek |
 
 ## 2. `healthy` (Sehat)
 
-| Bagian | Isi |
-|---|---|
+| Bagian | Penjelasan |
+| :--- | :--- |
 | Nama umum | Healthy |
-| Penyebab | Tidak ada |
-| Keparahan | tidak_ada |
-| Gejala | Daun hijau merata tanpa bercak, keriting, atau perubahan warna yang mencolok |
-| Penanganan | Tidak perlu tindakan |
-| Pencegahan | Pantau rutin terutama daun bawah; siram di pangkal; jaga jarak tanam; bersihkan gulma; periksa bagian bawah daun untuk hama |
-| Ke penyuluh bila | Tanaman tampak layu atau tumbuh tidak normal walau daun terlihat sehat |
-| Sumber | S-02, S-04 |
-| Status | Direview pemilik proyek (non-pakar) |
+| Penyebab | Tidak ada patogen atau hama terdeteksi |
+| Keparahan | `tidak_ada` |
+| Gejala | Daun berwarna hijau segar merata tanpa bercak, keriting abnormal, maupun perubahan warna mencolok |
+| Penanganan | Tidak diperlukan tindakan pengendalian penyakit |
+| Pencegahan | Lakukan pemantauan rutin terutama pada daun bawah; siram di pangkal; jaga jarak tanam; bersihkan gulma; periksa permukaan bawah daun terhadap hama |
+| Ke penyuluh bila | Tanaman tampak layu atau pertumbuhannya terhambat meski daun terlihat sehat |
+| Sumber | `S02`, `S04` |
+| Status | Ditinjau mandiri oleh pemilik proyek |
 
 ## 3. `late_blight` (Hawar daun)
 
-| Bagian | Isi |
-|---|---|
+| Bagian | Penjelasan |
+| :--- | :--- |
 | Nama umum | Late blight |
-| Penyebab | Oomycete *Phytophthora infestans*; sangat cepat menyebar saat cuaca sejuk dan lembap (dataran tinggi, musim hujan); juga menyerang kentang |
-| Keparahan | tinggi |
-| Gejala | Bercak basah tidak beraturan, cepat menjadi cokelat kehitaman; lapisan putih seperti kapas di bawah daun saat lembap; batang dan buah bisa membusuk |
-| Penanganan | Segera cabut dan musnahkan bagian/tanaman terinfeksi (jangan dijadikan kompos); fungisida protektan/sistemik (mis. mankozeb, klorotalonil, dimetomorf, simoksanil) sesuai anjuran |
-| Pencegahan | Hindari daun basah lama; jarak tanam lebar; jauhkan dari pertanaman kentang terinfeksi; gunakan varietas tahan bila tersedia |
-| Ke penyuluh bila | Segera begitu terdeteksi, karena dapat menghabisi satu lahan dalam hitungan hari |
-| Sumber | S-01, S-03, S-04 |
-| Status | Direview pemilik proyek (non-pakar). Kelas terlemah pada evaluasi (mAP50-95 test 0.618, hanya 4 instance uji) |
+| Penyebab | Oomycete *Phytophthora infestans* yang menyebar sangat cepat saat cuaca sejuk dan lembap, serta dapat menyerang tanaman kentang |
+| Keparahan | Tinggi |
+| Gejala | Bercak basah tidak beraturan yang cepat menghitam atau kecokelatan; sering tampak lapisan putih mirip kapas di sisi bawah daun saat lembap; batang dan buah mudah membusuk |
+| Penanganan | Segera cabut dan musnahkan bagian atau tanaman terinfeksi jauh dari lahan (jangan dijadikan kompos); aplikasikan fungisida protektan atau sistemik seperti mankozeb, klorotalonil, dimetomorf, atau simoksanil sesuai anjuran |
+| Pencegahan | Hindari daun basah terlalu lama; beri jarak tanam lebih renggang; jauhkan dari lahan kentang bergejala; tanam varietas tahan bila tersedia |
+| Ke penyuluh bila | Segera begitu terindikasi karena penyakit ini dapat merusak satu pertanaman dalam hitungan hari |
+| Sumber | `S01`, `S03`, `S04` |
+| Status | Ditinjau mandiri oleh pemilik proyek (`E4` `best.tflite` mencapai `AP50 = 0.9518` pada 65 instance uji `merged_test`) |
 
 ## 4. `leaf_mold` (Kapang daun)
 
-| Bagian | Isi |
-|---|---|
+| Bagian | Penjelasan |
+| :--- | :--- |
 | Nama umum | Leaf mold |
-| Penyebab | Jamur *Passalora fulva* (sin. *Fulvia fulva*); kelembapan sangat tinggi (> 85%), umum di greenhouse/rumah lindung |
-| Keparahan | sedang |
-| Gejala | Bercak kuning pucat di permukaan atas daun; di bawahnya lapisan beludru hijau zaitun hingga cokelat keunguan |
-| Penanganan | Kurangi kelembapan (ventilasi, kurangi penyiraman dari atas); buang daun terinfeksi; fungisida (mis. klorotalonil, tembaga) sesuai anjuran |
-| Pencegahan | Ventilasi baik; jarak tanam; pangkas daun bawah; varietas tahan |
-| Ke penyuluh bila | Menyebar luas di rumah lindung |
-| Sumber | S-01, S-02 |
-| Status | Direview pemilik proyek (non-pakar) |
+| Penyebab | Jamur *Passalora fulva* (sinonim *Fulvia fulva*) yang berkembang pesat pada kelembapan di atas 85%, terutama di rumah kaca atau naungan |
+| Keparahan | Sedang |
+| Gejala | Bercak kuning pucat pada permukaan atas daun disertai lapisan beludru berwarna hijau zaitun hingga cokelat keunguan pada permukaan bawah |
+| Penanganan | Turunkan kelembapan dengan memperbaiki ventilasi dan menghindari siraman dari atas daun; buang daun sakit; gunakan fungisida berbahan aktif klorotalonil atau tembaga bila perlu |
+| Pencegahan | Pastikan sirkulasi udara lancar; atur jarak tanam; pangkas daun tua bagian bawah; pilih varietas yang tahan |
+| Ke penyuluh bila | Infeksi menyebar cepat di dalam rumah lindung atau greenhouse |
+| Sumber | `S01`, `S02` |
+| Status | Ditinjau mandiri oleh pemilik proyek |
 
 ## 5. `mosaic_virus` (Virus mosaik)
 
-| Bagian | Isi |
-|---|---|
+| Bagian | Penjelasan |
+| :--- | :--- |
 | Nama umum | Tomato mosaic virus (ToMV) / Tobacco mosaic virus (TMV) |
-| Penyebab | Virus; menular sangat mudah lewat tangan, alat, sisa tanaman, dan benih |
-| Keparahan | sedang sampai tinggi |
-| Gejala | Pola belang hijau muda dan tua (mosaik) pada daun; daun berkerut atau menyempit; pertumbuhan terhambat |
-| Penanganan | Tidak ada obat untuk tanaman terinfeksi. Cabut dan musnahkan tanaman bergejala; cuci tangan dan disinfeksi alat setelah menyentuhnya |
-| Pencegahan | Benih/bibit sehat; varietas tahan; jangan merokok/memegang tembakau saat bekerja di tanaman; sanitasi alat |
-| Ke penyuluh bila | Banyak tanaman bergejala atau ragu membedakan dengan virus lain |
-| Sumber | S-02, S-03, S-04 |
-| Status | Direview pemilik proyek (non-pakar) |
+| Penyebab | Virus tanaman yang sangat mudah menular lewat kontak tangan, alat pangkas, sisa tanaman, dan benih |
+| Keparahan | Sedang sampai tinggi |
+| Gejala | Pola belang hijau muda dan hijau tua menyerupai mosaik; helai daun berkerut atau menyempit; pertumbuhan tanaman menjadi kerdil |
+| Penanganan | Belum ada obat kimia untuk menyembuhkan tanaman terinfeksi virus; cabut dan musnahkan tanaman sakit serta cuci tangan dan sterilkan alat kerja setelah menyentuhnya |
+| Pencegahan | Pilih benih bebas virus serta varietas tahan; jaga kebersihan alat kebun; hindari menyentuh produk tembakau sebelum merawat tanaman tomat |
+| Ke penyuluh bila | Gejala muncul pada banyak tanaman atau sulit dibedakan dari serangan virus lain |
+| Sumber | `S02`, `S03`, `S04` |
+| Status | Ditinjau mandiri oleh pemilik proyek |
 
 ## 6. `septoria_spot` (Bercak septoria)
 
-| Bagian | Isi |
-|---|---|
+| Bagian | Penjelasan |
+| :--- | :--- |
 | Nama umum | Septoria leaf spot |
-| Penyebab | Jamur *Septoria lycopersici*; menyebar lewat percikan air dari tanah ke daun bawah |
-| Keparahan | sedang |
-| Gejala | Banyak bercak kecil bulat dengan tepi gelap dan pusat abu atau cokelat muda, kadang ada titik hitam kecil di tengah; mulai dari daun bawah, daun menguning lalu rontok |
-| Penanganan | Buang daun bawah yang terinfeksi; fungisida (mis. klorotalonil, mankozeb, tembaga) sesuai anjuran |
-| Pencegahan | Mulsa; siram di pangkal; rotasi tanaman; bersihkan gulma Solanaceae; ajir/turus agar daun tidak menyentuh tanah |
-| Ke penyuluh bila | Daun rontok banyak sampai buah terpapar matahari langsung |
-| Sumber | S-01, S-05 |
-| Status | Direview pemilik proyek (non-pakar) |
+| Penyebab | Jamur *Septoria lycopersici* yang terbawa percikan air tanah ke daun bagian bawah |
+| Keparahan | Sedang |
+| Gejala | Banyak bercak kecil membulat bertepi gelap dengan pusat abu abu atau cokelat muda dan kadang berbintik hitam kecil di tengah; daun bawah menguning lalu rontok |
+| Penanganan | Buang daun bawah yang bergejala; aplikasikan fungisida berbahan aktif klorotalonil, mankozeb, atau tembaga sesuai anjuran |
+| Pencegahan | Gunakan mulsa penutup tanah; siram di pangkal; pasang ajir agar daun tidak menyentuh tanah; rotasi tanaman dan bersihkan gulma famili Solanaceae |
+| Ke penyuluh bila | Daun banyak rontok hingga buah terbuka terhadap paparan sinar matahari langsung |
+| Sumber | `S01`, `S05` |
+| Status | Ditinjau mandiri oleh pemilik proyek |
 
-## 7. `spotted_spider_mites` (Tungau laba-laba)
+## 7. `spotted_spider_mites` (Tungau laba laba)
 
-| Bagian | Isi |
-|---|---|
-| Nama umum | Two-spotted spider mite (*Tetranychus urticae*) |
-| Penyebab | Hama tungau (bukan penyakit); berkembang cepat saat cuaca panas dan kering |
-| Keparahan | sedang sampai tinggi |
-| Gejala | Bintik-bintik kuning/putih halus pada daun; daun tampak kusam keperakan lalu mengering; jaring halus di bawah daun |
-| Penanganan | Semprot air ke bawah daun untuk mengurangi populasi; buang daun parah; akarisida (mis. abamektin) atau sabun insektisida/minyak hortikultura sesuai anjuran; rotasi bahan aktif |
-| Pencegahan | Pantau bawah daun saat kemarau; hindari tanaman kekurangan air; lestarikan musuh alami (tungau predator); kurangi insektisida spektrum luas |
-| Ke penyuluh bila | Populasi tetap tinggi setelah pengendalian |
-| Sumber | S-02, S-04 |
-| Status | Direview pemilik proyek (non-pakar) |
+| Bagian | Penjelasan |
+| :--- | :--- |
+| Nama umum | Two spotted spider mite (*Tetranychus urticae*) |
+| Penyebab | Hama tungau mikroskopis (bukan jamur atau bakteri) yang berkembang pesat saat cuaca panas dan kering |
+| Keparahan | Sedang sampai tinggi |
+| Gejala | Bintik halus berwarna kuning atau keputihan pada daun yang membuat permukaan tampak kusam keperakan lalu mengering, disertai jaring halus di sisi bawah daun |
+| Penanganan | Semprotkan air bertekanan lembut ke sisi bawah daun untuk menekan populasi; buang daun bergejala berat; gunakan akarisida seperti abamektin atau minyak hortikultura dengan rotasi bahan aktif |
+| Pencegahan | Pantau bagian bawah daun saat musim kemarau; cegah tanaman mengalami cekaman kekeringan; lindungi musuh alami dan batasi pemakaian insektisida spektrum luas |
+| Ke penyuluh bila | Populasi tungau tetap tinggi meski pengendalian sudah dilakukan |
+| Sumber | `S02`, `S04` |
+| Status | Ditinjau mandiri oleh pemilik proyek |
 
 ## 8. `target_spot` (Bercak target)
 
-| Bagian | Isi |
-|---|---|
+| Bagian | Penjelasan |
+| :--- | :--- |
 | Nama umum | Target spot |
-| Penyebab | Jamur *Corynespora cassiicola*; cuaca hangat dan lembap |
-| Keparahan | sedang |
-| Gejala | Bercak cokelat dengan lingkaran konsentris dan pusat lebih terang, mirip early blight; bisa juga di batang dan buah |
-| Penanganan | Buang daun terinfeksi; perbaiki sirkulasi udara; fungisida (mis. klorotalonil, mankozeb) sesuai anjuran |
-| Pencegahan | Jarak tanam; pangkas daun bawah; siram di pangkal; rotasi; bersihkan sisa tanaman |
-| Ke penyuluh bila | Sulit membedakan dengan early blight atau serangan meluas |
-| Sumber | S-02, S-04 |
-| Status | Direview pemilik proyek (non-pakar) |
+| Penyebab | Jamur *Corynespora cassiicola* yang tumbuh optimal di lingkungan hangat dan lembap |
+| Keparahan | Sedang |
+| Gejala | Bercak cokelat dengan lingkaran konsentris dan pusat yang tampak lebih terang menyerupai early blight; lesi juga dapat muncul di batang dan buah |
+| Penanganan | Pangkas daun terinfeksi; perbaiki aliran udara antar baris tanaman; gunakan fungisida berbahan aktif klorotalonil atau mankozeb sesuai anjuran |
+| Pencegahan | Atur jarak tanam dan pemangkasan daun bawah; siram di pangkal; lakukan rotasi lahan dan pembersihan sisa tanaman |
+| Ke penyuluh bila | Sulit dibedakan dari early blight atau serangan meluas ke buah |
+| Sumber | `S02`, `S04` |
+| Status | Ditinjau mandiri oleh pemilik proyek |
 
 ## 9. `yellow_leaf_curl` (Keriting daun kuning / TYLCV)
 
-| Bagian | Isi |
-|---|---|
+| Bagian | Penjelasan |
+| :--- | :--- |
 | Nama umum | Tomato yellow leaf curl virus (TYLCV, *Begomovirus*) |
-| Penyebab | Virus yang ditularkan kutu kebul (*Bemisia tabaci*); tidak menular lewat sentuhan |
-| Keparahan | tinggi |
-| Gejala | Daun muda menguning di tepi, mengeriting dan menggulung ke atas, mengecil; tanaman kerdil; bunga rontok dan buah sedikit |
-| Penanganan | Tidak ada obat. Cabut dan musnahkan tanaman bergejala sejak dini; kendalikan kutu kebul (perangkap kuning, insektisida selektif/nabati sesuai anjuran) |
-| Pencegahan | Varietas tahan; persemaian dalam kasa anti-serangga; mulsa plastik perak; sanitasi gulma inang; tanaman penghalang (mis. jagung) di tepi lahan; rotasi dengan non-Solanaceae |
-| Ke penyuluh bila | Banyak tanaman bergejala atau populasi kutu kebul tinggi |
-| Sumber | S-02, S-06 |
-| Status | Direview pemilik proyek (non-pakar) |
+| Penyebab | Virus yang ditularkan oleh serangga vektor kutu kebul (*Bemisia tabaci*), tidak menular lewat sentuhan langsung |
+| Keparahan | Tinggi |
+| Gejala | Tepi daun muda menguning, menggulung ke atas dan berkerut, ukuran daun mengecil, pertumbuhan tanaman kerdil, serta bunga mudah rontok |
+| Penanganan | Belum ada obat kuratif; cabut dan musnahkan tanaman terinfeksi sejak dini serta kendalikan kutu kebul dengan perangkap likat kuning atau insektisida selektif sesuai anjuran |
+| Pencegahan | Gunakan bibit tahan virus; semai di dalam rumah kasa pelindung serangga; pasang mulsa plastik perak; bersihkan gulma inang dan tanam tanaman penghalang di tepi kebun |
+| Ke penyuluh bila | Banyak tanaman mulai menunjukkan gejala atau populasi kutu kebul meningkat tajam |
+| Sumber | `S02`, `S06` |
+| Status | Ditinjau mandiri oleh pemilik proyek |
 
----
+## Ambang Risiko Cuaca (Memerlukan Validasi Agronomi)
 
-## Ambang risiko cuaca (perlu validasi agronomi)
+> **Status:** Memerlukan tinjauan agronomi lanjutan pada tugas `T7.6`. Fitur cuaca hanya bersifat **Perkiraan** berdasarkan prakiraan 3 hari `OpenMeteo` sebagai pengingat kewaspadaan dini, bukan model epidemiologi pasti.
 
-> **Status: perlu validasi agronomi (dicek ulang di `T7.6`).** Fitur ini bersifat **Perkiraan** berbasis prakiraan 3 hari (Open-Meteo) untuk meningkatkan kewaspadaan, bukan model epidemiologi atau prediksi serangan pasti.
+| Tingkat Risiko | Aturan Heuristik (Prakiraan 3 Hari) | Penyakit Terkait | Konstanta (`WeatherThresholds`) |
+| :--- | :--- | :--- | :--- |
+| **Tinggi** | Kelembapan relatif rata rata harian `RH > 85%` **dan** hari hujan (`>= 1.0 mm/hari`) minimal `2` hari berurutan | `late_blight`, `septoria_spot`, `early_blight` | `highHumidity = 85`, `highRainStreakDays = 2`, `rainDayMm = 1.0` |
+| **Sedang** | Kelembapan relatif rata rata harian `RH > 75%` **atau** terdapat hari hujan (`>= 1.0 mm/hari`) | `leaf_mold`, `bacterial_spot` | `mediumHumidity = 75`, `rainDayMm = 1.0` |
+| **Rendah** | Kondisi tidak memenuhi dua kategori di atas | Tidak ada | Tidak ada |
 
-| Tingkat risiko | Aturan heuristik (prakiraan 3 hari) | Penyakit terkait | Konstanta (`WeatherThresholds`) |
-|---|---|---|---|
-| **Tinggi** | Rata-rata harian kelembapan relatif `RH > 85%` **dan** hujan (`>= 1.0 mm/hari`) minimal `2` hari berturut-turut | `late_blight`, `septoria_spot`, `early_blight` | `highHumidity = 85`, `highRainStreakDays = 2`, `rainDayMm = 1.0` |
-| **Sedang** | Rata-rata harian `RH > 75%` **atau** ada hari hujan (`>= 1.0 mm/hari`) | `leaf_mold`, `bacterial_spot` | `mediumHumidity = 75`, `rainDayMm = 1.0` |
-| **Rendah** | Tidak memenuhi kondisi di atas | — | — |
+## Pertanyaan Terbuka & Status Keputusan
 
----
-
-## Open Questions
-
-| # | Pertanyaan | Status |
-|---|---|---|
-| 1 | Pakar yang memverifikasi (PRD OQ-8) | Terjawab: direview sendiri oleh pemilik proyek tanpa pakar eksternal (kebutuhan tugas Citra Digital) |
-| 2 | URL resmi Balitsa/BSIP untuk S-06 | Terjawab: S-06 dipasangkan dengan rujukan pedoman PHT Balitsa/Kementan dan tautan UC IPM TYLCV |
-| 3 | Nama Indonesia final per kelas (mis. "bercak kering" vs "hawar awal") | Terjawab: nama Indonesia dikunci sesuai `ML-INTEGRATION.md` §5 |
+| Nomor | Pertanyaan | Status Keputusan |
+| :--- | :--- | :--- |
+| 1 | Pihak pemverifikasi konten penyakit (`PRD` nomor 8) | Terjawab: dirangkum mandiri oleh penulis dari sumber publik resmi tanpa pakar eksternal |
+| 2 | Rujukan `S06` untuk virus keriting kuning | Terjawab: dipadukan antara pedoman PHT Balitsa/Kementan dan tautan UC IPM TYLCV |
+| 3 | Penamaan Indonesia final tiap kelas | Terjawab: disamakan seluruhnya dengan peta label pada [Integrasi ML](ML-INTEGRATION.md) bagian 5 |

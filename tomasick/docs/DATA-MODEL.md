@@ -1,109 +1,107 @@
-# DATA-MODEL — tomasick
+# Model Data & Skema Penyimpanan: Tomasick
 
 | Header | Isi |
-|---|---|
-| Tujuan | Skema DB lokal, penyimpanan file, format JSON, migrasi |
-| Status | final |
-| Versi | 2.0 (2026-12-05) |
-| Dirujuk | `PRD.md`, `USER-FLOWS.md`, `ARCHITECTURE.md`, `ML-INTEGRATION.md` |
+| :--- | :--- |
+| Tujuan | Skema database SQLite lokal, kebijakan penyimpanan gambar, format JSON aset, dan migrasi skema |
+| Status | Final |
+| Versi | 2.1 (9 Desember 2026) |
+| Dokumen Terkait | [PRD](PRD.md), [Alur Pengguna](USER-FLOWS.md), [Arsitektur](ARCHITECTURE.md), [Integrasi ML](ML-INTEGRATION.md) |
 
-## 1. Database (SQLite via drift, file `tomasick.sqlite`)
+## 1. Database Lokal (SQLite via Drift, berkas `tomasick.sqlite`)
 
-### 1.1 `scans`
+### 1.1 Tabel `scans`
 
-| Kolom | Tipe | Null | Keterangan |
-|---|---|---|---|
-| `id` | INTEGER PK AUTOINCREMENT | tidak | |
-| `uuid` | TEXT UNIQUE | tidak | UUID v4, juga nama file foto |
-| `created_at` | INTEGER (epoch ms, UTC) | tidak | |
-| `source` | TEXT | tidak | `capture` \| `gallery` |
-| `image_path` | TEXT | tidak | Relatif terhadap app documents dir, mis. `scans/2026/12/<uuid>.jpg` |
-| `thumb_path` | TEXT | tidak | `thumbs/<uuid>.jpg` |
-| `image_bytes` | INTEGER | tidak | Ukuran foto + thumbnail (untuk total penyimpanan, FR-18) |
-| `tier` | TEXT | tidak | `confident` \| `uncertain` (notDetected tidak disimpan, FR-16) |
-| `primary_class_id` | TEXT | tidak | label, mis. `early_blight` |
-| `primary_score` | REAL | tidak | 0–1 |
-| `candidates_json` | TEXT | tidak | JSON array ≤ 2 `{class_id, score}` |
-| `model_version` | TEXT | tidak | dari `app_config.json` |
-| `is_corrected` | INTEGER (bool) | tidak | default 0; 1 bila ada feedback |
-| `handled_at` | INTEGER (epoch ms, UTC) | ya | **v2**, waktu user menandai scan `tinggi` sudah ditangani (`NULL` = belum) |
-| `location_id` | INTEGER FK → `locations.id` ON DELETE SET NULL | ya | **v2**, tag lokasi/bedeng opsional |
+| Kolom | Tipe | Boleh Null | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `id` | `INTEGER PK AUTOINCREMENT` | Tidak | Kunci utama internal |
+| `uuid` | `TEXT UNIQUE` | Tidak | Pengenal unik UUID v4 yang juga menjadi nama berkas foto |
+| `created_at` | `INTEGER` (epoch ms, UTC) | Tidak | Waktu pemindaian dibuat |
+| `source` | `TEXT` | Tidak | Nilai `capture` atau `gallery` |
+| `image_path` | `TEXT` | Tidak | Path relatif dari direktori dokumen aplikasi, misalnya `scans/2026/12/<uuid>.jpg` |
+| `thumb_path` | `TEXT` | Tidak | Path thumbnail, misalnya `thumbs/<uuid>.jpg` |
+| `image_bytes` | `INTEGER` | Tidak | Total ukuran foto dan thumbnail dalam byte (`FR18`) |
+| `tier` | `TEXT` | Tidak | Nilai `confident` atau `uncertain` (`notDetected` tidak disimpan sesuai `FR16`) |
+| `primary_class_id` | `TEXT` | Tidak | Label kelas utama, misalnya `early_blight` |
+| `primary_score` | `REAL` | Tidak | Skor keyakinan pada rentang `0` sampai `1` |
+| `candidates_json` | `TEXT` | Tidak | Array JSON maksimal 2 objek `{class_id, score}` |
+| `model_version` | `TEXT` | Tidak | Versi model dari `app_config.json` |
+| `is_corrected` | `INTEGER` (boolean) | Tidak | Nilai bawaan `0`, berubah menjadi `1` jika pengguna mengirim koreksi |
+| `handled_at` | `INTEGER` (epoch ms, UTC) | Ya | Kolom v2 untuk mencatat waktu penanganan scan berisiko tinggi (`NULL` berarti belum) |
+| `location_id` | `INTEGER FK` ke `locations.id` (`ON DELETE SET NULL`) | Ya | Kolom v2 untuk menandai bedeng atau lokasi kebun opsional |
 
-Index: `idx_scans_created_at (created_at DESC)`, `idx_scans_primary_class (primary_class_id)`, `idx_scans_location (location_id)`.
+Indeks tabel: `idx_scans_created_at (created_at DESC)`, `idx_scans_primary_class (primary_class_id)`, dan `idx_scans_location (location_id)`.
 
-> Catatan: `severity` tidak disimpan di SQLite; nilainya diturunkan saat runtime dari `primary_class_id` lewat `assets/data/diseases.json` agar tidak ada data ganda.
+> Catatan desain: nilai tingkat keparahan (`severity`) tidak diduplikasi di SQLite, melainkan diturunkan saat runtime dari `primary_class_id` melalui `assets/data/diseases.json`.
 
-### 1.2 `detections`
+### 1.2 Tabel `detections`
 
-| Kolom | Tipe | Null | Keterangan |
-|---|---|---|---|
-| `id` | INTEGER PK | tidak | |
-| `scan_id` | INTEGER FK → `scans.id` ON DELETE CASCADE | tidak | |
-| `class_id` | TEXT | tidak | |
-| `score` | REAL | tidak | |
-| `x1`,`y1`,`x2`,`y2` | REAL | tidak | Ternormalisasi 0–1 terhadap foto tersimpan |
+| Kolom | Tipe | Boleh Null | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `id` | `INTEGER PK` | Tidak | Kunci utama baris deteksi |
+| `scan_id` | `INTEGER FK` ke `scans.id` (`ON DELETE CASCADE`) | Tidak | Referensi ke entri pemindaian induk |
+| `class_id` | `TEXT` | Tidak | Label kelas yang terdeteksi |
+| `score` | `REAL` | Tidak | Skor keyakinan kotak deteksi |
+| `x1`, `y1`, `x2`, `y2` | `REAL` | Tidak | Koordinat kotak ternormalisasi pada rentang `0` sampai `1` relatif terhadap foto tersimpan |
 
-Index: `idx_detections_scan (scan_id)`.
+Indeks tabel: `idx_detections_scan (scan_id)`.
 
-### 1.3 `feedback`
+### 1.3 Tabel `feedback`
 
-| Kolom | Tipe | Null | Keterangan |
-|---|---|---|---|
-| `id` | INTEGER PK | tidak | |
-| `scan_id` | INTEGER FK → `scans.id` ON DELETE CASCADE, UNIQUE | tidak | Satu feedback per scan (edit = update) |
-| `created_at` | INTEGER (epoch ms) | tidak | |
-| `correct_label` | TEXT | tidak | salah satu 10 label \| `not_tomato` \| `unknown` |
-| `note` | TEXT | ya | maks. 500 karakter |
-| `exported_at` | INTEGER | ya | terakhir kali ikut ekspor |
+| Kolom | Tipe | Boleh Null | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `id` | `INTEGER PK` | Tidak | Kunci utama koreksi |
+| `scan_id` | `INTEGER FK` ke `scans.id` (`ON DELETE CASCADE`, `UNIQUE`) | Tidak | Maksimal satu catatan koreksi tiap pemindaian (pengubahan bersifat pembaruan baris) |
+| `created_at` | `INTEGER` (epoch ms) | Tidak | Waktu koreksi dicatat |
+| `correct_label` | `TEXT` | Tidak | Salah satu dari 10 label kanonik, `not_tomato`, atau `unknown` |
+| `note` | `TEXT` | Ya | Catatan tambahan pengguna maksimal 500 karakter |
+| `exported_at` | `INTEGER` | Ya | Waktu terakhir kali baris ikut diekspor |
 
-### 1.4 `locations` (v2)
+### 1.4 Tabel `locations` (Skema v2)
 
-| Kolom | Tipe | Null | Keterangan |
-|---|---|---|---|
-| `id` | INTEGER PK AUTOINCREMENT | tidak | |
-| `name` | TEXT UNIQUE | tidak | 1–40 karakter, mis. `Bedeng A`, `Pot 1` |
-| `created_at` | INTEGER (epoch ms, UTC) | tidak | |
+| Kolom | Tipe | Boleh Null | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `id` | `INTEGER PK AUTOINCREMENT` | Tidak | Kunci utama lokasi |
+| `name` | `TEXT UNIQUE` | Tidak | Nama lokasi `1` sampai `40` karakter, misalnya `Bedeng A` atau `Pot 1` |
+| `created_at` | `INTEGER` (epoch ms, UTC) | Tidak | Waktu pembuatan lokasi |
 
-### 1.5 `reminders` (v2)
+### 1.5 Tabel `reminders` (Skema v2)
 
-| Kolom | Tipe | Null | Keterangan |
-|---|---|---|---|
-| `id` | INTEGER PK AUTOINCREMENT | tidak | |
-| `scan_id` | INTEGER FK → `scans.id` ON DELETE CASCADE | tidak | Scan yang perlu di-scan ulang |
-| `fire_at` | INTEGER (epoch ms, UTC) | tidak | Jadwal notifikasi lokal |
-| `done` | INTEGER (bool) | tidak | default 0; 1 bila sudah lewat, dibatalkan, atau scan ditangani |
+| Kolom | Tipe | Boleh Null | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `id` | `INTEGER PK AUTOINCREMENT` | Tidak | Kunci utama jadwal pengingat |
+| `scan_id` | `INTEGER FK` ke `scans.id` (`ON DELETE CASCADE`) | Tidak | Referensi pemindaian yang dijadwalkan untuk diperiksa ulang |
+| `fire_at` | `INTEGER` (epoch ms, UTC) | Tidak | Jadwal notifikasi lokal |
+| `done` | `INTEGER` (boolean) | Tidak | Nilai bawaan `0`, berubah `1` bila sudah selesai, dibatalkan, atau scan sudah ditangani |
 
-Index: `idx_reminders_fire_at (fire_at)`.
+Indeks tabel: `idx_reminders_fire_at (fire_at)`.
 
-### 1.6 Preferensi (bukan DB)
+### 1.6 Preferensi Aplikasi (`shared_preferences`)
 
-Disimpan di `shared_preferences`:
-
-- `onboarding_done` (bool)
-- `weather_location_mode` (`"auto"` \| `"manual"`)
-- `weather_location_lat` (double), `weather_location_lon` (double) — dibulatkan 2 desimal (±1 km)
-- `weather_location_name` (String) — nama kota manual atau label lokasi
-- `weather_cache_payload` (String JSON), `weather_cache_fetched_at` (int epoch ms UTC)
+* `onboarding_done` (`bool`)
+* `weather_location_mode` (`"auto"` atau `"manual"`)
+* `weather_location_lat` (`double`) dan `weather_location_lon` (`double`) yang dibulatkan 2 desimal (`~1 km`)
+* `weather_location_name` (`String`) sebagai label kota pilihan atau lokasi saat ini
+* `weather_cache_payload` (`String` JSON) dan `weather_cache_fetched_at` (`int` epoch ms UTC)
 
 ### 1.7 Format `assets/data/tips.json`
 
-Daftar tips harian offline untuk section "Tips hari ini" (`FR-28`): array objek `{ "id", "category": "photo" | "care", "text" }`. Dipilih berdasarkan `dayOfYear` zona waktu lokal agar stabil seharian.
+Berisi daftar tips harian offline untuk bagian Tips hari ini (`FR28`) dalam bentuk array JSON berisi field `id`, `category` (`"photo"` atau `"care"`), dan `text`. Pemilihan tips memakai indeks `dayOfYear` zona waktu perangkat agar tetap konsisten sepanjang hari.
 
-## 2. Penyimpanan gambar
+## 2. Penyimpanan Berkas Gambar
 
-| Item | Aturan |
-|---|---|
-| Lokasi | `getApplicationDocumentsDirectory()/scans/` dan `/thumbs/` (internal, NFR-09) |
-| Foto | Sisi panjang ≤ 1280 px, JPEG kualitas 85, EXIF dibuang (orientasi sudah diterapkan) |
-| Thumbnail | Sisi panjang 256 px, JPEG 80 |
-| Nama file | UUID v4 |
-| Hapus | Hapus baris → hapus file foto + thumbnail (dalam satu operasi repository) |
-| Konsistensi | Saat start, file yatim (tanpa baris) dihapus |
+| Komponen | Aturan Penyimpanan |
+| :--- | :--- |
+| Direktori internal | `getApplicationDocumentsDirectory()/scans/` dan `/thumbs/` (privat aplikasi, sesuai `NFR09`) |
+| Foto utama | Sisi terpanjang maksimal `1280 px`, format JPEG kualitas `85`, metadata EXIF dihapus setelah orientasi diperbaiki |
+| Thumbnail | Sisi terpanjang `256 px`, format JPEG kualitas `80` |
+| Penamaan berkas | Memakai UUID v4 |
+| Penghapusan data | Menghapus baris di SQLite sekaligus menghapus berkas foto dan thumbnail dalam satu transaksi repository |
+| Pembersihan berkas yatim | Saat aplikasi dimulai, berkas tanpa pasangan baris di tabel `scans` otomatis dibersihkan |
 
-## 3. Retensi
+## 3. Retensi Data
 
-- Tanpa batas otomatis. Pengguna melihat total ukuran (jumlah `image_bytes`) dan bisa hapus satu/semua (FR-18).
-- Hapus semua = hapus semua baris `scans` (cascade) + kosongkan folder `scans/`, `thumbs/`, `exports/`.
+* Tidak ada penghapusan otomatis berdasarkan usia data. Pengguna dapat memantau total ukuran penyimpanan lokal (penjumlahan `image_bytes`) dan menghapus entri satuan maupun seluruh riwayat (`FR18`).
+* Hapus semua akan membersihkan seluruh baris `scans` (berantai ke `detections`, `feedback`, `reminders`) serta mengosongkan direktori `scans/`, `thumbs/`, dan `exports/`.
 
 ## 4. Format `assets/data/diseases.json`
 
@@ -130,21 +128,21 @@ Daftar tips harian offline untuk section "Tips hari ini" (`FR-28`): array objek 
 }
 ```
 
-| Field | Aturan |
-|---|---|
-| `class_id` | Wajib sama dengan `labels.txt` |
-| `severity` | `rendah` \| `sedang` \| `tinggi` \| `tidak_ada` (untuk `healthy`) |
-| `treatment` | Kimia hanya nama bahan aktif umum, tanpa merek/dosis |
-| `sources` | Minimal 1 |
-| `expert_verified` | `false` untuk versi tugas karena direview sendiri oleh penulis tanpa pakar agronomi |
+| Field | Aturan Validasi |
+| :--- | :--- |
+| `class_id` | Wajib identik urutan dan ejaannya dengan `labels.txt` |
+| `severity` | Salah satu dari `rendah`, `sedang`, `tinggi`, atau `tidak_ada` (khusus kelas `healthy`) |
+| `treatment` | Rekomendasi kimia hanya boleh mencantumkan nama bahan aktif umum tanpa merek atau dosis |
+| `sources` | Wajib memiliki minimal 1 sumber rujukan valid |
+| `expert_verified` | Bernilai `false` karena materi dirangkum mandiri oleh penulis dari rujukan publik |
 
-Isi konten: `DISEASE-KNOWLEDGE.md` (sumber), JSON adalah turunannya.
+Sumber materi tiap entri berasal dari [Basis Pengetahuan Penyakit](DISEASE-KNOWLEDGE.md).
 
-## 5. Format ekspor feedback (ZIP)
+## 5. Format Ekspor Koreksi (ZIP)
 
-Nama: `tomasick-feedback-<yyyyMMdd-HHmmss>.zip`, dibuat di `exports/` lalu dibagikan via share sheet.
+Berkas diberi nama `tomasick-feedback-<yyyyMMdd-HHmmss>.zip`, dibuat di direktori `exports/` pada background isolate lalu dibagikan via share sheet sistem Android.
 
-```
+```text
 feedback.json
 images/<uuid>.jpg
 ```
@@ -153,26 +151,26 @@ images/<uuid>.jpg
 {
   "format_version": 1,
   "exported_at": "2026-12-05T10:00:00+07:00",
-  "app_version": "1.0.0",
+  "app_version": "1.2.1",
   "items": [
     {
-      "scan_uuid": "…",
+      "scan_uuid": "...",
       "created_at": "2026-12-05T09:30:00+07:00",
       "image": "images/<uuid>.jpg",
-      "model_version": "yolo26n-E3_n_640-e2e-w8a32-2026-12-04",
+      "model_version": "yolo26n-E4_merged_640-e2e-w8a32-2026-12-05",
       "predicted": {"class_id": "early_blight", "score": 0.52, "tier": "uncertain"},
       "detections": [{"class_id": "early_blight", "score": 0.52, "box_xyxy_norm": [0.1, 0.2, 0.6, 0.8]}],
       "correct_label": "septoria_spot",
-      "note": "…"
+      "note": "..."
     }
   ]
 }
 ```
 
-Isi ZIP hanya scan yang punya feedback. Tidak ada data identitas/lokasi. `box_xyxy_norm` memudahkan konversi ke label YOLO untuk retrain.
+Bundel ZIP hanya mencakup entri yang sudah diberi koreksi tanpa menyertakan identitas pengguna maupun koordinat lokasi. Koordinat `box_xyxy_norm` disediakan agar mudah dikonversi kembali ke format anotasi YOLO saat pelatihan ulang model.
 
-## 6. Migrasi skema
+## 6. Migrasi Skema Database
 
-- drift `schemaVersion` dimulai dari 1 (`M4`) lalu naik ke **2** (`M6`: tabel `locations`, `reminders`, kolom `scans.handled_at` dan `scans.location_id`). Setiap perubahan → naikkan versi + `MigrationStrategy.onUpgrade` dengan `stepByStep`.
-- Simpan snapshot skema (`drift_dev schema dump`) di `drift_schemas/` (`drift_schema_v1.json`, `drift_schema_v2.json`) dan uji migrasi dengan `drift_dev schema generate` + `migration_test.dart` (`TC-33`).
-- `diseases.json` diberi `schema_version`; parser menolak versi yang tidak dikenal (gagal di test, bukan di runtime).
+* Versi skema Drift dimulai dari `1` lalu ditingkatkan menjadi **`2`** (penambahan tabel `locations`, tabel `reminders`, serta kolom `scans.handled_at` dan `scans.location_id`). Setiap perubahan struktur wajib menaikkan `schemaVersion` dan melengkapi `MigrationStrategy.onUpgrade` dengan `stepByStep`.
+* Snapshot skema disimpan pada `drift_schemas/` (`drift_schema_v1.json` dan `drift_schema_v2.json`) dan diverifikasi lewat pengujian migrasi otomatis (`TC33`).
+* `diseases.json` memiliki penanda `schema_version`; parser akan menolak versi yang tidak dikenal pada tahap pengujian unit.

@@ -1,5 +1,5 @@
 {
-  "id": "raihanshandiam/tomato-leaf-kd-lightweight-students",
+  "id": "raihanshandiam/tomato-leaf-kd-yolo26s-to-lightweight-students",
   "title": "Tomato Leaf KD YOLO26s to Lightweight Students",
   "code_file": "run_kd.py",
   "language": "python",
@@ -9,9 +9,7 @@
   "enable_tpu": false,
   "enable_internet": true,
   "keywords": [
-    "gpu",
-    "knowledge-distillation",
-    "computer-vision"
+    "gpu"
   ],
   "dataset_sources": [
     "yusufmurtaza01/tomato-leaf-disease",

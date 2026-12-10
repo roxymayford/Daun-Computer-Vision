@@ -13,6 +13,10 @@ import '../../../../core/errors/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../adaptive_models/data/adaptive_models_providers.dart';
+import '../../adaptive_models/domain/prototype_bank.dart';
+import '../../adaptive_models/presentation/adaptive_ui_kit.dart';
+import '../../adaptive_models/presentation/add_custom_class_sheet.dart';
 import '../../disease_info/domain/disease_info.dart';
 import '../../disease_info/presentation/disease_providers.dart';
 import '../../feedback/domain/feedback_entry.dart';
@@ -458,23 +462,76 @@ class _SuccessSheetBody extends ConsumerWidget {
         ? null
         : ref.watch(feedbackForScanProvider(savedId)).asData?.value;
     final bool isCorrected = existingFeedback != null;
+    final AdaptiveModelViewState? adaptiveState = ref
+        .watch(adaptiveModelControllerProvider)
+        .asData
+        ?.value;
+    final PrototypeBank? protoBank = ref
+        .watch(prototypeBankControllerProvider)
+        .asData
+        ?.value;
+    final bool supportsCustom =
+        adaptiveState?.activeModel.supportsCustomClasses ?? false;
+    final int customCount = protoBank?.entries.length ?? 0;
 
-    return switch (summary.tier) {
-      ConfidenceTier.confident => _buildConfident(
-        context,
-        ref,
-        summary,
-        savedScanId: savedId,
-        isCorrected: isCorrected,
-      ),
-      ConfidenceTier.uncertain => _buildUncertain(
-        context,
-        summary,
-        savedScanId: savedId,
-        isCorrected: isCorrected,
-      ),
-      ConfidenceTier.notDetected => _buildNotDetected(context),
-    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        switch (summary.tier) {
+          ConfidenceTier.confident => _buildConfident(
+            context,
+            ref,
+            summary,
+            savedScanId: savedId,
+            isCorrected: isCorrected,
+          ),
+          ConfidenceTier.uncertain => _buildUncertain(
+            context,
+            summary,
+            savedScanId: savedId,
+            isCorrected: isCorrected,
+          ),
+          ConfidenceTier.notDetected => _buildNotDetected(context),
+        },
+        if (!supportsCustom && customCount > 0) ...<Widget>[
+          const SizedBox(height: AppSpacing.md),
+          AdaptiveBannerCard(
+            icon: Icons.info_outline_rounded,
+            message: l10n.resultYoloCustomDisabledNote(customCount),
+          ),
+        ],
+        if (supportsCustom &&
+            summary.tier != ConfidenceTier.confident) ...<Widget>[
+          const SizedBox(height: AppSpacing.md),
+          AdaptiveSurfaceCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(l10n.resultUnknownPromptTitle, style: AppTextStyles.title),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.resultUnknownPromptBody,
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.sand.withAlpha(0xB8),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                OutlinedButton.icon(
+                  key: const Key('result-add-custom-class'),
+                  onPressed: () => showAddCustomClassSheet(context),
+                  icon: const Icon(
+                    Icons.add_photo_alternate_outlined,
+                    size: 18,
+                  ),
+                  label: Text(l10n.resultUnknownAddAction),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
   }
 
   Widget _buildConfident(

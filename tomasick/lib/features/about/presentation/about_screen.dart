@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/l10n/app_localizations.dart';
+import '../../../../app/router.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/config/app_config_provider.dart';
 import '../../../../core/config/app_version.dart';
@@ -10,6 +11,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_logo_mark.dart';
+import '../../adaptive_models/data/adaptive_models_providers.dart';
+import '../../adaptive_models/domain/model_descriptor.dart';
 import 'widgets/about_eda_hyperparams_section.dart';
 
 /// `SCR-11`: App version, creator details, model version, disclaimer, and dataset screen (`FR-24`, `TC-28`).
@@ -24,6 +27,11 @@ class AboutScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AsyncValue<AppConfig> configAsync = ref.watch(appConfigProvider);
+    final ModelDescriptor? activeModel = ref
+        .watch(adaptiveModelControllerProvider)
+        .asData
+        ?.value
+        .activeModel;
     final String modelVersion = configAsync.when(
       data: (AppConfig config) => config.modelVersion,
       loading: () => '...',
@@ -224,6 +232,18 @@ class AboutScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.cardGap),
+            _AdaptiveModelsEntryCard(
+              title: l10n.aboutAdaptiveModelsTitle,
+              subtitle: activeModel != null
+                  ? l10n.aboutActiveModelLabel(
+                      activeModel.name,
+                      activeModel.version,
+                    )
+                  : l10n.aboutAdaptiveModelsSubtitle,
+              actionLabel: l10n.modelSwitcherTitle,
+              onTap: () => context.push(AppRoutes.models),
+            ),
+            const SizedBox(height: AppSpacing.cardGap),
             const AboutEdaHyperparamsSection(),
           ],
         ),
@@ -363,6 +383,46 @@ class _BulletLine extends StatelessWidget {
         const SizedBox(width: AppSpacing.md),
         Expanded(child: Text(text, style: AppTextStyles.body)),
       ],
+    );
+  }
+}
+
+class _AdaptiveModelsEntryCard extends StatelessWidget {
+  const _AdaptiveModelsEntryCard({
+    required this.title,
+    required this.subtitle,
+    required this.actionLabel,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final String actionLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(title, style: AppTextStyles.title),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            subtitle,
+            style: AppTextStyles.body.copyWith(
+              color: AppColors.sand.withAlpha(0xB8),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton.icon(
+            key: const Key('about-adaptive-models-button'),
+            onPressed: onTap,
+            icon: const Icon(Icons.tune_rounded, size: 18),
+            label: Text(actionLabel),
+          ),
+        ],
+      ),
     );
   }
 }

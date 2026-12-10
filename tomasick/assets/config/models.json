@@ -1,0 +1,45 @@
+{
+  "models": [
+    {
+      "model_id": "yolo26n-e4",
+      "name": "YOLO26n (Bawaan Cepat)",
+      "version": "1.0.0",
+      "runtime": "litert",
+      "input_size": 640,
+      "supports_custom_classes": false,
+      "bundled_asset": "assets/models/best.tflite",
+      "installed": true,
+      "base_classes": [
+        "bacterial_spot",
+        "early_blight",
+        "healthy",
+        "late_blight",
+        "leaf_mold",
+        "mosaic_virus",
+        "septoria_spot",
+        "spotted_spider_mites",
+        "target_spot",
+        "yellow_leaf_curl"
+      ]
+    },
+    {
+      "model_id": "ghostnet100-e6",
+      "name": "GhostNet-1.0 Adaptif (KD)",
+      "version": "1.0.0",
+      "runtime": "litert",
+      "input_size": 640,
+      "supports_custom_classes": true,
+      "bundled_asset": null,
+      "installed": false,
+      "base_classes": [
+        "bacterial_spot",
+        "early_blight",
+        "healthy",
+        "late_blight",
+        "mosaic_virus",
+        "septoria_spot",
+        "yellow_leaf_curl"
+      ]
+    }
+  ]
+}

@@ -1227,4 +1227,201 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aboutHyperparamsExportHeading => 'Ekspor model';
+
+  @override
+  String get aboutAdaptiveModelsTitle => 'Model deteksi dan kelas tambahan';
+
+  @override
+  String get aboutAdaptiveModelsSubtitle =>
+      'Ganti model aktif, pasang paket baru, atau kelola kelas buatan sendiri.';
+
+  @override
+  String aboutActiveModelLabel(String name, String version) {
+    return 'Model aktif: $name (v$version)';
+  }
+
+  @override
+  String get modelSwitcherTitle => 'Pilih model deteksi';
+
+  @override
+  String get modelSwitcherBackSemantic => 'Kembali dari daftar model';
+
+  @override
+  String get modelSwitcherActiveBadge => 'Dipakai sekarang';
+
+  @override
+  String get modelSwitcherInstalledBadge => 'Siap offline';
+
+  @override
+  String get modelSwitcherNotInstalledBadge => 'Belum terpasang';
+
+  @override
+  String get modelSwitcherSupportsCustomBadge => 'Mendukung kelas baru';
+
+  @override
+  String get modelSwitcherYoloNotice =>
+      'YOLO26n tidak membawa kepala embedding, jadi saat model ini aktif hanya 10 kelas bawaan yang dipakai.';
+
+  @override
+  String modelSwitcherSwitchingBanner(String name) {
+    return 'Memuat $name di latar belakang. Kamera tetap memakai model sebelumnya sampai siap.';
+  }
+
+  @override
+  String get modelSwitcherUseButton => 'Pakai model ini';
+
+  @override
+  String get modelSwitcherImportZipButton => 'Muat paket .zip';
+
+  @override
+  String get modelSwitcherDownloadUrlButton => 'Unduh dari tautan';
+
+  @override
+  String get modelSwitcherOpenBankButton => 'Kelola kelas tambahan';
+
+  @override
+  String get modelSwitcherZipDialogTitle => 'Muat paket model .zip';
+
+  @override
+  String get modelSwitcherZipPathHint =>
+      '/storage/emulated/0/Download/student_model.zip';
+
+  @override
+  String get modelSwitcherUrlDialogTitle => 'Unduh paket model dari URL';
+
+  @override
+  String get modelSwitcherUrlHint => 'https://contoh.id/student_ghostnet.zip';
+
+  @override
+  String get modelSwitcherLoadSubmit => 'Validasi dan pasang';
+
+  @override
+  String get modelSwitcherPathEmptyError =>
+      'Isi jalur atau URL paket model terlebih dahulu.';
+
+  @override
+  String get modelSwitcherFileNotFoundError =>
+      'Berkas .zip tidak ditemukan di jalur tersebut.';
+
+  @override
+  String get modelSwitcherSuccessSnack =>
+      'Paket model terpasang setelah lulus cek checksum dan uji coba.';
+
+  @override
+  String get prototypeBankTitle => 'Kelas daun tambahan';
+
+  @override
+  String get prototypeBankBackSemantic => 'Kembali dari daftar kelas tambahan';
+
+  @override
+  String prototypeBankVersionLabel(String modelId, String version) {
+    return 'Versi bank: $modelId (v$version)';
+  }
+
+  @override
+  String get prototypeBankEmptyTitle => 'Belum ada kelas buatan sendiri';
+
+  @override
+  String get prototypeBankEmptyBody =>
+      'Tambahkan gejala daun baru lewat 3 sampai 10 foto contoh tanpa melatih ulang model.';
+
+  @override
+  String get prototypeBankAddButton => 'Tambah kelas baru';
+
+  @override
+  String prototypeBankSampleCount(int count) {
+    return '$count foto contoh';
+  }
+
+  @override
+  String get prototypeBankNeedsRecaptureBadge => 'Perlu foto ulang';
+
+  @override
+  String get prototypeBankRenameAction => 'Ganti nama';
+
+  @override
+  String get prototypeBankDeleteAction => 'Hapus';
+
+  @override
+  String get prototypeBankDeleteTitle => 'Hapus kelas tambahan?';
+
+  @override
+  String prototypeBankDeleteBody(String name) {
+    return 'Kelas \"$name\" akan dihapus dari perangkat tanpa mengubah kelas lain.';
+  }
+
+  @override
+  String get prototypeBankExportButton => 'Ekspor JSON';
+
+  @override
+  String get prototypeBankImportButton => 'Impor JSON';
+
+  @override
+  String get prototypeBankImportDialogTitle => 'Tempel JSON bank prototype';
+
+  @override
+  String get prototypeBankImportHint => 'Tempel teks JSON hasil ekspor di sini';
+
+  @override
+  String get prototypeBankRenameDialogTitle => 'Ubah nama kelas';
+
+  @override
+  String get addClassTitle => 'Tambah kelas baru';
+
+  @override
+  String get addClassNameLabel => 'Nama penyakit atau kondisi daun';
+
+  @override
+  String get addClassNameHint => 'Contoh: Bercak abu-abu';
+
+  @override
+  String get addClassNameError => 'Isi nama kelas dulu sebelum menyimpan.';
+
+  @override
+  String addClassPhotoRule(int count) {
+    return 'Pilih 3 sampai 10 foto daun tomat ($count/10 terpasang).';
+  }
+
+  @override
+  String get addClassPickCamera => 'Ambil foto';
+
+  @override
+  String get addClassPickGallery => 'Dari galeri';
+
+  @override
+  String get addClassCropAdjustTitle =>
+      'Sesuaikan kotak daun pada contoh terakhir';
+
+  @override
+  String get addClassCountError =>
+      'Tambahkan minimal 3 foto contoh supaya prototype stabil.';
+
+  @override
+  String get addClassSaveButton => 'Simpan kelas';
+
+  @override
+  String get addClassSavedSnack =>
+      'Kelas baru tersimpan tanpa mengubah kelas lain.';
+
+  @override
+  String get resultUnknownPromptTitle =>
+      'Gejala belum cocok dengan kelas bawaan';
+
+  @override
+  String get resultUnknownPromptBody =>
+      'Foto ini berada di luar ambang keyakinan. Simpan sebagai kelas daun tambahan?';
+
+  @override
+  String get resultUnknownAddAction => 'Tambah kelas baru';
+
+  @override
+  String resultYoloCustomDisabledNote(int count) {
+    return 'Kamu punya $count kelas tambahan, tapi saat memakai YOLO26n hanya 10 kelas bawaan yang aktif.';
+  }
+
+  @override
+  String get adaptiveCommonCancel => 'Batal';
+
+  @override
+  String get adaptiveCommonSave => 'Simpan';
 }

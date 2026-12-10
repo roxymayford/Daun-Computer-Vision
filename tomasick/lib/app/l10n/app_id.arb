@@ -665,5 +665,117 @@
   "aboutHyperparamsSectionTitle": "Hyperparameter",
   "aboutHyperparamsTrainingHeading": "Pelatihan",
   "aboutHyperparamsAugmentHeading": "Augmentasi",
-  "aboutHyperparamsExportHeading": "Ekspor model"
+  "aboutHyperparamsExportHeading": "Ekspor model",
+  "aboutAdaptiveModelsTitle": "Model deteksi dan kelas tambahan",
+  "aboutAdaptiveModelsSubtitle": "Ganti model aktif, pasang paket baru, atau kelola kelas buatan sendiri.",
+  "aboutActiveModelLabel": "Model aktif: {name} (v{version})",
+  "@aboutActiveModelLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "modelSwitcherTitle": "Pilih model deteksi",
+  "modelSwitcherBackSemantic": "Kembali dari daftar model",
+  "modelSwitcherActiveBadge": "Dipakai sekarang",
+  "modelSwitcherInstalledBadge": "Siap offline",
+  "modelSwitcherNotInstalledBadge": "Belum terpasang",
+  "modelSwitcherSupportsCustomBadge": "Mendukung kelas baru",
+  "modelSwitcherYoloNotice": "YOLO26n tidak membawa kepala embedding, jadi saat model ini aktif hanya 10 kelas bawaan yang dipakai.",
+  "modelSwitcherSwitchingBanner": "Memuat {name} di latar belakang. Kamera tetap memakai model sebelumnya sampai siap.",
+  "@modelSwitcherSwitchingBanner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelSwitcherUseButton": "Pakai model ini",
+  "modelSwitcherImportZipButton": "Muat paket .zip",
+  "modelSwitcherDownloadUrlButton": "Unduh dari tautan",
+  "modelSwitcherOpenBankButton": "Kelola kelas tambahan",
+  "modelSwitcherZipDialogTitle": "Muat paket model .zip",
+  "modelSwitcherZipPathHint": "/storage/emulated/0/Download/student_model.zip",
+  "modelSwitcherUrlDialogTitle": "Unduh paket model dari URL",
+  "modelSwitcherUrlHint": "https://contoh.id/student_ghostnet.zip",
+  "modelSwitcherLoadSubmit": "Validasi dan pasang",
+  "modelSwitcherPathEmptyError": "Isi jalur atau URL paket model terlebih dahulu.",
+  "modelSwitcherFileNotFoundError": "Berkas .zip tidak ditemukan di jalur tersebut.",
+  "modelSwitcherSuccessSnack": "Paket model terpasang setelah lulus cek checksum dan uji coba.",
+  "prototypeBankTitle": "Kelas daun tambahan",
+  "prototypeBankBackSemantic": "Kembali dari daftar kelas tambahan",
+  "prototypeBankVersionLabel": "Versi bank: {modelId} (v{version})",
+  "@prototypeBankVersionLabel": {
+    "placeholders": {
+      "modelId": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "prototypeBankEmptyTitle": "Belum ada kelas buatan sendiri",
+  "prototypeBankEmptyBody": "Tambahkan gejala daun baru lewat 3 sampai 10 foto contoh tanpa melatih ulang model.",
+  "prototypeBankAddButton": "Tambah kelas baru",
+  "prototypeBankSampleCount": "{count} foto contoh",
+  "@prototypeBankSampleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prototypeBankNeedsRecaptureBadge": "Perlu foto ulang",
+  "prototypeBankRenameAction": "Ganti nama",
+  "prototypeBankDeleteAction": "Hapus",
+  "prototypeBankDeleteTitle": "Hapus kelas tambahan?",
+  "prototypeBankDeleteBody": "Kelas \"{name}\" akan dihapus dari perangkat tanpa mengubah kelas lain.",
+  "@prototypeBankDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prototypeBankExportButton": "Ekspor JSON",
+  "prototypeBankImportButton": "Impor JSON",
+  "prototypeBankImportDialogTitle": "Tempel JSON bank prototype",
+  "prototypeBankImportHint": "Tempel teks JSON hasil ekspor di sini",
+  "prototypeBankRenameDialogTitle": "Ubah nama kelas",
+  "addClassTitle": "Tambah kelas baru",
+  "addClassNameLabel": "Nama penyakit atau kondisi daun",
+  "addClassNameHint": "Contoh: Bercak abu-abu",
+  "addClassNameError": "Isi nama kelas dulu sebelum menyimpan.",
+  "addClassPhotoRule": "Pilih 3 sampai 10 foto daun tomat ({count}/10 terpasang).",
+  "@addClassPhotoRule": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addClassPickCamera": "Ambil foto",
+  "addClassPickGallery": "Dari galeri",
+  "addClassCropAdjustTitle": "Sesuaikan kotak daun pada contoh terakhir",
+  "addClassCountError": "Tambahkan minimal 3 foto contoh supaya prototype stabil.",
+  "addClassSaveButton": "Simpan kelas",
+  "addClassSavedSnack": "Kelas baru tersimpan tanpa mengubah kelas lain.",
+  "resultUnknownPromptTitle": "Gejala belum cocok dengan kelas bawaan",
+  "resultUnknownPromptBody": "Foto ini berada di luar ambang keyakinan. Simpan sebagai kelas daun tambahan?",
+  "resultUnknownAddAction": "Tambah kelas baru",
+  "resultYoloCustomDisabledNote": "Kamu punya {count} kelas tambahan, tapi saat memakai YOLO26n hanya 10 kelas bawaan yang aktif.",
+  "@resultYoloCustomDisabledNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adaptiveCommonCancel": "Batal",
+  "adaptiveCommonSave": "Simpan"
 }

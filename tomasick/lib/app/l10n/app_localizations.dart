@@ -2254,6 +2254,348 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ekspor model'**
   String get aboutHyperparamsExportHeading;
+
+  /// No description provided for @aboutAdaptiveModelsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Model deteksi dan kelas tambahan'**
+  String get aboutAdaptiveModelsTitle;
+
+  /// No description provided for @aboutAdaptiveModelsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti model aktif, pasang paket baru, atau kelola kelas buatan sendiri.'**
+  String get aboutAdaptiveModelsSubtitle;
+
+  /// No description provided for @aboutActiveModelLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Model aktif: {name} (v{version})'**
+  String aboutActiveModelLabel(String name, String version);
+
+  /// No description provided for @modelSwitcherTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih model deteksi'**
+  String get modelSwitcherTitle;
+
+  /// No description provided for @modelSwitcherBackSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali dari daftar model'**
+  String get modelSwitcherBackSemantic;
+
+  /// No description provided for @modelSwitcherActiveBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Dipakai sekarang'**
+  String get modelSwitcherActiveBadge;
+
+  /// No description provided for @modelSwitcherInstalledBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Siap offline'**
+  String get modelSwitcherInstalledBadge;
+
+  /// No description provided for @modelSwitcherNotInstalledBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum terpasang'**
+  String get modelSwitcherNotInstalledBadge;
+
+  /// No description provided for @modelSwitcherSupportsCustomBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Mendukung kelas baru'**
+  String get modelSwitcherSupportsCustomBadge;
+
+  /// No description provided for @modelSwitcherYoloNotice.
+  ///
+  /// In id, this message translates to:
+  /// **'YOLO26n tidak membawa kepala embedding, jadi saat model ini aktif hanya 10 kelas bawaan yang dipakai.'**
+  String get modelSwitcherYoloNotice;
+
+  /// No description provided for @modelSwitcherSwitchingBanner.
+  ///
+  /// In id, this message translates to:
+  /// **'Memuat {name} di latar belakang. Kamera tetap memakai model sebelumnya sampai siap.'**
+  String modelSwitcherSwitchingBanner(String name);
+
+  /// No description provided for @modelSwitcherUseButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Pakai model ini'**
+  String get modelSwitcherUseButton;
+
+  /// No description provided for @modelSwitcherImportZipButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat paket .zip'**
+  String get modelSwitcherImportZipButton;
+
+  /// No description provided for @modelSwitcherDownloadUrlButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh dari tautan'**
+  String get modelSwitcherDownloadUrlButton;
+
+  /// No description provided for @modelSwitcherOpenBankButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola kelas tambahan'**
+  String get modelSwitcherOpenBankButton;
+
+  /// No description provided for @modelSwitcherZipDialogTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat paket model .zip'**
+  String get modelSwitcherZipDialogTitle;
+
+  /// No description provided for @modelSwitcherZipPathHint.
+  ///
+  /// In id, this message translates to:
+  /// **'/storage/emulated/0/Download/student_model.zip'**
+  String get modelSwitcherZipPathHint;
+
+  /// No description provided for @modelSwitcherUrlDialogTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh paket model dari URL'**
+  String get modelSwitcherUrlDialogTitle;
+
+  /// No description provided for @modelSwitcherUrlHint.
+  ///
+  /// In id, this message translates to:
+  /// **'https://contoh.id/student_ghostnet.zip'**
+  String get modelSwitcherUrlHint;
+
+  /// No description provided for @modelSwitcherLoadSubmit.
+  ///
+  /// In id, this message translates to:
+  /// **'Validasi dan pasang'**
+  String get modelSwitcherLoadSubmit;
+
+  /// No description provided for @modelSwitcherPathEmptyError.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi jalur atau URL paket model terlebih dahulu.'**
+  String get modelSwitcherPathEmptyError;
+
+  /// No description provided for @modelSwitcherFileNotFoundError.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas .zip tidak ditemukan di jalur tersebut.'**
+  String get modelSwitcherFileNotFoundError;
+
+  /// No description provided for @modelSwitcherSuccessSnack.
+  ///
+  /// In id, this message translates to:
+  /// **'Paket model terpasang setelah lulus cek checksum dan uji coba.'**
+  String get modelSwitcherSuccessSnack;
+
+  /// No description provided for @prototypeBankTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelas daun tambahan'**
+  String get prototypeBankTitle;
+
+  /// No description provided for @prototypeBankBackSemantic.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali dari daftar kelas tambahan'**
+  String get prototypeBankBackSemantic;
+
+  /// No description provided for @prototypeBankVersionLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi bank: {modelId} (v{version})'**
+  String prototypeBankVersionLabel(String modelId, String version);
+
+  /// No description provided for @prototypeBankEmptyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada kelas buatan sendiri'**
+  String get prototypeBankEmptyTitle;
+
+  /// No description provided for @prototypeBankEmptyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambahkan gejala daun baru lewat 3 sampai 10 foto contoh tanpa melatih ulang model.'**
+  String get prototypeBankEmptyBody;
+
+  /// No description provided for @prototypeBankAddButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah kelas baru'**
+  String get prototypeBankAddButton;
+
+  /// No description provided for @prototypeBankSampleCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} foto contoh'**
+  String prototypeBankSampleCount(int count);
+
+  /// No description provided for @prototypeBankNeedsRecaptureBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu foto ulang'**
+  String get prototypeBankNeedsRecaptureBadge;
+
+  /// No description provided for @prototypeBankRenameAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti nama'**
+  String get prototypeBankRenameAction;
+
+  /// No description provided for @prototypeBankDeleteAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus'**
+  String get prototypeBankDeleteAction;
+
+  /// No description provided for @prototypeBankDeleteTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus kelas tambahan?'**
+  String get prototypeBankDeleteTitle;
+
+  /// No description provided for @prototypeBankDeleteBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelas \"{name}\" akan dihapus dari perangkat tanpa mengubah kelas lain.'**
+  String prototypeBankDeleteBody(String name);
+
+  /// No description provided for @prototypeBankExportButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor JSON'**
+  String get prototypeBankExportButton;
+
+  /// No description provided for @prototypeBankImportButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor JSON'**
+  String get prototypeBankImportButton;
+
+  /// No description provided for @prototypeBankImportDialogTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempel JSON bank prototype'**
+  String get prototypeBankImportDialogTitle;
+
+  /// No description provided for @prototypeBankImportHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempel teks JSON hasil ekspor di sini'**
+  String get prototypeBankImportHint;
+
+  /// No description provided for @prototypeBankRenameDialogTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah nama kelas'**
+  String get prototypeBankRenameDialogTitle;
+
+  /// No description provided for @addClassTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah kelas baru'**
+  String get addClassTitle;
+
+  /// No description provided for @addClassNameLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama penyakit atau kondisi daun'**
+  String get addClassNameLabel;
+
+  /// No description provided for @addClassNameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh: Bercak abu-abu'**
+  String get addClassNameHint;
+
+  /// No description provided for @addClassNameError.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi nama kelas dulu sebelum menyimpan.'**
+  String get addClassNameError;
+
+  /// No description provided for @addClassPhotoRule.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih 3 sampai 10 foto daun tomat ({count}/10 terpasang).'**
+  String addClassPhotoRule(int count);
+
+  /// No description provided for @addClassPickCamera.
+  ///
+  /// In id, this message translates to:
+  /// **'Ambil foto'**
+  String get addClassPickCamera;
+
+  /// No description provided for @addClassPickGallery.
+  ///
+  /// In id, this message translates to:
+  /// **'Dari galeri'**
+  String get addClassPickGallery;
+
+  /// No description provided for @addClassCropAdjustTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesuaikan kotak daun pada contoh terakhir'**
+  String get addClassCropAdjustTitle;
+
+  /// No description provided for @addClassCountError.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambahkan minimal 3 foto contoh supaya prototype stabil.'**
+  String get addClassCountError;
+
+  /// No description provided for @addClassSaveButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan kelas'**
+  String get addClassSaveButton;
+
+  /// No description provided for @addClassSavedSnack.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelas baru tersimpan tanpa mengubah kelas lain.'**
+  String get addClassSavedSnack;
+
+  /// No description provided for @resultUnknownPromptTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Gejala belum cocok dengan kelas bawaan'**
+  String get resultUnknownPromptTitle;
+
+  /// No description provided for @resultUnknownPromptBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto ini berada di luar ambang keyakinan. Simpan sebagai kelas daun tambahan?'**
+  String get resultUnknownPromptBody;
+
+  /// No description provided for @resultUnknownAddAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah kelas baru'**
+  String get resultUnknownAddAction;
+
+  /// No description provided for @resultYoloCustomDisabledNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu punya {count} kelas tambahan, tapi saat memakai YOLO26n hanya 10 kelas bawaan yang aktif.'**
+  String resultYoloCustomDisabledNote(int count);
+
+  /// No description provided for @adaptiveCommonCancel.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get adaptiveCommonCancel;
+
+  /// No description provided for @adaptiveCommonSave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get adaptiveCommonSave;
 }
 
 class _AppLocalizationsDelegate

@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_colors.dart';
 import '../core/widgets/floating_bottom_nav.dart';
 import '../features/about/presentation/about_screen.dart';
+import '../features/adaptive_models/presentation/model_switcher_screen.dart';
+import '../features/adaptive_models/presentation/prototype_bank_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/disease_info/presentation/disease_detail_screen.dart';
 import '../features/disease_info/presentation/encyclopedia_screen.dart';
@@ -59,6 +61,12 @@ abstract final class AppRoutes {
 
   /// About screen tab (`SCR-11`).
   static const String about = '/about';
+
+  /// Adaptive model switcher screen (`Phase 7.4`).
+  static const String models = '/models';
+
+  /// Versioned prototype bank screen (`Phase 7.4`).
+  static const String prototypeBank = '/models/prototypes';
 }
 
 /// Tracks the currently active shell branch (`ADR-06`).
@@ -264,6 +272,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (BuildContext context, GoRouterState state) {
           final String classId = state.pathParameters['classId'] ?? '';
           return DiseaseDetailScreen(classId: classId);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.models,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (BuildContext context, GoRouterState state) {
+          return const ModelSwitcherScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.prototypeBank,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (BuildContext context, GoRouterState state) {
+          return const PrototypeBankScreen();
         },
       ),
     ],

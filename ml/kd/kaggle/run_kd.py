@@ -21,12 +21,12 @@ VALID_PHASES = {"smoke", "0", "1", "2", "3", "4", "5", "6", "7"}
 def resolve_kd_root() -> Path:
     """Locate `ml/kd` locally or clone the research branch when running inside Kaggle."""
     local_root = Path(__file__).resolve().parents[1]
-    if (local_root / "src").is_dir():
+    if (local_root / "config.yaml").is_file() and (local_root / "src" / "utils.py").is_file():
         return local_root
 
     repo_dir = Path("/tmp/daun_cv_repo")
     kd_root = repo_dir / "ml" / "kd"
-    if not (kd_root / "src").is_dir():
+    if not ((kd_root / "config.yaml").is_file() and (kd_root / "src" / "utils.py").is_file()):
         if repo_dir.exists():
             shutil.rmtree(repo_dir, ignore_errors=True)
         subprocess.check_call(
@@ -307,15 +307,16 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--final", action="store_true")
     parser.add_argument("--skip-pip", action="store_true")
-    args = parser.parse_args(argv)
+    args, _ = parser.parse_known_args(argv)
 
     os.environ["WANDB_DISABLED"] = "true"
     os.environ["WANDB_MODE"] = "disabled"
 
     phases = _parse_phases(args.phase)
     kd_root = resolve_kd_root()
-    if str(kd_root) not in sys.path:
-        sys.path.insert(0, str(kd_root))
+    sys.path = [str(kd_root)] + [
+        p for p in sys.path if p not in {str(kd_root), "/kaggle", "/kaggle/src"}
+    ]
 
     if not args.skip_pip:
         install_requirements(kd_root)

@@ -1,0 +1,141 @@
+# Konfigurasi Riset Knowledge Distillation YOLO26s -> Student Ringan
+
+seeds: [0, 1, 2]
+imgsz: 640
+num_classes: 10
+class_names:
+  - bacterial_spot
+  - early_blight
+  - healthy
+  - late_blight
+  - leaf_mold
+  - mosaic_virus
+  - septoria_spot
+  - spotted_spider_mites
+  - target_spot
+  - yellow_leaf_curl
+
+data:
+  merged_root: /tmp/kd_dataset
+  data_yaml: /tmp/kd_dataset/data.yaml
+  splits_dir: splits
+  expected_counts:
+    train_unique: 14237
+    train_effective: 16541
+    val: 3144
+    test: 555
+    field_val: 176
+    field_test: 43
+    neg_train: 800
+    neg_val: 150
+    neg_test: 120
+
+teacher:
+  arch: yolo26s
+  init_weights: yolo26s.pt
+  weights: weights/teacher_yolo26s.pt
+  train_args:
+    epochs: 60
+    patience: 12
+    batch: 16
+    imgsz: 640
+    cos_lr: true
+    close_mosaic: 10
+    amp: true
+    workers: 4
+    seed: 0
+    hsv_h: 0.02
+    hsv_s: 0.7
+    hsv_v: 0.45
+    degrees: 15.0
+    translate: 0.12
+    scale: 0.55
+    fliplr: 0.5
+    flipud: 0.15
+    mosaic: 1.0
+    mixup: 0.1
+    erasing: 0.3
+
+comparator:
+  name: yolo26n
+  weights: ../models/pytorch/best.pt
+  tflite_weights: ../models/flutter/best.tflite
+
+student:
+  head: fcos
+  fallback_head: retinanet_resnet50_fpn
+  fpn_channels: 256
+  strides: [8, 16, 32]
+  backbones:
+    - ghostnet_100
+    - mobilenetv3_large_100
+    - resnet18
+    - resnet50
+  main_backbone: ghostnet_100
+  backbone_pretrained: true
+
+train:
+  epochs: 60
+  full_epochs: 100
+  tune_epochs: 30
+  tune_seeds: [0]
+  patience: 12
+  batch_size: 8
+  num_workers: 4
+  amp: true
+  optimizer: sgd
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 0.0005
+  grad_clip: 10.0
+
+kd:
+  lambda_feat: 1.0
+  lambda_logit: 1.0
+  temperature: 2.0
+  feat_loss: mse
+  logit_loss: bce
+  tune_grid:
+    lambda_feat: [0.5, 1.0, 2.0]
+    lambda_logit: [0.5, 1.0, 2.0]
+    temperature: [1.0, 2.0, 4.0]
+  e5_enabled: false
+  e5_skip_reason: "Tidak ada dataset daun tomat tanpa label terpisah pada 4 sumber Kaggle; PlantDoc adalah sampel negatif bukan tomat."
+
+eval:
+  iou_thr: [0.5, 0.95]
+  conf_thr: 0.001
+  fpr_confs: [0.35, 0.65]
+  latency_warmup: 50
+  latency_runs: 200
+  sanity_tol_pts: 1.0
+
+adapt:
+  shots: [5, 10, 20]
+  epochs: 20
+  lr: 0.002
+  use_real_field: true
+  synthetic_corruptions: [brightness, blur, jpeg, noise]
+
+phase7:
+  embed_dim: 128
+  cosine_scale: 16.0
+  shots: [1, 5, 10]
+  base_classes:
+    - bacterial_spot
+    - early_blight
+    - healthy
+    - late_blight
+    - mosaic_virus
+    - septoria_spot
+    - yellow_leaf_curl
+  novel_classes:
+    - leaf_mold
+    - spotted_spider_mites
+    - target_spot
+  sweep_backbones:
+    - ghostnet_100
+    - resnet18
+  export_runtime: litert
+  export_quant: [fp32, fp16, int8]
+  parity_images: 50

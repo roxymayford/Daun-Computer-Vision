@@ -22,9 +22,8 @@ class HistoryEmptyState extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.xxl),
       decoration: BoxDecoration(
-        color: AppColors.charcoal,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -40,9 +39,7 @@ class HistoryEmptyState extends StatelessWidget {
           Text(
             l10n.historyEmptyBody,
             textAlign: TextAlign.center,
-            style: AppTextStyles.body.copyWith(
-              color: AppColors.sand.withAlpha(0xB8),
-            ),
+            style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
           ),
           const SizedBox(height: AppSpacing.xl),
           SizedBox(

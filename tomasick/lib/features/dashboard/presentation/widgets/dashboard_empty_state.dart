@@ -22,14 +22,13 @@ class DashboardEmptyState extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.xxl),
       decoration: BoxDecoration(
-        color: AppColors.charcoal,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
-        boxShadow: <BoxShadow>[
+        boxShadow: const <BoxShadow>[
           BoxShadow(
-            color: AppColors.charcoal.withAlpha(0x66),
+            color: AppColors.cardShadow,
             blurRadius: 8,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -47,9 +46,7 @@ class DashboardEmptyState extends StatelessWidget {
           Text(
             l10n.dashboardEmptyBody,
             textAlign: TextAlign.center,
-            style: AppTextStyles.body.copyWith(
-              color: AppColors.sand.withAlpha(0xB8),
-            ),
+            style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
           ),
           const SizedBox(height: AppSpacing.xl),
           SizedBox(
@@ -81,14 +78,13 @@ class DashboardLocationEmptyCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.charcoal,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
-        boxShadow: <BoxShadow>[
+        boxShadow: const <BoxShadow>[
           BoxShadow(
-            color: AppColors.charcoal.withAlpha(0x66),
+            color: AppColors.cardShadow,
             blurRadius: 8,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -104,9 +100,7 @@ class DashboardLocationEmptyCard extends StatelessWidget {
           Text(
             l10n.dashboardLocationEmptyBody,
             textAlign: TextAlign.center,
-            style: AppTextStyles.body.copyWith(
-              color: AppColors.sand.withAlpha(0xB8),
-            ),
+            style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
           ),
           const SizedBox(height: AppSpacing.lg),
           OutlinedButton(

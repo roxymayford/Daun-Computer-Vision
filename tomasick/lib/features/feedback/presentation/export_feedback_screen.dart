@@ -92,14 +92,14 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
         MediaQuery.paddingOf(context).bottom + AppSpacing.xxxl;
 
     return Scaffold(
-      backgroundColor: AppColors.charcoal,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.charcoal,
+        backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.sand),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.ink),
           tooltip: l10n.exportBackSemantic,
           constraints: const BoxConstraints(
             minWidth: AppSpacing.minTouchTarget,
@@ -110,7 +110,7 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
       ),
       body: countAsync.when(
         loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.hotPink),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
         error: (_, _) => Padding(
           padding: const EdgeInsets.all(AppSpacing.screenPadding),
@@ -134,14 +134,13 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   decoration: BoxDecoration(
-                    color: AppColors.charcoal,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-                    border: Border.all(color: AppColors.sand.withAlpha(0x38)),
-                    boxShadow: <BoxShadow>[
+                    boxShadow: const <BoxShadow>[
                       BoxShadow(
-                        color: AppColors.charcoal.withAlpha(0x66),
+                        color: AppColors.cardShadow,
                         blurRadius: 8,
-                        offset: const Offset(0, 2),
+                        offset: Offset(0, 2),
                       ),
                     ],
                   ),
@@ -153,8 +152,8 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
                         height: 56,
                         decoration: BoxDecoration(
                           color: hasFeedback
-                              ? AppColors.sand
-                              : AppColors.sand.withAlpha(0x1F),
+                              ? AppColors.primaryContainer
+                              : AppColors.surfaceMuted,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -163,8 +162,8 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
                               : Icons.inventory_2_outlined,
                           size: 28,
                           color: hasFeedback
-                              ? AppColors.charcoal
-                              : AppColors.sand.withAlpha(0xB8),
+                              ? AppColors.onPrimary
+                              : AppColors.inkMuted,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
@@ -180,7 +179,7 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
                             ? l10n.exportSummaryBody
                             : l10n.exportEmptyBody,
                         style: AppTextStyles.body.copyWith(
-                          color: AppColors.sand.withAlpha(0xB8),
+                          color: AppColors.inkMuted,
                         ),
                       ),
                     ],
@@ -191,7 +190,7 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: AppColors.sand,
+                      color: AppColors.primaryContainer,
                       borderRadius: BorderRadius.circular(
                         AppSpacing.radiusCard,
                       ),
@@ -200,7 +199,7 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
                       children: <Widget>[
                         const Icon(
                           Icons.check_circle_outline_rounded,
-                          color: AppColors.charcoal,
+                          color: AppColors.onPrimary,
                           size: 24,
                         ),
                         const SizedBox(width: AppSpacing.md),
@@ -211,7 +210,7 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
                               Text(
                                 l10n.exportReadyTitle,
                                 style: AppTextStyles.title.copyWith(
-                                  color: AppColors.charcoal,
+                                  color: AppColors.onPrimary,
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.xs),
@@ -221,7 +220,7 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
                                   formatStorageBytes(_lastExport!.zipBytes),
                                 ),
                                 style: AppTextStyles.caption.copyWith(
-                                  color: AppColors.charcoal,
+                                  color: AppColors.onPrimary,
                                 ),
                               ),
                             ],
@@ -249,7 +248,7 @@ class _ExportFeedbackScreenState extends ConsumerState<ExportFeedbackScreen> {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
-                            color: AppColors.charcoal,
+                            color: AppColors.onPrimary,
                           ),
                         )
                       : const Icon(Icons.ios_share_rounded),
@@ -290,7 +289,7 @@ class _ExportErrorCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
-          color: AppColors.hotPink,
+          color: AppColors.tomatoContainer,
           borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
         ),
         child: Row(
@@ -298,7 +297,7 @@ class _ExportErrorCard extends StatelessWidget {
           children: <Widget>[
             const Icon(
               Icons.error_outline_rounded,
-              color: AppColors.charcoal,
+              color: AppColors.onTomatoContainer,
               size: 22,
             ),
             const SizedBox(width: AppSpacing.md),
@@ -309,14 +308,14 @@ class _ExportErrorCard extends StatelessWidget {
                   Text(
                     title,
                     style: AppTextStyles.title.copyWith(
-                      color: AppColors.charcoal,
+                      color: AppColors.onTomatoContainer,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     message,
                     style: AppTextStyles.body.copyWith(
-                      color: AppColors.charcoal,
+                      color: AppColors.onTomatoContainer,
                     ),
                   ),
                 ],

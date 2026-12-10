@@ -204,7 +204,7 @@ class _DiseaseIconTile extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: selected
-                            ? AppColors.hotPink
+                            ? AppColors.primary
                             : Colors.transparent,
                         width: 2.5,
                       ),
@@ -220,9 +220,7 @@ class _DiseaseIconTile extends StatelessWidget {
                   Text(
                     shortLabel,
                     style: AppTextStyles.caption.copyWith(
-                      color: selected
-                          ? AppColors.sand
-                          : AppColors.sand.withAlpha(0xB8),
+                      color: selected ? AppColors.ink : AppColors.inkMuted,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     ),
                     textAlign: TextAlign.center,
@@ -280,25 +278,22 @@ class _DiseaseMoreTile extends StatelessWidget {
                     width: AppSpacing.minTouchTarget,
                     height: AppSpacing.minTouchTarget,
                     decoration: BoxDecoration(
-                      color: AppColors.sand.withAlpha(0x1F),
+                      color: AppColors.surfaceMuted,
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppColors.sand.withAlpha(0x38),
-                        width: 1.5,
-                      ),
+                      border: Border.all(color: AppColors.divider, width: 1.5),
                     ),
                     alignment: Alignment.center,
                     child: const Icon(
                       Icons.more_horiz_rounded,
                       size: 22,
-                      color: AppColors.sand,
+                      color: AppColors.ink,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     label,
                     style: AppTextStyles.caption.copyWith(
-                      color: AppColors.sand.withAlpha(0xB8),
+                      color: AppColors.inkMuted,
                     ),
                     textAlign: TextAlign.center,
                     maxLines: 2,
@@ -338,9 +333,9 @@ class _DiseaseDescriptionPanel extends StatelessWidget {
       key: Key('weather-disease-panel-$classId'),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.sand.withAlpha(0x1F),
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
-        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
+        border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -357,7 +352,7 @@ class _DiseaseDescriptionPanel extends StatelessWidget {
               Text(
                 l10n.weatherDiseaseSymptomsLabel,
                 style: AppTextStyles.caption.copyWith(
-                  color: AppColors.sand.withAlpha(0xB8),
+                  color: AppColors.inkMuted,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -373,8 +368,8 @@ class _DiseaseDescriptionPanel extends StatelessWidget {
                         child: Container(
                           width: 5,
                           height: 5,
-                          decoration: BoxDecoration(
-                            color: AppColors.sand.withAlpha(0xB8),
+                          decoration: const BoxDecoration(
+                            color: AppColors.inkMuted,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -384,7 +379,7 @@ class _DiseaseDescriptionPanel extends StatelessWidget {
                         child: Text(
                           symptom,
                           style: AppTextStyles.caption.copyWith(
-                            color: AppColors.sand,
+                            color: AppColors.ink,
                           ),
                         ),
                       ),
@@ -399,7 +394,7 @@ class _DiseaseDescriptionPanel extends StatelessWidget {
               height: 18,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AppColors.hotPink,
+                color: AppColors.primary,
               ),
             ),
           ],
@@ -409,8 +404,8 @@ class _DiseaseDescriptionPanel extends StatelessWidget {
               onPressed: onOpenDetail,
               iconAlignment: IconAlignment.end,
               style: TextButton.styleFrom(
-                backgroundColor: AppColors.sand,
-                foregroundColor: AppColors.charcoal,
+                backgroundColor: AppColors.primaryContainer,
+                foregroundColor: AppColors.onPrimary,
                 minimumSize: const Size(
                   AppSpacing.minTouchTarget,
                   AppSpacing.minTouchTarget,
@@ -427,7 +422,7 @@ class _DiseaseDescriptionPanel extends StatelessWidget {
               label: Text(
                 l10n.weatherDiseaseSeeDetail,
                 style: AppTextStyles.caption.copyWith(
-                  color: AppColors.charcoal,
+                  color: AppColors.onPrimary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -455,53 +450,53 @@ _DiseaseVisual _visualForClass(String classId) {
   return switch (classId) {
     'late_blight' => const _DiseaseVisual(
       icon: Icons.water_drop_rounded,
-      background: AppColors.hotPink,
-      foreground: AppColors.charcoal,
+      background: AppColors.tomatoContainer,
+      foreground: AppColors.onTomatoContainer,
     ),
-    'early_blight' => _DiseaseVisual(
+    'early_blight' => const _DiseaseVisual(
       icon: Icons.adjust_rounded,
-      background: AppColors.sand.withAlpha(0x2E),
-      foreground: AppColors.sand,
+      background: AppColors.amberContainer,
+      foreground: AppColors.onAmber,
     ),
-    'septoria_spot' => _DiseaseVisual(
+    'septoria_spot' => const _DiseaseVisual(
       icon: Icons.grain_rounded,
-      background: AppColors.sand.withAlpha(0x2E),
-      foreground: AppColors.sand,
+      background: AppColors.amberContainer,
+      foreground: AppColors.onAmber,
     ),
-    'bacterial_spot' => _DiseaseVisual(
+    'bacterial_spot' => const _DiseaseVisual(
       icon: Icons.coronavirus_rounded,
-      background: AppColors.sand.withAlpha(0x2E),
-      foreground: AppColors.sand,
+      background: AppColors.amberContainer,
+      foreground: AppColors.onAmber,
     ),
-    'leaf_mold' => _DiseaseVisual(
+    'leaf_mold' => const _DiseaseVisual(
       icon: Icons.cloud_rounded,
-      background: AppColors.sand.withAlpha(0x2E),
-      foreground: AppColors.sand,
+      background: AppColors.amberContainer,
+      foreground: AppColors.onAmber,
     ),
     'mosaic_virus' => const _DiseaseVisual(
       icon: Icons.grid_view_rounded,
-      background: AppColors.hotPink,
-      foreground: AppColors.charcoal,
+      background: AppColors.tomatoContainer,
+      foreground: AppColors.onTomatoContainer,
     ),
     'yellow_leaf_curl' => const _DiseaseVisual(
       icon: Icons.cyclone_rounded,
-      background: AppColors.hotPink,
-      foreground: AppColors.charcoal,
+      background: AppColors.tomatoContainer,
+      foreground: AppColors.onTomatoContainer,
     ),
-    'spotted_spider_mites' => _DiseaseVisual(
+    'spotted_spider_mites' => const _DiseaseVisual(
       icon: Icons.pest_control_rounded,
-      background: AppColors.sand.withAlpha(0x2E),
-      foreground: AppColors.sand,
+      background: AppColors.amberContainer,
+      foreground: AppColors.onAmber,
     ),
-    'target_spot' => _DiseaseVisual(
+    'target_spot' => const _DiseaseVisual(
       icon: Icons.track_changes_rounded,
-      background: AppColors.sand.withAlpha(0x2E),
-      foreground: AppColors.sand,
+      background: AppColors.amberContainer,
+      foreground: AppColors.onAmber,
     ),
     _ => const _DiseaseVisual(
       icon: Icons.eco_rounded,
-      background: AppColors.sand,
-      foreground: AppColors.charcoal,
+      background: AppColors.primaryContainer,
+      foreground: AppColors.onPrimary,
     ),
   };
 }

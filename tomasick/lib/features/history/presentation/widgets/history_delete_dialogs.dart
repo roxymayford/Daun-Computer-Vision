@@ -46,23 +46,20 @@ Future<bool> _showDestructiveDialog({
     context: context,
     builder: (BuildContext dialogContext) {
       return AlertDialog(
-        backgroundColor: AppColors.charcoal,
+        backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-          side: BorderSide(color: AppColors.sand.withAlpha(0x47)),
         ),
         title: Text(title, style: AppTextStyles.h2),
         content: Text(
           body,
-          style: AppTextStyles.body.copyWith(
-            color: AppColors.sand.withAlpha(0xB8),
-          ),
+          style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.sand,
+              foregroundColor: AppColors.ink,
               minimumSize: const Size(
                 AppSpacing.minTouchTarget,
                 AppSpacing.minTouchTarget,
@@ -73,8 +70,8 @@ Future<bool> _showDestructiveDialog({
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.hotPink,
-              foregroundColor: AppColors.charcoal,
+              backgroundColor: AppColors.tomato,
+              foregroundColor: AppColors.onTomato,
               minimumSize: const Size(
                 AppSpacing.minTouchTarget,
                 AppSpacing.minTouchTarget,

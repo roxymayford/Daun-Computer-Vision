@@ -320,7 +320,7 @@ class _AppShellScaffold extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.charcoal,
+      backgroundColor: AppColors.background,
       body: Stack(
         fit: StackFit.expand,
         children: <Widget>[

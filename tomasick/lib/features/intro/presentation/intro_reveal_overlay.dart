@@ -202,7 +202,7 @@ class _IntroRevealOverlayState extends State<IntroRevealOverlay>
               child: Opacity(
                 opacity: overlayOpacity,
                 child: ColoredBox(
-                  color: AppColors.charcoal,
+                  color: AppColors.background,
                   child: Center(
                     child: Stack(
                       alignment: Alignment.center,
@@ -216,7 +216,7 @@ class _IntroRevealOverlayState extends State<IntroRevealOverlay>
                                 width: 112,
                                 height: 112,
                                 decoration: const BoxDecoration(
-                                  color: AppColors.sand,
+                                  color: AppColors.primaryContainer,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -238,20 +238,18 @@ class _IntroRevealOverlayState extends State<IntroRevealOverlay>
                                       AppSpacing.md,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.charcoal,
+                                      color: AppColors.surface,
                                       borderRadius: BorderRadius.circular(
                                         AppSpacing.radiusCard,
                                       ),
                                       border: Border.all(
-                                        color: AppColors.sand.withAlpha(0x47),
+                                        color: AppColors.divider,
                                       ),
-                                      boxShadow: <BoxShadow>[
+                                      boxShadow: const <BoxShadow>[
                                         BoxShadow(
-                                          color: AppColors.charcoal.withAlpha(
-                                            0x66,
-                                          ),
+                                          color: AppColors.cardShadow,
                                           blurRadius: 8,
-                                          offset: const Offset(0, 2),
+                                          offset: Offset(0, 2),
                                         ),
                                       ],
                                     ),

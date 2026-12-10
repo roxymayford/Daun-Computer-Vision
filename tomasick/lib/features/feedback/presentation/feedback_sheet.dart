@@ -136,12 +136,11 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.charcoal,
-            borderRadius: const BorderRadius.vertical(
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.vertical(
               top: Radius.circular(AppSpacing.radiusSheetTop),
             ),
-            border: Border.all(color: AppColors.sand.withAlpha(0x47)),
           ),
           child: SafeArea(
             top: false,
@@ -163,7 +162,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                         width: AppSpacing.xxxl + AppSpacing.sm,
                         height: AppSpacing.xs,
                         decoration: BoxDecoration(
-                          color: AppColors.sand.withAlpha(0x38),
+                          color: AppColors.divider,
                           borderRadius: BorderRadius.circular(
                             AppSpacing.radiusPill,
                           ),
@@ -215,7 +214,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                           Text(
                             l10n.feedbackSheetSubtitle,
                             style: AppTextStyles.body.copyWith(
-                              color: AppColors.sand.withAlpha(0xB8),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.lg),
@@ -254,10 +253,10 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                             decoration: InputDecoration(
                               hintText: l10n.feedbackNoteHint,
                               hintStyle: AppTextStyles.body.copyWith(
-                                color: AppColors.sand.withAlpha(0xB8),
+                                color: AppColors.inkMuted,
                               ),
                               filled: true,
-                              fillColor: AppColors.sand.withAlpha(0x1F),
+                              fillColor: AppColors.surfaceMuted,
                               contentPadding: const EdgeInsets.all(
                                 AppSpacing.lg,
                               ),
@@ -278,7 +277,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                                   AppSpacing.radiusSmallCard,
                                 ),
                                 borderSide: const BorderSide(
-                                  color: AppColors.hotPink,
+                                  color: AppColors.primary,
                                   width: 2,
                                 ),
                               ),
@@ -291,7 +290,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                               child: Container(
                                 padding: const EdgeInsets.all(AppSpacing.md),
                                 decoration: BoxDecoration(
-                                  color: AppColors.hotPink,
+                                  color: AppColors.tomatoContainer,
                                   borderRadius: BorderRadius.circular(
                                     AppSpacing.radiusSmallCard,
                                   ),
@@ -301,14 +300,14 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                                     const Icon(
                                       Icons.error_outline_rounded,
                                       size: 20,
-                                      color: AppColors.charcoal,
+                                      color: AppColors.onTomatoContainer,
                                     ),
                                     const SizedBox(width: AppSpacing.sm),
                                     Expanded(
                                       child: Text(
                                         _errorMessage!,
                                         style: AppTextStyles.body.copyWith(
-                                          color: AppColors.charcoal,
+                                          color: AppColors.onTomatoContainer,
                                         ),
                                       ),
                                     ),
@@ -328,7 +327,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                                     height: 22,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2.5,
-                                      color: AppColors.charcoal,
+                                      color: AppColors.onPrimary,
                                     ),
                                   )
                                 : Text(l10n.feedbackSubmitButton),
@@ -362,8 +361,10 @@ class _FeedbackOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color bg = selected ? AppColors.sand : AppColors.sand.withAlpha(0x1F);
-    final Color fg = selected ? AppColors.charcoal : AppColors.sand;
+    final Color bg = selected
+        ? AppColors.primaryContainer
+        : AppColors.surfaceMuted;
+    final Color fg = selected ? AppColors.onPrimary : AppColors.ink;
 
     return Semantics(
       button: true,
@@ -392,9 +393,7 @@ class _FeedbackOptionTile extends StatelessWidget {
                         ? Icons.radio_button_checked_rounded
                         : Icons.radio_button_unchecked_rounded,
                     size: 20,
-                    color: selected
-                        ? AppColors.charcoal
-                        : AppColors.sand.withAlpha(0xB8),
+                    color: selected ? AppColors.onPrimary : AppColors.inkMuted,
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(

@@ -154,7 +154,7 @@ class _ReminderOfferCardState extends ConsumerState<ReminderOfferCard> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.sand.withAlpha(0x1F),
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
       ),
       child: _active ? _buildActive(l10n) : _buildSetup(l10n),
@@ -171,7 +171,7 @@ class _ReminderOfferCardState extends ConsumerState<ReminderOfferCard> {
         const Icon(
           Icons.notifications_active_outlined,
           size: 20,
-          color: AppColors.hotPink,
+          color: AppColors.primary,
         ),
         const SizedBox(width: AppSpacing.md),
         Expanded(
@@ -194,10 +194,10 @@ class _ReminderOfferCardState extends ConsumerState<ReminderOfferCard> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Icon(
+            const Icon(
               Icons.notifications_none_rounded,
               size: 18,
-              color: AppColors.sand.withAlpha(0xB8),
+              color: AppColors.inkMuted,
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
@@ -265,7 +265,7 @@ class _ReminderOfferCardState extends ConsumerState<ReminderOfferCard> {
           const SizedBox(height: AppSpacing.xs),
           Text(
             _errorText!,
-            style: AppTextStyles.caption.copyWith(color: AppColors.hotPink),
+            style: AppTextStyles.caption.copyWith(color: AppColors.tomato),
           ),
         ],
       ],

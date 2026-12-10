@@ -23,12 +23,12 @@ Future<bool> showAddCustomClassSheet(
   final bool? saved = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.charcoal,
-    shape: RoundedRectangleBorder(
-      borderRadius: const BorderRadius.vertical(
+    backgroundColor: AppColors.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
         top: Radius.circular(AppSpacing.radiusSheetTop),
       ),
-      side: BorderSide(color: AppColors.sand.withAlpha(0x47)),
+      side: BorderSide(color: AppColors.divider),
     ),
     builder: (BuildContext sheetContext) =>
         AddCustomClassSheet(samplePicker: samplePicker),
@@ -163,7 +163,7 @@ class _AddCustomClassSheetState extends ConsumerState<AddCustomClassSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.sand.withAlpha(0x38),
+                  color: AppColors.divider,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                 ),
               ),
@@ -181,22 +181,22 @@ class _AddCustomClassSheetState extends ConsumerState<AddCustomClassSheet> {
                 hintText: l10n.addClassNameHint,
                 labelStyle: AppTextStyles.caption,
                 hintStyle: AppTextStyles.body.copyWith(
-                  color: AppColors.sand.withAlpha(0x73),
+                  color: AppColors.inkFaint,
                 ),
                 filled: true,
-                fillColor: AppColors.sand.withAlpha(0x1F),
+                fillColor: AppColors.surfaceMuted,
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(
                     AppSpacing.radiusSmallCard,
                   ),
-                  borderSide: BorderSide(color: AppColors.sand.withAlpha(0x38)),
+                  borderSide: const BorderSide(color: AppColors.divider),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(
                     AppSpacing.radiusSmallCard,
                   ),
                   borderSide: const BorderSide(
-                    color: AppColors.hotPink,
+                    color: AppColors.primary,
                     width: 2,
                   ),
                 ),
@@ -242,13 +242,13 @@ class _AddCustomClassSheetState extends ConsumerState<AddCustomClassSheet> {
                   for (int i = 0; i < _samples.length; i++)
                     InputChip(
                       selected: i == _selectedIdx,
-                      selectedColor: AppColors.sand,
+                      selectedColor: AppColors.primaryContainer,
                       label: Text(
                         '#${i + 1}',
                         style: AppTextStyles.caption.copyWith(
                           color: i == _selectedIdx
-                              ? AppColors.charcoal
-                              : AppColors.sand,
+                              ? AppColors.onPrimary
+                              : AppColors.ink,
                         ),
                       ),
                       onSelected: (_) => setState(() => _selectedIdx = i),
@@ -270,11 +270,11 @@ class _AddCustomClassSheetState extends ConsumerState<AddCustomClassSheet> {
               Container(
                 height: 112,
                 decoration: BoxDecoration(
-                  color: AppColors.sand.withAlpha(0x1F),
+                  color: AppColors.surfaceMuted,
                   borderRadius: BorderRadius.circular(
                     AppSpacing.radiusSmallCard,
                   ),
-                  border: Border.all(color: AppColors.sand.withAlpha(0x38)),
+                  border: Border.all(color: AppColors.divider),
                 ),
                 child: CustomPaint(
                   painter: _ProposedBoxPainter(
@@ -283,10 +283,10 @@ class _AddCustomClassSheetState extends ConsumerState<AddCustomClassSheet> {
                     x2: current.x2,
                     y2: current.y2,
                   ),
-                  child: Center(
+                  child: const Center(
                     child: Icon(
                       Icons.crop_free_rounded,
-                      color: AppColors.sand.withAlpha(0x73),
+                      color: AppColors.inkFaint,
                     ),
                   ),
                 ),
@@ -298,7 +298,7 @@ class _AddCustomClassSheetState extends ConsumerState<AddCustomClassSheet> {
                       value: current.x1,
                       min: 0.05,
                       max: 0.45,
-                      activeColor: AppColors.hotPink,
+                      activeColor: AppColors.primary,
                       onChanged: (double v) => setState(() => current.x1 = v),
                     ),
                   ),
@@ -307,7 +307,7 @@ class _AddCustomClassSheetState extends ConsumerState<AddCustomClassSheet> {
                       value: current.x2,
                       min: 0.55,
                       max: 0.95,
-                      activeColor: AppColors.hotPink,
+                      activeColor: AppColors.primary,
                       onChanged: (double v) => setState(() => current.x2 = v),
                     ),
                   ),
@@ -320,7 +320,7 @@ class _AddCustomClassSheetState extends ConsumerState<AddCustomClassSheet> {
                 liveRegion: true,
                 child: Text(
                   _validationError!,
-                  style: AppTextStyles.body.copyWith(color: AppColors.hotPink),
+                  style: AppTextStyles.body.copyWith(color: AppColors.tomato),
                 ),
               ),
             ],
@@ -334,7 +334,7 @@ class _AddCustomClassSheetState extends ConsumerState<AddCustomClassSheet> {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppColors.charcoal,
+                        color: AppColors.onPrimary,
                       ),
                     )
                   : Text(l10n.addClassSaveButton),
@@ -378,7 +378,7 @@ class _ProposedBoxPainter extends CustomPainter {
       y2 * size.height,
     );
     final Paint paint = Paint()
-      ..color = AppColors.hotPink
+      ..color = AppColors.primary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5;
     canvas.drawRRect(

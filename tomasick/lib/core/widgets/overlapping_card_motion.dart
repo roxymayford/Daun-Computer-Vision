@@ -281,7 +281,7 @@ class _DecorBar extends StatelessWidget {
       width: 20,
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.sand.withAlpha(0x14),
+        color: AppColors.bentoDarkDecorBar,
         borderRadius: BorderRadius.circular(10),
       ),
     );

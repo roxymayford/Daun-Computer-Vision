@@ -104,9 +104,9 @@ class HistoryDetailScreen extends ConsumerWidget {
       return _buildScaffold(
         context: context,
         l10n: l10n,
-        topContent: _TopBackdropPlaceholder(
+        topContent: const _TopBackdropPlaceholder(
           icon: Icons.eco_rounded,
-          iconColor: AppColors.sand.withAlpha(0xB8),
+          iconColor: AppColors.inkMuted,
         ),
         sheetContent: _NotFoundSheetBody(
           l10n: l10n,
@@ -126,7 +126,7 @@ class HistoryDetailScreen extends ConsumerWidget {
         context: context,
         l10n: l10n,
         topContent: const Center(
-          child: CircularProgressIndicator(color: AppColors.hotPink),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
         sheetContent: _LoadingSheetBody(title: l10n.historyDetailTitle),
       ),
@@ -135,7 +135,7 @@ class HistoryDetailScreen extends ConsumerWidget {
         l10n: l10n,
         topContent: const _TopBackdropPlaceholder(
           icon: Icons.error_outline_rounded,
-          iconColor: AppColors.hotPink,
+          iconColor: AppColors.tomato,
         ),
         sheetContent: _NotFoundSheetBody(
           l10n: l10n,
@@ -149,9 +149,9 @@ class HistoryDetailScreen extends ConsumerWidget {
           return _buildScaffold(
             context: context,
             l10n: l10n,
-            topContent: _TopBackdropPlaceholder(
+            topContent: const _TopBackdropPlaceholder(
               icon: Icons.eco_rounded,
-              iconColor: AppColors.sand.withAlpha(0xB8),
+              iconColor: AppColors.inkMuted,
             ),
             sheetContent: _NotFoundSheetBody(
               l10n: l10n,
@@ -283,7 +283,7 @@ class HistoryDetailScreen extends ConsumerWidget {
     final AppConfig? config = configAsync.asData?.value;
     if (imageAsync.isLoading || (configAsync.isLoading && config == null)) {
       return const Center(
-        child: CircularProgressIndicator(color: AppColors.hotPink),
+        child: CircularProgressIndicator(color: AppColors.primary),
       );
     }
 
@@ -291,7 +291,7 @@ class HistoryDetailScreen extends ConsumerWidget {
     if (image == null || config == null) {
       return _TopBackdropPlaceholder(
         icon: Icons.broken_image_outlined,
-        iconColor: AppColors.sand.withAlpha(0x73),
+        iconColor: AppColors.inkFaint,
         caption: l10n.historyDetailImageMissing,
       );
     }
@@ -345,7 +345,7 @@ class HistoryDetailScreen extends ConsumerWidget {
     final double maxSheetHeight = MediaQuery.sizeOf(context).height * 0.56;
 
     return Scaffold(
-      backgroundColor: AppColors.charcoal,
+      backgroundColor: AppColors.cameraBackdrop,
       body: Column(
         children: <Widget>[
           Expanded(
@@ -385,12 +385,11 @@ class HistoryDetailScreen extends ConsumerWidget {
             constraints: BoxConstraints(maxHeight: maxSheetHeight),
             child: Container(
               width: double.infinity,
-              decoration: BoxDecoration(
-                color: AppColors.charcoal,
-                borderRadius: const BorderRadius.vertical(
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.vertical(
                   top: Radius.circular(AppSpacing.radiusSheetTop),
                 ),
-                border: Border.all(color: AppColors.sand.withAlpha(0x47)),
               ),
               child: SafeArea(
                 top: false,
@@ -410,7 +409,7 @@ class HistoryDetailScreen extends ConsumerWidget {
                           width: AppSpacing.xxxl + AppSpacing.sm,
                           height: AppSpacing.xs,
                           decoration: BoxDecoration(
-                            color: AppColors.sand.withAlpha(0x38),
+                            color: AppColors.divider,
                             borderRadius: BorderRadius.circular(
                               AppSpacing.radiusPill,
                             ),
@@ -448,7 +447,7 @@ class _TopCircleButton extends StatelessWidget {
       button: true,
       label: semanticLabel,
       child: Material(
-        color: AppColors.charcoal.withAlpha(0xB8),
+        color: AppColors.cameraControlScrim,
         shape: const CircleBorder(),
         child: InkWell(
           onTap: onTap,
@@ -458,7 +457,11 @@ class _TopCircleButton extends StatelessWidget {
             height: AppSpacing.minTouchTarget,
             child: Tooltip(
               message: semanticLabel,
-              child: Icon(icon, size: 22, color: AppColors.sand),
+              child: Icon(
+                icon,
+                size: 22,
+                color: AppColors.cameraControlForeground,
+              ),
             ),
           ),
         ),
@@ -491,8 +494,8 @@ class _TopBackdropPlaceholder extends StatelessWidget {
             Container(
               width: AppSpacing.xxxl * 2 + AppSpacing.lg,
               height: AppSpacing.xxxl * 2 + AppSpacing.lg,
-              decoration: BoxDecoration(
-                color: AppColors.charcoal.withAlpha(0xB8),
+              decoration: const BoxDecoration(
+                color: AppColors.cameraControlScrim,
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, size: 40, color: iconColor),
@@ -502,7 +505,9 @@ class _TopBackdropPlaceholder extends StatelessWidget {
               Text(
                 caption!,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.caption.copyWith(color: AppColors.sand),
+                style: AppTextStyles.caption.copyWith(
+                  color: AppColors.cameraControlForeground,
+                ),
               ),
             ],
           ],
@@ -528,7 +533,7 @@ class _LoadingSheetBody extends StatelessWidget {
             height: 24,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              color: AppColors.hotPink,
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(width: AppSpacing.lg),
@@ -562,9 +567,7 @@ class _NotFoundSheetBody extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         Text(
           body,
-          style: AppTextStyles.body.copyWith(
-            color: AppColors.sand.withAlpha(0xB8),
-          ),
+          style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
         ),
         const SizedBox(height: AppSpacing.xl),
         FilledButton(onPressed: onBack, child: Text(l10n.resultBackButton)),
@@ -619,8 +622,8 @@ class _DetailSheetBody extends ConsumerWidget {
             _MetaChip(
               icon: Icons.schedule_rounded,
               label: formatIndonesianDateTime(scan.createdAt),
-              backgroundColor: AppColors.sand.withAlpha(0x1F),
-              foregroundColor: AppColors.sand.withAlpha(0xB8),
+              backgroundColor: AppColors.surfaceMuted,
+              foregroundColor: AppColors.inkMuted,
             ),
             _MetaChip(
               icon: scan.source == ScanSource.gallery
@@ -629,15 +632,15 @@ class _DetailSheetBody extends ConsumerWidget {
               label: scan.source == ScanSource.gallery
                   ? l10n.historySourceGallery
                   : l10n.historySourceCapture,
-              backgroundColor: AppColors.sand.withAlpha(0x1F),
-              foregroundColor: AppColors.sand.withAlpha(0xB8),
+              backgroundColor: AppColors.surfaceMuted,
+              foregroundColor: AppColors.inkMuted,
             ),
             if (scan.isCorrected)
               _MetaChip(
                 icon: Icons.edit_note_rounded,
                 label: l10n.historyCorrectedBadge,
-                backgroundColor: AppColors.sand,
-                foregroundColor: AppColors.charcoal,
+                backgroundColor: AppColors.primaryContainer,
+                foregroundColor: AppColors.onPrimary,
               ),
             if (isHighSeverity && scan.isHandled)
               _MetaChip(
@@ -645,8 +648,8 @@ class _DetailSheetBody extends ConsumerWidget {
                 label: l10n.historyHandledBadge(
                   formatIndonesianShortDate(scan.handledAt!),
                 ),
-                backgroundColor: AppColors.sand,
-                foregroundColor: AppColors.charcoal,
+                backgroundColor: AppColors.primaryContainer,
+                foregroundColor: AppColors.onPrimary,
               ),
             _ClickableLocationMetaChip(
               label: locationName == null
@@ -674,8 +677,8 @@ class _DetailSheetBody extends ConsumerWidget {
             FilledButton.tonalIcon(
               onPressed: onMarkHandled,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.sand,
-                foregroundColor: AppColors.charcoal,
+                backgroundColor: AppColors.primaryContainer,
+                foregroundColor: AppColors.onPrimary,
               ),
               icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
               label: Text(l10n.historyMarkHandledButton),
@@ -694,8 +697,8 @@ class _DetailSheetBody extends ConsumerWidget {
         OutlinedButton.icon(
           onPressed: onDelete,
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.hotPink,
-            side: const BorderSide(color: AppColors.hotPink),
+            foregroundColor: AppColors.tomato,
+            side: const BorderSide(color: AppColors.tomato),
           ),
           icon: const Icon(Icons.delete_outline_rounded, size: 20),
           label: Text(l10n.historyDeleteOneButton),
@@ -710,9 +713,13 @@ class _DetailSheetBody extends ConsumerWidget {
     final int percent = (score * 100).round().clamp(0, 100);
     final bool healthy = isHealthyClass(classId);
 
-    final Color chipBg = healthy ? AppColors.sand : AppColors.hotPink;
-    const Color chipFg = AppColors.charcoal;
-    final Color barColor = healthy ? AppColors.sand : AppColors.hotPink;
+    final Color chipBg = healthy
+        ? AppColors.primaryContainer
+        : AppColors.tomatoContainer;
+    final Color chipFg = healthy
+        ? AppColors.onPrimary
+        : AppColors.onTomatoContainer;
+    final Color barColor = healthy ? AppColors.primary : AppColors.tomato;
     final IconData statusIcon = healthy
         ? Icons.check_circle_outline_rounded
         : Icons.warning_amber_rounded;
@@ -749,17 +756,13 @@ class _DetailSheetBody extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             l10n.resultHealthySubtitle,
-            style: AppTextStyles.body.copyWith(
-              color: AppColors.sand.withAlpha(0xB8),
-            ),
+            style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
           ),
         ] else if (commonName != null) ...<Widget>[
           const SizedBox(height: AppSpacing.xs),
           Text(
             commonName,
-            style: AppTextStyles.body.copyWith(
-              color: AppColors.sand.withAlpha(0xB8),
-            ),
+            style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
           ),
         ],
         const SizedBox(height: AppSpacing.lg),
@@ -794,7 +797,7 @@ class _DetailSheetBody extends ConsumerWidget {
         Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
-            color: AppColors.sand.withAlpha(0x2E),
+            color: AppColors.amberContainer,
             borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
           ),
           child: Row(
@@ -802,7 +805,7 @@ class _DetailSheetBody extends ConsumerWidget {
             children: <Widget>[
               const Icon(
                 Icons.help_outline_rounded,
-                color: AppColors.sand,
+                color: AppColors.onAmber,
                 size: 22,
               ),
               const SizedBox(width: AppSpacing.md),
@@ -810,7 +813,7 @@ class _DetailSheetBody extends ConsumerWidget {
                 child: Text(
                   l10n.resultUncertainBanner,
                   style: AppTextStyles.body.copyWith(
-                    color: AppColors.sand,
+                    color: AppColors.onAmber,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -896,7 +899,7 @@ class _ConfidenceBar extends StatelessWidget {
         Text(
           label,
           style: AppTextStyles.caption.copyWith(
-            color: AppColors.sand,
+            color: AppColors.ink,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -906,7 +909,7 @@ class _ConfidenceBar extends StatelessWidget {
           child: LinearProgressIndicator(
             value: value,
             minHeight: AppSpacing.sm,
-            backgroundColor: AppColors.sand.withAlpha(0x1F),
+            backgroundColor: AppColors.surfaceMuted,
             valueColor: AlwaysStoppedAnimation<Color>(color),
           ),
         ),
@@ -931,12 +934,12 @@ class _CandidateTile extends StatelessWidget {
     final int percent = (candidate.score * 100).round().clamp(0, 100);
     final bool healthy = isHealthyClass(candidate.classId);
     final Color badgeBg = healthy
-        ? AppColors.sand
-        : AppColors.sand.withAlpha(0x2E);
-    final Color badgeFg = healthy ? AppColors.charcoal : AppColors.sand;
+        ? AppColors.primaryContainer
+        : AppColors.amberContainer;
+    final Color badgeFg = healthy ? AppColors.onPrimary : AppColors.onAmber;
 
     return Material(
-      color: AppColors.sand.withAlpha(0x1F),
+      color: AppColors.surfaceMuted,
       borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
       child: InkWell(
         onTap: onTap,
@@ -979,9 +982,9 @@ class _CandidateTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Icon(
+                const Icon(
                   Icons.chevron_right_rounded,
-                  color: AppColors.sand.withAlpha(0xB8),
+                  color: AppColors.inkMuted,
                 ),
               ],
             ),
@@ -1005,8 +1008,10 @@ class _ClickableLocationMetaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color bg = assigned ? AppColors.sand : AppColors.sand.withAlpha(0x1F);
-    final Color fg = assigned ? AppColors.charcoal : AppColors.sand;
+    final Color bg = assigned
+        ? AppColors.primaryContainer
+        : AppColors.surfaceMuted;
+    final Color fg = assigned ? AppColors.onPrimary : AppColors.ink;
 
     return Semantics(
       button: true,

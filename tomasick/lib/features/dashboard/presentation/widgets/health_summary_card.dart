@@ -59,7 +59,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
       sections.add(
         PieChartSectionData(
           value: summary.healthy.toDouble(),
-          color: AppColors.sand,
+          color: AppColors.primary,
           radius: _selectedSlice == _DonutSliceKind.healthy ? 17 : 14,
           showTitle: false,
         ),
@@ -70,7 +70,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
       sections.add(
         PieChartSectionData(
           value: summary.sick.toDouble(),
-          color: AppColors.hotPink,
+          color: AppColors.tomato,
           radius: _selectedSlice == _DonutSliceKind.sick ? 17 : 14,
           showTitle: false,
         ),
@@ -81,7 +81,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
       sections.add(
         PieChartSectionData(
           value: 1,
-          color: AppColors.sand.withAlpha(0x1F),
+          color: AppColors.bentoDarkSurfaceElevated,
           radius: 14,
           showTitle: false,
         ),
@@ -93,14 +93,14 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: AppColors.charcoal,
+        color: AppColors.bentoDarkSurface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
-        boxShadow: <BoxShadow>[
+        border: Border.all(color: AppColors.bentoDarkBorder),
+        boxShadow: const <BoxShadow>[
           BoxShadow(
-            color: AppColors.charcoal.withAlpha(0x66),
+            color: AppColors.cardShadow,
             blurRadius: 8,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -127,7 +127,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
                         child: Text(
                           l10n.dashboardHealthTitle,
                           style: AppTextStyles.title.copyWith(
-                            color: AppColors.sand,
+                            color: AppColors.bentoDarkOnSurface,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -140,7 +140,9 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
                           vertical: AppSpacing.xs,
                         ),
                         decoration: BoxDecoration(
-                          color: allGood ? AppColors.sand : AppColors.hotPink,
+                          color: allGood
+                              ? AppColors.primaryContainer
+                              : AppColors.tomatoContainer,
                           borderRadius: BorderRadius.circular(
                             AppSpacing.radiusPill,
                           ),
@@ -150,7 +152,9 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
                               ? l10n.dashboardHealthStatusGood
                               : l10n.dashboardHealthStatusWatch,
                           style: AppTextStyles.caption.copyWith(
-                            color: AppColors.charcoal,
+                            color: allGood
+                                ? AppColors.onPrimary
+                                : AppColors.onTomatoContainer,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -230,7 +234,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
                                         child: Text(
                                           '$centerPercent%',
                                           style: AppTextStyles.h2.copyWith(
-                                            color: AppColors.sand,
+                                            color: AppColors.bentoDarkOnSurface,
                                           ),
                                         ),
                                       ),
@@ -239,9 +243,8 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
                                         child: Text(
                                           centerLabel,
                                           style: AppTextStyles.caption.copyWith(
-                                            color: AppColors.sand.withAlpha(
-                                              0xB8,
-                                            ),
+                                            color: AppColors
+                                                .bentoDarkOnSurfaceMuted,
                                           ),
                                           maxLines: 1,
                                         ),
@@ -265,7 +268,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
                                 children: <Widget>[
                                   const _DarkIconWell(
                                     icon: Icons.document_scanner_rounded,
-                                    iconColor: AppColors.hotPink,
+                                    iconColor: AppColors.primaryContainer,
                                   ),
                                   const SizedBox(width: AppSpacing.sm),
                                   Expanded(
@@ -274,7 +277,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
                                         summary.total,
                                       ),
                                       style: AppTextStyles.title.copyWith(
-                                        color: AppColors.sand,
+                                        color: AppColors.bentoDarkOnSurface,
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -285,7 +288,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
                             ),
                             _BreakdownActionRow(
                               icon: Icons.eco_rounded,
-                              iconColor: AppColors.sand,
+                              iconColor: AppColors.primary,
                               countText: '${summary.healthy}',
                               label: l10n.dashboardHealthHealthyLabel,
                               selected:
@@ -295,7 +298,7 @@ class _HealthSummaryCardState extends State<HealthSummaryCard> {
                             ),
                             _BreakdownActionRow(
                               icon: Icons.warning_amber_rounded,
-                              iconColor: AppColors.hotPink,
+                              iconColor: AppColors.tomato,
                               countText: '${summary.sick}',
                               label: l10n.dashboardHealthSickLabel,
                               selected: _selectedSlice == _DonutSliceKind.sick,
@@ -325,7 +328,7 @@ class _DonutTrackPainter extends CustomPainter {
     final Offset center = Offset(size.width / 2, size.height / 2);
     const double ringRadius = 31 + strokeWidth / 2;
     final Paint paint = Paint()
-      ..color = AppColors.sand.withAlpha(0x1F)
+      ..color = AppColors.bentoDarkSurfaceElevated
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
     canvas.drawCircle(center, ringRadius, paint);
@@ -346,8 +349,8 @@ class _DarkIconWell extends StatelessWidget {
     return Container(
       width: 28,
       height: 28,
-      decoration: BoxDecoration(
-        color: AppColors.sand.withAlpha(0x1F),
+      decoration: const BoxDecoration(
+        color: AppColors.bentoDarkSurfaceElevated,
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
@@ -380,7 +383,9 @@ class _BreakdownActionRow extends StatelessWidget {
       selected: selected,
       label: '$label: $countText',
       child: Material(
-        color: selected ? AppColors.sand.withAlpha(0x1F) : Colors.transparent,
+        color: selected
+            ? AppColors.bentoDarkSurfaceElevated
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
         child: InkWell(
           onTap: onTap,
@@ -398,14 +403,16 @@ class _BreakdownActionRow extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                   Text(
                     countText,
-                    style: AppTextStyles.title.copyWith(color: AppColors.sand),
+                    style: AppTextStyles.title.copyWith(
+                      color: AppColors.bentoDarkOnSurface,
+                    ),
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
                       label,
                       style: AppTextStyles.caption.copyWith(
-                        color: AppColors.sand.withAlpha(0xB8),
+                        color: AppColors.bentoDarkOnSurfaceMuted,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

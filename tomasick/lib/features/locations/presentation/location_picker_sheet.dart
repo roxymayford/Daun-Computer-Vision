@@ -207,8 +207,8 @@ class _LocationPickerSheetState extends ConsumerState<LocationPickerSheet> {
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.hotPink,
-                foregroundColor: AppColors.charcoal,
+                backgroundColor: AppColors.tomato,
+                foregroundColor: AppColors.onTomato,
               ),
               onPressed: () => Navigator.of(dialogContext).pop(true),
               child: Text(l10n.locationDeleteConfirm),
@@ -250,12 +250,11 @@ class _LocationPickerSheetState extends ConsumerState<LocationPickerSheet> {
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: Container(
         width: double.infinity,
-        decoration: BoxDecoration(
-          color: AppColors.charcoal,
-          borderRadius: const BorderRadius.vertical(
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppSpacing.radiusSheetTop),
           ),
-          border: Border.all(color: AppColors.sand.withAlpha(0x47)),
         ),
         child: SafeArea(
           top: false,
@@ -275,7 +274,7 @@ class _LocationPickerSheetState extends ConsumerState<LocationPickerSheet> {
                     width: AppSpacing.xxxl + AppSpacing.sm,
                     height: AppSpacing.xs,
                     decoration: BoxDecoration(
-                      color: AppColors.sand.withAlpha(0x38),
+                      color: AppColors.divider,
                       borderRadius: BorderRadius.circular(
                         AppSpacing.radiusPill,
                       ),
@@ -295,8 +294,8 @@ class _LocationPickerSheetState extends ConsumerState<LocationPickerSheet> {
                       onPressed: () => Navigator.of(context).pop(),
                       tooltip: l10n.locationCloseSemantic,
                       style: IconButton.styleFrom(
-                        backgroundColor: AppColors.sand.withAlpha(0x1F),
-                        foregroundColor: AppColors.sand,
+                        backgroundColor: AppColors.surfaceMuted,
+                        foregroundColor: AppColors.ink,
                         minimumSize: const Size(
                           AppSpacing.minTouchTarget,
                           AppSpacing.minTouchTarget,
@@ -309,9 +308,7 @@ class _LocationPickerSheetState extends ConsumerState<LocationPickerSheet> {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   l10n.locationSheetSubtitle,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.sand.withAlpha(0xB8),
-                  ),
+                  style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Row(
@@ -371,7 +368,7 @@ class _LocationPickerSheetState extends ConsumerState<LocationPickerSheet> {
                               ),
                               child: Center(
                                 child: CircularProgressIndicator(
-                                  color: AppColors.hotPink,
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ),
@@ -403,12 +400,10 @@ class _LocationPickerSheetState extends ConsumerState<LocationPickerSheet> {
                                               : () =>
                                                     _renameLocation(l10n, loc),
                                           tooltip: l10n.locationRenameTooltip,
-                                          icon: Icon(
+                                          icon: const Icon(
                                             Icons.edit_outlined,
                                             size: 20,
-                                            color: AppColors.sand.withAlpha(
-                                              0xB8,
-                                            ),
+                                            color: AppColors.inkMuted,
                                           ),
                                           constraints: const BoxConstraints(
                                             minWidth: AppSpacing.minTouchTarget,
@@ -425,7 +420,7 @@ class _LocationPickerSheetState extends ConsumerState<LocationPickerSheet> {
                                           icon: const Icon(
                                             Icons.delete_outline_rounded,
                                             size: 20,
-                                            color: AppColors.hotPink,
+                                            color: AppColors.tomato,
                                           ),
                                           constraints: const BoxConstraints(
                                             minWidth: AppSpacing.minTouchTarget,
@@ -471,7 +466,7 @@ class _LocationOptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.sand : AppColors.sand.withAlpha(0x1F),
+      color: selected ? AppColors.primaryContainer : AppColors.surfaceMuted,
       borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
       child: InkWell(
         onTap: onTap,
@@ -490,16 +485,14 @@ class _LocationOptionTile extends StatelessWidget {
                 Icon(
                   selected ? Icons.check_circle_rounded : icon,
                   size: 20,
-                  color: selected
-                      ? AppColors.charcoal
-                      : AppColors.sand.withAlpha(0xB8),
+                  color: selected ? AppColors.onPrimary : AppColors.inkMuted,
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
                     label,
                     style: AppTextStyles.body.copyWith(
-                      color: selected ? AppColors.charcoal : AppColors.sand,
+                      color: selected ? AppColors.onPrimary : AppColors.ink,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                     ),
                   ),

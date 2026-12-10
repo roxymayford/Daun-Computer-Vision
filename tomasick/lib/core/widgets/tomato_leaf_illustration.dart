@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
-/// Line-art compound tomato leaf inside a Sand circle (`DESIGN.md` §2.3).
+/// Line-art compound tomato leaf inside a soft lime circle (`DESIGN.md` §2.3).
 class TomatoLeafIllustration extends StatelessWidget {
   /// Creates a [TomatoLeafIllustration].
   const TomatoLeafIllustration({super.key, this.circleSize = 88});
@@ -17,7 +17,7 @@ class TomatoLeafIllustration extends StatelessWidget {
       width: circleSize,
       height: circleSize,
       decoration: const BoxDecoration(
-        color: AppColors.sand,
+        color: AppColors.primaryContainer,
         shape: BoxShape.circle,
       ),
       child: Center(
@@ -41,7 +41,7 @@ class _TomatoLeafLinePainter extends CustomPainter {
     final double h = size.height;
 
     final Paint stroke = Paint()
-      ..color = AppColors.charcoal
+      ..color = AppColors.onPrimary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.4
       ..strokeCap = StrokeCap.round

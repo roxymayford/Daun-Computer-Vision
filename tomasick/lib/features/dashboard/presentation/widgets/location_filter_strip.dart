@@ -68,13 +68,8 @@ class LocationFilterStrip extends StatelessWidget {
             selected: selected,
             label: item.label,
             child: Material(
-              color: selected ? AppColors.hotPink : AppColors.charcoal,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                side: selected
-                    ? BorderSide.none
-                    : BorderSide(color: AppColors.sand.withAlpha(0x38)),
-              ),
+              color: selected ? AppColors.primary : AppColors.surface,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
               child: InkWell(
                 onTap: () => onSelectFilter(item.filter),
                 borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
@@ -91,7 +86,7 @@ class LocationFilterStrip extends StatelessWidget {
                       child: Text(
                         item.label,
                         style: AppTextStyles.caption.copyWith(
-                          color: selected ? AppColors.charcoal : AppColors.sand,
+                          color: selected ? AppColors.onPrimary : AppColors.ink,
                           fontWeight: selected
                               ? FontWeight.w700
                               : FontWeight.w500,

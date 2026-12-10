@@ -63,7 +63,7 @@ class ModelSwitcherScreen extends ConsumerWidget {
                           ? l10n.modelSwitcherUrlHint
                           : l10n.modelSwitcherZipPathHint,
                       hintStyle: AppTextStyles.caption.copyWith(
-                        color: AppColors.sand.withAlpha(0x73),
+                        color: AppColors.inkFaint,
                       ),
                     ),
                   ),
@@ -72,7 +72,7 @@ class ModelSwitcherScreen extends ConsumerWidget {
                     Text(
                       errorMsg!,
                       style: AppTextStyles.caption.copyWith(
-                        color: AppColors.hotPink,
+                        color: AppColors.tomato,
                       ),
                     ),
                   ],
@@ -135,14 +135,14 @@ class ModelSwitcherScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.charcoal,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.charcoal,
+        backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.sand),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.ink),
           tooltip: l10n.modelSwitcherBackSemantic,
           constraints: const BoxConstraints(
             minWidth: AppSpacing.minTouchTarget,
@@ -153,7 +153,7 @@ class ModelSwitcherScreen extends ConsumerWidget {
       ),
       body: modelAsync.when(
         loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.hotPink),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
         error: (Object error, _) => Padding(
           padding: const EdgeInsets.all(AppSpacing.screenPadding),
@@ -280,8 +280,8 @@ class ModelSwitcherScreen extends ConsumerWidget {
                                 if (isActive)
                                   AdaptiveStatusBadge(
                                     label: l10n.modelSwitcherActiveBadge,
-                                    backgroundColor: AppColors.hotPink,
-                                    foregroundColor: AppColors.charcoal,
+                                    backgroundColor: AppColors.primaryContainer,
+                                    foregroundColor: AppColors.onPrimary,
                                     icon: Icons.check_circle_outline_rounded,
                                   ),
                                 AdaptiveStatusBadge(
@@ -289,20 +289,19 @@ class ModelSwitcherScreen extends ConsumerWidget {
                                       ? l10n.modelSwitcherInstalledBadge
                                       : l10n.modelSwitcherNotInstalledBadge,
                                   backgroundColor: model.installed
-                                      ? AppColors.sand
-                                      : AppColors.sand.withAlpha(0x2E),
+                                      ? AppColors.surfaceMuted
+                                      : AppColors.amberContainer,
                                   foregroundColor: model.installed
-                                      ? AppColors.charcoal
-                                      : AppColors.sand,
+                                      ? AppColors.ink
+                                      : AppColors.onAmber,
                                 ),
                                 if (model.supportsCustomClasses)
                                   AdaptiveStatusBadge(
                                     label:
                                         l10n.modelSwitcherSupportsCustomBadge,
-                                    backgroundColor: AppColors.sand.withAlpha(
-                                      0x2E,
-                                    ),
-                                    foregroundColor: AppColors.sand,
+                                    backgroundColor: AppColors.bentoDarkSurface,
+                                    foregroundColor:
+                                        AppColors.bentoDarkOnSurface,
                                     icon: Icons.add_photo_alternate_outlined,
                                   ),
                               ],

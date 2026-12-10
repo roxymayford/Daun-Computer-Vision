@@ -128,14 +128,13 @@ class _SlideToStartButtonState extends State<SlideToStartButton> {
             child: Container(
               height: height,
               decoration: BoxDecoration(
-                color: AppColors.charcoal,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                border: Border.all(color: AppColors.sand.withAlpha(0x47)),
-                boxShadow: <BoxShadow>[
+                boxShadow: const <BoxShadow>[
                   BoxShadow(
-                    color: AppColors.charcoal.withAlpha(0x99),
+                    color: AppColors.navShadow,
                     blurRadius: 16,
-                    offset: const Offset(0, 6),
+                    offset: Offset(0, 6),
                   ),
                 ],
               ),
@@ -148,8 +147,8 @@ class _SlideToStartButtonState extends State<SlideToStartButton> {
                       Icons.check_rounded,
                       size: 20,
                       color: widget.enabled
-                          ? AppColors.sand.withAlpha(0xB8)
-                          : AppColors.sand.withAlpha(0x73),
+                          ? AppColors.inkMuted
+                          : AppColors.inkFaint,
                     ),
                   ),
                   Padding(
@@ -164,8 +163,8 @@ class _SlideToStartButtonState extends State<SlideToStartButton> {
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.title.copyWith(
                           color: widget.enabled
-                              ? AppColors.sand
-                              : AppColors.sand.withAlpha(0x73),
+                              ? AppColors.ink
+                              : AppColors.inkFaint,
                         ),
                       ),
                     ),
@@ -182,16 +181,16 @@ class _SlideToStartButtonState extends State<SlideToStartButton> {
                       height: handleSize,
                       decoration: BoxDecoration(
                         color: widget.enabled
-                            ? AppColors.hotPink
-                            : AppColors.sand.withAlpha(0x1F),
+                            ? AppColors.primary
+                            : AppColors.surfaceMuted,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.keyboard_double_arrow_right_rounded,
                         size: 24,
                         color: widget.enabled
-                            ? AppColors.charcoal
-                            : AppColors.sand.withAlpha(0x73),
+                            ? AppColors.onPrimary
+                            : AppColors.inkFaint,
                       ),
                     ),
                   ),

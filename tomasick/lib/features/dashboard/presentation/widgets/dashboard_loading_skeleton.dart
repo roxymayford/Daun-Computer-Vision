@@ -33,9 +33,8 @@ class _SkeletonBlock extends StatelessWidget {
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.charcoal,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
       ),
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Align(
@@ -44,7 +43,7 @@ class _SkeletonBlock extends StatelessWidget {
           width: 160,
           height: 16,
           decoration: BoxDecoration(
-            color: AppColors.sand.withAlpha(0x1F),
+            color: AppColors.surfaceMuted,
             borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
           ),
         ),

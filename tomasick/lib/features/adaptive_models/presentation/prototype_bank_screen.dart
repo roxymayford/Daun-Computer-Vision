@@ -130,7 +130,7 @@ class PrototypeBankScreen extends ConsumerWidget {
           decoration: InputDecoration(
             hintText: l10n.prototypeBankImportHint,
             hintStyle: AppTextStyles.caption.copyWith(
-              color: AppColors.sand.withAlpha(0x73),
+              color: AppColors.inkFaint,
             ),
           ),
         ),
@@ -195,14 +195,14 @@ class PrototypeBankScreen extends ConsumerWidget {
         false;
 
     return Scaffold(
-      backgroundColor: AppColors.charcoal,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.charcoal,
+        backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.sand),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.ink),
           tooltip: l10n.prototypeBankBackSemantic,
           constraints: const BoxConstraints(
             minWidth: AppSpacing.minTouchTarget,
@@ -213,7 +213,7 @@ class PrototypeBankScreen extends ConsumerWidget {
       ),
       body: bankAsync.when(
         loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.hotPink),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
         error: (Object err, _) => Padding(
           padding: const EdgeInsets.all(AppSpacing.screenPadding),
@@ -316,7 +316,7 @@ class PrototypeBankScreen extends ConsumerWidget {
                           Text(
                             l10n.prototypeBankEmptyBody,
                             style: AppTextStyles.body.copyWith(
-                              color: AppColors.sand.withAlpha(0xB8),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                         ],
@@ -363,8 +363,10 @@ class PrototypeBankScreen extends ConsumerWidget {
                                       AdaptiveStatusBadge(
                                         label: l10n
                                             .prototypeBankNeedsRecaptureBadge,
-                                        backgroundColor: AppColors.hotPink,
-                                        foregroundColor: AppColors.charcoal,
+                                        backgroundColor:
+                                            AppColors.tomatoContainer,
+                                        foregroundColor:
+                                            AppColors.onTomatoContainer,
                                         icon: Icons.camera_alt_outlined,
                                       ),
                                     ],
@@ -377,7 +379,7 @@ class PrototypeBankScreen extends ConsumerWidget {
                                     _renameClassDialog(ctx, ref, l10n, entry),
                                 icon: const Icon(
                                   Icons.edit_outlined,
-                                  color: AppColors.sand,
+                                  color: AppColors.ink,
                                 ),
                                 tooltip: l10n.prototypeBankRenameAction,
                                 constraints: const BoxConstraints(
@@ -391,7 +393,7 @@ class PrototypeBankScreen extends ConsumerWidget {
                                     _deleteClassDialog(ctx, ref, l10n, entry),
                                 icon: const Icon(
                                   Icons.delete_outline_rounded,
-                                  color: AppColors.hotPink,
+                                  color: AppColors.tomato,
                                 ),
                                 tooltip: l10n.prototypeBankDeleteAction,
                                 constraints: const BoxConstraints(

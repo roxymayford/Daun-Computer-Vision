@@ -36,26 +36,26 @@ SeverityStyle severityStyleFor(
 ) {
   return switch (severity) {
     DiseaseSeverity.none => SeverityStyle(
-      background: AppColors.sand,
-      foreground: AppColors.charcoal,
+      background: AppColors.primaryContainer,
+      foreground: AppColors.onPrimary,
       icon: Icons.check_circle_outline_rounded,
       label: l10n.diseaseSeverityNone,
     ),
     DiseaseSeverity.low => SeverityStyle(
-      background: AppColors.sand.withAlpha(0x2E),
-      foreground: AppColors.sand,
+      background: AppColors.amberContainer,
+      foreground: AppColors.onAmber,
       icon: Icons.info_outline_rounded,
       label: l10n.diseaseSeverityLow,
     ),
     DiseaseSeverity.medium => SeverityStyle(
-      background: AppColors.sand.withAlpha(0x2E),
-      foreground: AppColors.sand,
+      background: AppColors.amberContainer,
+      foreground: AppColors.onAmber,
       icon: Icons.warning_amber_rounded,
       label: l10n.diseaseSeverityMedium,
     ),
     DiseaseSeverity.high => SeverityStyle(
-      background: AppColors.hotPink,
-      foreground: AppColors.charcoal,
+      background: AppColors.tomatoContainer,
+      foreground: AppColors.onTomatoContainer,
       icon: Icons.priority_high_rounded,
       label: l10n.diseaseSeverityHigh,
     ),

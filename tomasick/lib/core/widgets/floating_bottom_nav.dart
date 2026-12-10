@@ -42,14 +42,13 @@ class FloatingBottomNav extends StatelessWidget {
             Container(
               height: AppSpacing.navHeight,
               decoration: BoxDecoration(
-                color: AppColors.charcoal,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                border: Border.all(color: AppColors.sand.withAlpha(0x47)),
-                boxShadow: <BoxShadow>[
+                boxShadow: const <BoxShadow>[
                   BoxShadow(
-                    color: AppColors.charcoal.withAlpha(0x99),
+                    color: AppColors.navShadow,
                     blurRadius: 24,
-                    offset: const Offset(0, 8),
+                    offset: Offset(0, 8),
                   ),
                 ],
               ),
@@ -122,9 +121,7 @@ class _NavTabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color foreground = selected
-        ? AppColors.hotPink
-        : AppColors.sand.withAlpha(0xB8);
+    final Color foreground = selected ? AppColors.ink : AppColors.inkMuted;
 
     return Semantics(
       button: true,
@@ -189,7 +186,9 @@ class _CenterScanFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color background = selected ? AppColors.hotPink : AppColors.sand;
+    final Color background = selected
+        ? AppColors.primary
+        : AppColors.primaryContainer;
 
     return Semantics(
       button: true,
@@ -199,7 +198,7 @@ class _CenterScanFab extends StatelessWidget {
         color: background,
         shape: const CircleBorder(),
         elevation: 4,
-        shadowColor: AppColors.charcoal.withAlpha(0x99),
+        shadowColor: AppColors.navShadow,
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
@@ -211,7 +210,7 @@ class _CenterScanFab extends StatelessWidget {
               child: const Icon(
                 Icons.center_focus_weak_rounded,
                 size: 28,
-                color: AppColors.charcoal,
+                color: AppColors.onPrimary,
               ),
             ),
           ),

@@ -56,12 +56,11 @@ class PhotoTipsSheet extends StatelessWidget {
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: Container(
         width: double.infinity,
-        decoration: BoxDecoration(
-          color: AppColors.charcoal,
-          borderRadius: const BorderRadius.vertical(
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppSpacing.radiusSheetTop),
           ),
-          border: Border.all(color: AppColors.sand.withAlpha(0x47)),
         ),
         child: SafeArea(
           top: false,
@@ -81,7 +80,7 @@ class PhotoTipsSheet extends StatelessWidget {
                     width: AppSpacing.xxxl + AppSpacing.sm,
                     height: AppSpacing.xs,
                     decoration: BoxDecoration(
-                      color: AppColors.sand.withAlpha(0x38),
+                      color: AppColors.divider,
                       borderRadius: BorderRadius.circular(
                         AppSpacing.radiusPill,
                       ),
@@ -100,8 +99,8 @@ class PhotoTipsSheet extends StatelessWidget {
                       onPressed: () => Navigator.of(context).pop(),
                       tooltip: l10n.photoTipsCloseSemantic,
                       style: IconButton.styleFrom(
-                        backgroundColor: AppColors.sand.withAlpha(0x1F),
-                        foregroundColor: AppColors.sand,
+                        backgroundColor: AppColors.surfaceMuted,
+                        foregroundColor: AppColors.ink,
                         minimumSize: const Size(
                           AppSpacing.minTouchTarget,
                           AppSpacing.minTouchTarget,
@@ -114,9 +113,7 @@ class PhotoTipsSheet extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   l10n.photoTipsSubtitle,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.sand.withAlpha(0xB8),
-                  ),
+                  style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Flexible(
@@ -163,7 +160,7 @@ class _TipCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.sand.withAlpha(0x1F),
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
       ),
       child: Row(
@@ -179,15 +176,13 @@ class _TipCard extends StatelessWidget {
                   title,
                   style: AppTextStyles.body.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: AppColors.sand,
+                    color: AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   body,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.sand.withAlpha(0xB8),
-                  ),
+                  style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
                 ),
               ],
             ),
@@ -216,7 +211,7 @@ class _TipTomatoBadge extends StatelessWidget {
       width: AppSpacing.minTouchTarget,
       height: AppSpacing.minTouchTarget,
       decoration: BoxDecoration(
-        color: AppColors.sand,
+        color: AppColors.primaryContainer,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
       ),
       child: Stack(
@@ -233,10 +228,10 @@ class _TipTomatoBadge extends StatelessWidget {
               width: 18,
               height: 18,
               decoration: const BoxDecoration(
-                color: AppColors.charcoal,
+                color: AppColors.surface,
                 shape: BoxShape.circle,
               ),
-              child: Icon(overlayIcon, size: 12, color: AppColors.sand),
+              child: Icon(overlayIcon, size: 12, color: AppColors.onPrimary),
             ),
           ),
         ],
@@ -256,10 +251,10 @@ class _MiniTomatoLeafPainter extends CustomPainter {
     final double h = size.height;
 
     final Paint leafFill = Paint()
-      ..color = AppColors.hotPink
+      ..color = AppColors.primary
       ..style = PaintingStyle.fill;
     final Paint veinStroke = Paint()
-      ..color = AppColors.charcoal
+      ..color = AppColors.onPrimary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
@@ -298,7 +293,7 @@ class _MiniTomatoLeafPainter extends CustomPainter {
 
     if (kind == _TipKind.frame) {
       final Paint bracket = Paint()
-        ..color = AppColors.charcoal.withAlpha(170)
+        ..color = AppColors.onPrimary.withAlpha(170)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..strokeCap = StrokeCap.round;

@@ -166,19 +166,19 @@ class _DetectionBoxPainter extends CustomPainter {
   _BoxColors _colorsFor(LiveDetection detection) {
     if (detection.score < config.tierConfidentMin) {
       return const _BoxColors(
-        border: AppColors.charcoal,
-        foreground: AppColors.sand,
+        border: AppColors.amber,
+        foreground: AppColors.onAmber,
       );
     }
     if (isHealthyClass(detection.classId)) {
       return const _BoxColors(
-        border: AppColors.sand,
-        foreground: AppColors.charcoal,
+        border: AppColors.primary,
+        foreground: AppColors.onPrimary,
       );
     }
     return const _BoxColors(
-      border: AppColors.hotPink,
-      foreground: AppColors.charcoal,
+      border: AppColors.tomato,
+      foreground: AppColors.onTomato,
     );
   }
 

@@ -38,11 +38,11 @@ class DashboardBentoKpiRow extends StatelessWidget {
         children: <Widget>[
           Expanded(
             child: _BentoKpiTile(
-              backgroundColor: AppColors.sand,
-              foregroundColor: AppColors.charcoal,
-              subtitleColor: AppColors.charcoal,
-              badgeBackground: AppColors.charcoal,
-              badgeForeground: AppColors.sand,
+              backgroundColor: AppColors.primaryContainer,
+              foregroundColor: AppColors.onPrimary,
+              subtitleColor: AppColors.onPrimary,
+              badgeBackground: AppColors.ink,
+              badgeForeground: AppColors.surface,
               title: l10n.dashboardHealthHealthyLabel,
               countText: '${summary.healthy}',
               subtitle: l10n.dashboardBentoHealthySubtitle,
@@ -52,15 +52,11 @@ class DashboardBentoKpiRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.cardGap),
           Expanded(
             child: _BentoKpiTile(
-              backgroundColor: AppColors.charcoal,
-              foregroundColor: AppColors.sand,
-              subtitleColor: AppColors.sand.withAlpha(0xB8),
-              badgeBackground: hasAttention
-                  ? AppColors.hotPink
-                  : AppColors.sand.withAlpha(0x1F),
-              badgeForeground: hasAttention
-                  ? AppColors.charcoal
-                  : AppColors.sand,
+              backgroundColor: AppColors.surface,
+              foregroundColor: AppColors.ink,
+              subtitleColor: AppColors.inkMuted,
+              badgeBackground: hasAttention ? AppColors.tomato : AppColors.ink,
+              badgeForeground: AppColors.surface,
               title: l10n.dashboardAttentionTitle,
               countText: '$attentionCount',
               subtitle: l10n.dashboardBentoAttentionSubtitle,
@@ -102,14 +98,11 @@ class _BentoKpiTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: backgroundColor == AppColors.charcoal
-            ? Border.all(color: AppColors.sand.withAlpha(0x38))
-            : null,
-        boxShadow: <BoxShadow>[
+        boxShadow: const <BoxShadow>[
           BoxShadow(
-            color: AppColors.charcoal.withAlpha(0x66),
+            color: AppColors.cardShadow,
             blurRadius: 8,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),

@@ -46,9 +46,8 @@ class HistoryEntryCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.charcoal,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
       ),
       child: Material(
         color: Colors.transparent,
@@ -92,16 +91,16 @@ class HistoryEntryCard extends StatelessWidget {
                             ),
                             if (scan.isCorrected)
                               _CompactBadge(
-                                background: AppColors.sand.withAlpha(0x1F),
-                                foreground: AppColors.sand,
+                                background: AppColors.surfaceMuted,
+                                foreground: AppColors.ink,
                                 icon: Icons.edit_note_rounded,
                                 label: l10n.historyCorrectedBadge,
                               ),
                             if (locationName != null &&
                                 locationName!.isNotEmpty)
                               _CompactBadge(
-                                background: AppColors.sand.withAlpha(0x1F),
-                                foreground: AppColors.sand.withAlpha(0xB8),
+                                background: AppColors.surfaceMuted,
+                                foreground: AppColors.inkMuted,
                                 icon: Icons.place_outlined,
                                 label: locationName!,
                               ),
@@ -116,9 +115,9 @@ class HistoryEntryCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  BentoActionBadge(
-                    backgroundColor: AppColors.sand.withAlpha(0x1F),
-                    iconColor: AppColors.sand,
+                  const BentoActionBadge(
+                    backgroundColor: AppColors.surfaceMuted,
+                    iconColor: AppColors.ink,
                     size: 28,
                   ),
                 ],
@@ -148,16 +147,16 @@ class _ScanThumbnail extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
             child: Container(
-              color: AppColors.sand.withAlpha(0x1F),
+              color: AppColors.surfaceMuted,
               child: Image.file(
                 File(path),
                 width: 60,
                 height: 60,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Center(
+                errorBuilder: (_, _, _) => const Center(
                   child: Icon(
                     Icons.eco_rounded,
-                    color: AppColors.sand.withAlpha(0xB8),
+                    color: AppColors.inkMuted,
                     size: 26,
                   ),
                 ),
@@ -173,7 +172,7 @@ class _ScanThumbnail extends StatelessWidget {
               decoration: BoxDecoration(
                 color: status.background,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.charcoal, width: 1.5),
+                border: Border.all(color: AppColors.surface, width: 1.5),
               ),
               alignment: Alignment.center,
               child: Icon(status.icon, size: 11, color: status.foreground),
@@ -244,23 +243,23 @@ class _EntryStatusVisual {
 _EntryStatusVisual _statusFor(ScanRecord scan, AppLocalizations l10n) {
   if (scan.tier == ConfidenceTier.uncertain) {
     return _EntryStatusVisual(
-      background: AppColors.sand.withAlpha(0x2E),
-      foreground: AppColors.sand,
+      background: AppColors.amberContainer,
+      foreground: AppColors.onAmber,
       icon: Icons.help_outline_rounded,
       label: l10n.historyStatusUncertain,
     );
   }
   if (isHealthyClass(scan.primaryClassId)) {
     return _EntryStatusVisual(
-      background: AppColors.sand,
-      foreground: AppColors.charcoal,
+      background: AppColors.primaryContainer,
+      foreground: AppColors.onPrimary,
       icon: Icons.check_circle_outline_rounded,
       label: l10n.historyStatusHealthy,
     );
   }
   return _EntryStatusVisual(
-    background: AppColors.hotPink,
-    foreground: AppColors.charcoal,
+    background: AppColors.tomatoContainer,
+    foreground: AppColors.onTomatoContainer,
     icon: Icons.warning_amber_rounded,
     label: l10n.historyStatusDisease,
   );

@@ -50,7 +50,7 @@ class EncyclopediaScreen extends ConsumerWidget {
                   Text(
                     l10n.encyclopediaSubtitle,
                     style: AppTextStyles.body.copyWith(
-                      color: AppColors.sand.withAlpha(0xB8),
+                      color: AppColors.inkMuted,
                     ),
                   ),
                 ],
@@ -61,7 +61,7 @@ class EncyclopediaScreen extends ConsumerWidget {
             loading: () => const SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
-                child: CircularProgressIndicator(color: AppColors.hotPink),
+                child: CircularProgressIndicator(color: AppColors.primary),
               ),
             ),
             error: (Object error, StackTrace stackTrace) => SliverPadding(
@@ -150,14 +150,13 @@ class _DiseaseListCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.charcoal,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
-        boxShadow: <BoxShadow>[
+        boxShadow: const <BoxShadow>[
           BoxShadow(
-            color: AppColors.charcoal.withAlpha(0x66),
+            color: AppColors.cardShadow,
             blurRadius: 8,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -210,9 +209,9 @@ class _DiseaseListCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Icon(
+                  const Icon(
                     Icons.chevron_right_rounded,
-                    color: AppColors.sand.withAlpha(0xB8),
+                    color: AppColors.inkMuted,
                   ),
                 ],
               ),
@@ -240,14 +239,13 @@ class _CatalogErrorCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.charcoal,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
-        boxShadow: <BoxShadow>[
+        boxShadow: const <BoxShadow>[
           BoxShadow(
-            color: AppColors.charcoal.withAlpha(0x66),
+            color: AppColors.cardShadow,
             blurRadius: 8,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),

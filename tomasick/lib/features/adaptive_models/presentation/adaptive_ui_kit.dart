@@ -4,7 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 
-/// Shared Bento surface card styled strictly with `DESIGN.md` Charcoal/Sand tokens.
+/// Shared Bento surface card styled strictly with Build 18 light tokens.
 class AdaptiveSurfaceCard extends StatelessWidget {
   /// Creates an [AdaptiveSurfaceCard].
   const AdaptiveSurfaceCard({
@@ -17,7 +17,7 @@ class AdaptiveSurfaceCard extends StatelessWidget {
   /// Card interior content.
   final Widget child;
 
-  /// Uses a 2 px Hot Pink accent border when `true`.
+  /// Uses a 2 px [AppColors.primary] border when `true`.
   final bool highlighted;
 
   /// Internal padding.
@@ -28,24 +28,26 @@ class AdaptiveSurfaceCard extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: highlighted
-            ? AppColors.hotPink.withAlpha(0x1F)
-            : AppColors.charcoal,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
         border: Border.all(
-          color: highlighted
-              ? AppColors.hotPink
-              : AppColors.sand.withAlpha(0x38),
+          color: highlighted ? AppColors.primary : AppColors.divider,
           width: highlighted ? 2 : 1,
         ),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: AppColors.cardShadow,
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
       child: child,
     );
   }
 }
 
-/// Pill badge using verified WCAG contrast pairs (`charcoal` over `sand`/`hotPink`,
-/// or `sand` over muted translucent `sand`).
+/// Pill badge using verified Build 18 WCAG contrast pairs.
 class AdaptiveStatusBadge extends StatelessWidget {
   /// Creates an [AdaptiveStatusBadge].
   const AdaptiveStatusBadge({
@@ -99,7 +101,7 @@ class AdaptiveStatusBadge extends StatelessWidget {
   }
 }
 
-/// Informational or progress banner styled with `sand.withAlpha(0x2E)`.
+/// Informational or progress banner styled with Build 18 `amberContainer`.
 class AdaptiveBannerCard extends StatelessWidget {
   /// Creates an [AdaptiveBannerCard].
   const AdaptiveBannerCard({
@@ -119,7 +121,7 @@ class AdaptiveBannerCard extends StatelessWidget {
   /// Optional determinate progress value.
   final double? progressValue;
 
-  /// Whether to show an active Hot Pink progress bar beneath [message].
+  /// Whether to show an active progress bar beneath [message].
   final bool showProgress;
 
   @override
@@ -127,9 +129,9 @@ class AdaptiveBannerCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.sand.withAlpha(0x2E),
+        color: AppColors.amberContainer,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSmallCard),
-        border: Border.all(color: AppColors.sand.withAlpha(0x38)),
+        border: Border.all(color: AppColors.amber),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,22 +140,21 @@ class AdaptiveBannerCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Icon(icon, size: 20, color: AppColors.sand),
+              Icon(icon, size: 20, color: AppColors.onAmber),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
                   message,
-                  style: AppTextStyles.body.copyWith(color: AppColors.sand),
+                  style: AppTextStyles.body.copyWith(color: AppColors.onAmber),
                 ),
               ),
             ],
           ),
           if (showProgress) ...<Widget>[
             const SizedBox(height: AppSpacing.md),
-            LinearProgressIndicator(
-              value: progressValue,
-              color: AppColors.hotPink,
-              backgroundColor: AppColors.sand.withAlpha(0x1F),
+            const LinearProgressIndicator(
+              color: AppColors.primary,
+              backgroundColor: AppColors.surfaceMuted,
             ),
           ],
         ],

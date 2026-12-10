@@ -154,7 +154,6 @@ class StudentDetector(_BaseModule):
                 num_classes=tv_num_classes,
                 min_size=imgsz,
                 max_size=imgsz,
-                fixed_size=(imgsz, imgsz),
             )
         elif head == "retinanet_resnet50_fpn":
             anchor_sizes = tuple((s,) for s in (32, 64, 128, 256, 512))
@@ -165,7 +164,6 @@ class StudentDetector(_BaseModule):
                 anchor_generator=AnchorGenerator(anchor_sizes, aspect_ratios),
                 min_size=imgsz,
                 max_size=imgsz,
-                fixed_size=(imgsz, imgsz),
             )
         else:
             raise ValueError(f"Unsupported student head '{head}'")

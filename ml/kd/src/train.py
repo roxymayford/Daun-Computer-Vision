@@ -50,10 +50,15 @@ def _compute_embed_loss(
     for b_idx, tgt in enumerate(targets):
         boxes = tgt["boxes"]
         labels = tgt["labels"]
+        orig_labels = tgt.get("orig_labels")
         if len(boxes) == 0:
             continue
-        for box, tv_lbl in zip(boxes, labels):
-            raw_cid = int(tv_lbl.item()) - 1
+        for idx, (box, tv_lbl) in enumerate(zip(boxes, labels)):
+            raw_cid = (
+                int(orig_labels[idx].item())
+                if orig_labels is not None
+                else (int(tv_lbl.item()) - 1)
+            )
             if raw_cid not in base_yolo_to_idx:
                 continue
             x1, y1, x2, y2 = box.tolist()
@@ -105,12 +110,14 @@ def run_smoke_test(cfg: Dict[str, Any]) -> Dict[str, Any]:
         {
             "boxes": torch.tensor([[64.0, 64.0, 220.0, 220.0], [300.0, 300.0, 460.0, 460.0]], device=device),
             "labels": torch.tensor([1, 3], dtype=torch.int64, device=device),
+            "orig_labels": torch.tensor([0, 2], dtype=torch.int64, device=device),
             "image_id": torch.tensor([0], device=device),
             "is_negative": False,
         },
         {
             "boxes": torch.zeros((0, 4), dtype=torch.float32, device=device),
             "labels": torch.zeros((0,), dtype=torch.int64, device=device),
+            "orig_labels": torch.zeros((0,), dtype=torch.int64, device=device),
             "image_id": torch.tensor([1], device=device),
             "is_negative": True,
         },

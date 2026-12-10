@@ -264,7 +264,7 @@ class YoloTorchvisionDataset:
             orig_h,
             num_classes=self.num_classes,
             allowed_classes=self.allowed_classes,
-            class_agnostic=self.class_agnostic,
+            class_agnostic=False,
         )
         img, boxes, labels = letterbox_image_and_boxes(img, boxes, labels, target_size=self.imgsz)
         if self.is_train:
@@ -276,19 +276,26 @@ class YoloTorchvisionDataset:
         img_tensor = TF.to_tensor(img)  # [3, imgsz, imgsz] float32 in [0, 1]
         if boxes:
             box_tensor = torch.tensor(boxes, dtype=torch.float32)
-            lbl_tensor = torch.tensor(labels, dtype=torch.int64)
+            orig_lbl_tensor = torch.tensor([lbl - 1 for lbl in labels], dtype=torch.int64)
+            lbl_tensor = (
+                torch.ones_like(orig_lbl_tensor)
+                if self.class_agnostic
+                else torch.tensor(labels, dtype=torch.int64)
+            )
             assert int(lbl_tensor.min().item()) >= 1, (
                 f"Torchvision labels must be >= 1, got {lbl_tensor.tolist()}"
             )
             is_negative = False
         else:
             box_tensor = torch.zeros((0, 4), dtype=torch.float32)
+            orig_lbl_tensor = torch.zeros((0,), dtype=torch.int64)
             lbl_tensor = torch.zeros((0,), dtype=torch.int64)
             is_negative = True
 
         target: Dict[str, Any] = {
             "boxes": box_tensor,
             "labels": lbl_tensor,
+            "orig_labels": orig_lbl_tensor,
             "image_id": torch.tensor([idx], dtype=torch.int64),
             "is_negative": is_negative,
             "image_path": str(img_p),

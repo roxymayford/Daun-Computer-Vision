@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import shutil
 import subprocess
@@ -44,9 +45,14 @@ def main() -> None:
     if str(kd_root) not in sys.path:
         sys.path.insert(0, str(kd_root))
 
-    from kaggle.run_kd import main as kd_main
-
-    kd_main(["--phase", "all_backbones", *sys.argv[1:]])
+    runner_path = kd_root / "kaggle" / "run_kd.py"
+    spec = importlib.util.spec_from_file_location("kd_run_kd", str(runner_path))
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load runner spec from {runner_path}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["kd_run_kd"] = mod
+    spec.loader.exec_module(mod)
+    mod.main(["--phase", "all_backbones", *sys.argv[1:]])
 
 
 if __name__ == "__main__":

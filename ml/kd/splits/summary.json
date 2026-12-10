@@ -1,0 +1,11 @@
+{
+  "train_unique": 14237,
+  "train_effective": 16541,
+  "val": 3144,
+  "test": 555,
+  "field_val": 176,
+  "field_test": 43,
+  "neg_train": 800,
+  "neg_val": 150,
+  "neg_test": 120
+}

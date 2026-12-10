@@ -178,6 +178,8 @@ def train_experiment(
     temperature: Optional[float] = None,
     resume: bool = False,
     is_tune: bool = False,
+    val_interval: int = 2,
+    eval_test: bool = False,
 ) -> Dict[str, Any]:
     """Train one student experiment (`E1..E4` or `E6`) and evaluate on val/test."""
     import torch
@@ -185,7 +187,7 @@ def train_experiment(
 
     from .data import YoloTorchvisionDataset, detection_collate_fn
     from .distill import DistillationLoss
-    from .evaluate import evaluate_detector
+    from .evaluate import evaluate_detector, measure_model_profile
     from .student import build_student
     from .teacher import YOLO26Teacher
     from .utils import get_device
@@ -230,12 +232,14 @@ def train_experiment(
         allowed_classes=allowed_classes,
         class_agnostic=is_e6,
     )
+    pin_mem = device.type == "cuda"
     train_loader = DataLoader(
         train_ds,
         batch_size=bs,
         shuffle=True,
         num_workers=int(cfg["train"]["num_workers"]),
         collate_fn=detection_collate_fn,
+        pin_memory=pin_mem,
         drop_last=False,
     )
     val_loader = DataLoader(
@@ -244,6 +248,7 @@ def train_experiment(
         shuffle=False,
         num_workers=int(cfg["train"]["num_workers"]),
         collate_fn=detection_collate_fn,
+        pin_memory=pin_mem,
     )
 
     teacher: Optional[YOLO26Teacher] = None
@@ -323,6 +328,14 @@ def train_experiment(
         "lr",
     ]
 
+    def _predict_batch(imgs_batch: Sequence[Any]) -> Any:
+        with torch.no_grad():
+            preds, _ = student([im.to(device) for im in imgs_batch], None)
+        return preds
+
+    interval = max(1, int(val_interval))
+    epochs_since_val = 0
+
     for epoch in range(start_epoch, n_epochs):
         student.train()
         kd_loss_fn.train()
@@ -366,22 +379,45 @@ def train_experiment(
             steps += 1
 
         scheduler.step()
-        student.eval()
+        epochs_since_val += 1
+        should_val = (epoch == 0) or ((epoch + 1) % interval == 0) or (epoch == n_epochs - 1)
+        val_m50_str: Any = ""
+        val_m95_str: Any = ""
 
-        def _predict_batch(imgs_batch):
-            with torch.no_grad():
-                preds, _ = student([im.to(device) for im in imgs_batch], None)
-            return preds
+        if should_val:
+            student.eval()
+            val_metrics = evaluate_detector(
+                _predict_batch,
+                val_loader,
+                split="val",
+                fpr_confs=cfg["eval"]["fpr_confs"],
+                labels_are_one_indexed=True,
+            )
+            val_m50 = float(val_metrics["map50"])
+            val_m95 = float(val_metrics["map50_95"])
+            val_m50_str = val_m50
+            val_m95_str = val_m95
 
-        val_metrics = evaluate_detector(
-            _predict_batch,
-            val_loader,
-            split="val",
-            fpr_confs=cfg["eval"]["fpr_confs"],
-            labels_are_one_indexed=True,
-        )
-        val_m50 = float(val_metrics["map50"])
-        val_m95 = float(val_metrics["map50_95"])
+            if val_m95 > best_map50_95:
+                best_map50_95 = val_m95
+                best_map50 = val_m50
+                no_improve = 0
+                save_checkpoint(
+                    {
+                        "epoch": epoch,
+                        "student": student.state_dict(),
+                        "kd_loss": kd_loss_fn.state_dict(),
+                        "best_map50": best_map50,
+                        "best_map50_95": best_map50_95,
+                        "backbone": backbone,
+                        "exp": exp,
+                        "seed": seed,
+                    },
+                    best_ckpt,
+                )
+            else:
+                no_improve += epochs_since_val
+            epochs_since_val = 0
 
         denom = float(max(1, steps))
         append_csv_row(
@@ -393,31 +429,11 @@ def train_experiment(
                 "loss_det": round(running["loss_det"] / denom, 5),
                 "loss_feat": round(running["loss_feat"] / denom, 5),
                 "loss_logit": round(running["loss_logit"] / denom, 5),
-                "val_map50": val_m50,
-                "val_map50_95": val_m95,
+                "val_map50": val_m50_str,
+                "val_map50_95": val_m95_str,
                 "lr": round(optimizer.param_groups[0]["lr"], 7),
             },
         )
-
-        if val_m95 > best_map50_95:
-            best_map50_95 = val_m95
-            best_map50 = val_m50
-            no_improve = 0
-            save_checkpoint(
-                {
-                    "epoch": epoch,
-                    "student": student.state_dict(),
-                    "kd_loss": kd_loss_fn.state_dict(),
-                    "best_map50": best_map50,
-                    "best_map50_95": best_map50_95,
-                    "backbone": backbone,
-                    "exp": exp,
-                    "seed": seed,
-                },
-                best_ckpt,
-            )
-        else:
-            no_improve += 1
 
         save_checkpoint(
             {
@@ -432,15 +448,62 @@ def train_experiment(
             },
             last_ckpt,
         )
-        if no_improve >= patience:
+        if should_val and no_improve >= patience:
             break
 
     if teacher is not None:
         teacher.close()
+        del teacher
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
 
-    summary_csv = KD_ROOT / "results" / (
-        "tune_kd.csv" if is_tune else f"{exp}_{backbone}.csv"
+    test_res: Dict[str, Any] = {}
+    prof: Dict[str, Any] = {}
+    if eval_test and not is_tune:
+        if best_ckpt.is_file():
+            best_state = load_checkpoint(best_ckpt, map_location="cpu")
+            student.load_state_dict(best_state["student"])
+        student.to(device).eval()
+        test_ds = YoloTorchvisionDataset(
+            data_root,
+            split="test",
+            imgsz=imgsz,
+            is_train=False,
+            num_classes=int(cfg["num_classes"]),
+            allowed_classes=allowed_classes,
+            class_agnostic=is_e6,
+        )
+        test_loader = DataLoader(
+            test_ds,
+            batch_size=bs,
+            shuffle=False,
+            num_workers=int(cfg["train"]["num_workers"]),
+            collate_fn=detection_collate_fn,
+            pin_memory=pin_mem,
+        )
+        test_res = evaluate_detector(
+            _predict_batch,
+            test_loader,
+            split="test",
+            allow_test=True,
+            fpr_confs=cfg["eval"]["fpr_confs"],
+            labels_are_one_indexed=True,
+        )
+        prof = measure_model_profile(
+            student,
+            imgsz=imgsz,
+            device=device,
+            warmup=int(cfg["eval"]["latency_warmup"]),
+            runs=int(cfg["eval"]["latency_runs"]),
+            is_ultralytics=False,
+        )
+
+    summary_name = (
+        "tune_kd.csv"
+        if is_tune
+        else (f"{exp}_{backbone}_train.csv" if is_e6 else f"{exp}_{backbone}.csv")
     )
+    summary_csv = KD_ROOT / "results" / summary_name
     sum_fields = [
         "exp",
         "backbone",
@@ -450,6 +513,15 @@ def train_experiment(
         "temperature",
         "best_val_map50",
         "best_val_map50_95",
+        "test_map50",
+        "test_map50_95",
+        "neg_fpr_035",
+        "neg_fpr_065",
+        "params_m",
+        "gflops",
+        "size_mb",
+        "latency_fp32_ms",
+        "latency_fp16_ms",
         "best_ckpt",
     ]
     summary_row = {
@@ -461,6 +533,15 @@ def train_experiment(
         "temperature": temp,
         "best_val_map50": best_map50,
         "best_val_map50_95": best_map50_95,
+        "test_map50": test_res.get("map50", ""),
+        "test_map50_95": test_res.get("map50_95", ""),
+        "neg_fpr_035": test_res.get("neg_fpr_035", ""),
+        "neg_fpr_065": test_res.get("neg_fpr_065", ""),
+        "params_m": prof.get("params_m", ""),
+        "gflops": prof.get("gflops", ""),
+        "size_mb": prof.get("size_mb", ""),
+        "latency_fp32_ms": prof.get("latency_fp32_ms", ""),
+        "latency_fp16_ms": prof.get("latency_fp16_ms", ""),
         "best_ckpt": str(best_ckpt),
     }
     append_csv_row(summary_csv, sum_fields, summary_row)
@@ -517,6 +598,8 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     parser.add_argument("--tune", action="store_true")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--val-interval", type=int, default=2)
+    parser.add_argument("--eval-test", action="store_true")
     args = parser.parse_args(argv)
 
     cfg = load_config(args.config)
@@ -540,6 +623,8 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
             lambda_logit=args.lambda_logit,
             temperature=args.temperature,
             resume=args.resume,
+            val_interval=args.val_interval,
+            eval_test=args.eval_test,
         )
     print(json.dumps(out, indent=2))
 

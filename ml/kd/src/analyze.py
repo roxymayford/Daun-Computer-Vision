@@ -149,9 +149,14 @@ def generate_figures(results_dir: str | Path | None = None, figures_dir: str | P
         fig, ax = plt.subplots(figsize=(8, 4.5))
         for hf in hist_files[:8]:
             rows = read_csv_rows(hf)
-            epochs = [int(r["epoch"]) for r in rows if r.get("epoch")]
-            m95 = [float(r["val_map50_95"]) for r in rows if r.get("val_map50_95")]
-            if epochs and m95:
+            pairs = [
+                (int(r["epoch"]), float(r["val_map50_95"]))
+                for r in rows
+                if r.get("epoch") and r.get("val_map50_95")
+            ]
+            if pairs:
+                epochs = [p[0] for p in pairs]
+                m95 = [p[1] for p in pairs]
                 ax.plot(epochs, m95, label=Path(hf).stem.replace("_history", ""))
         ax.set_xlabel("Epoch")
         ax.set_ylabel("Val mAP@0.5:0.95")

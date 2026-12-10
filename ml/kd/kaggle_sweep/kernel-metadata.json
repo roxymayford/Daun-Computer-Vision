@@ -1,0 +1,23 @@
+{
+  "id": "raihanshandiam/tomato-leaf-kd-cross-backbone-sweep",
+  "title": "Tomato Leaf KD Cross Backbone Sweep",
+  "code_file": "run_sweep.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [
+    "gpu"
+  ],
+  "dataset_sources": [
+    "yusufmurtaza01/tomato-leaf-disease",
+    "farukalam/tomato-leaf-diseases-detection-computer-vision",
+    "raihanshandiam/tomato-leaf-yolo-v4",
+    "yusufmurtaza01/plantdoc-object-detection-dataset"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": []
+}

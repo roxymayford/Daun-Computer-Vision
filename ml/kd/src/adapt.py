@@ -101,8 +101,12 @@ def run_domain_adaptation(
         model = build_student(backbone, num_classes=int(cfg["num_classes"]), pretrained=False, imgsz=imgsz).to(device)
         model.load_state_dict(load_checkpoint(ckpt_path)["student"])
         model.eval()
+        def _predict_no_grad(imgs_batch: Sequence[Any], m: Any = model) -> Any:
+            with torch.no_grad():
+                return m([i.to(device) for i in imgs_batch], None)[0]
+
         m0 = evaluate_detector(
-            lambda imgs: model([i.to(device) for i in imgs], None)[0],
+            lambda imgs: _predict_no_grad(imgs, model),
             eval_loader,
             split="test" if allow_test else "val",
             allow_test=allow_test,
@@ -129,7 +133,7 @@ def run_domain_adaptation(
                     opt.step()
             ft_model.eval()
             mk = evaluate_detector(
-                lambda imgs, m=ft_model: m([i.to(device) for i in imgs], None)[0],
+                lambda imgs, m=ft_model: _predict_no_grad(imgs, m),
                 eval_loader,
                 split="test" if allow_test else "val",
                 allow_test=allow_test,

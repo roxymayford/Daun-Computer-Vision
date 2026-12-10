@@ -15,7 +15,89 @@ from typing import List, Optional, Sequence
 
 REPO_URL = "https://github.com/roxymayford/Daun-Computer-Vision.git"
 REPO_BRANCH = "research/kd-lightweight-students"
-VALID_PHASES = {"smoke", "0", "1", "2", "3", "4", "5", "6", "7"}
+VALID_PHASES = {
+    "smoke",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "all_ghostnet",
+    "all_backbones",
+}
+
+
+def _warm_timm_backbones(backbones: Sequence[str], pretrained: bool) -> None:
+    if not pretrained:
+        return
+    import timm
+
+    for bb in dict.fromkeys(backbones):
+        try:
+            m = timm.create_model(bb, features_only=True, pretrained=True)
+            del m
+        except Exception as exc:
+            print(f"[warn] Pre-download timm backbone {bb} failed: {exc}")
+
+
+def _run_parallel_wave(
+    jobs: List[List[str]],
+    kd_root: Path,
+    cfg_path: str,
+    kaggle_input: str,
+) -> None:
+    import torch
+
+    n_gpus = torch.cuda.device_count() if torch.cuda.is_available() else 0
+    width = max(1, n_gpus)
+    runner = str(kd_root / "kaggle" / "run_kd.py")
+
+    for start in range(0, len(jobs), width):
+        batch = jobs[start : start + width]
+        if width >= 2 and len(batch) > 1:
+            procs = []
+            for slot, job_args in enumerate(batch):
+                env = os.environ.copy()
+                env["CUDA_VISIBLE_DEVICES"] = str(slot)
+                cmd = [
+                    sys.executable,
+                    runner,
+                    "--skip-pip",
+                    "--config",
+                    cfg_path,
+                    "--kaggle-input",
+                    kaggle_input,
+                    *job_args,
+                ]
+                print(f"[GPU {slot}] Launching: {' '.join(job_args)}")
+                procs.append((slot, job_args, subprocess.Popen(cmd, env=env, cwd=str(kd_root))))
+
+            failures = []
+            for slot, job_args, proc in procs:
+                rc = proc.wait()
+                if rc != 0:
+                    failures.append(f"GPU {slot} failed (rc={rc}): {' '.join(job_args)}")
+            sync_outputs_to_kaggle_working(kd_root)
+            if failures:
+                raise RuntimeError("; ".join(failures))
+        else:
+            for job_args in batch:
+                cmd = [
+                    sys.executable,
+                    runner,
+                    "--skip-pip",
+                    "--config",
+                    cfg_path,
+                    "--kaggle-input",
+                    kaggle_input,
+                    *job_args,
+                ]
+                print(f"[Sequential] Running: {' '.join(job_args)}")
+                subprocess.check_call(cmd, cwd=str(kd_root))
+                sync_outputs_to_kaggle_working(kd_root)
 
 
 def resolve_kd_root() -> Path:
@@ -206,6 +288,8 @@ def _run_single_phase(
             epochs=args.epochs,
             batch_size=args.batch_size,
             resume=args.resume,
+            val_interval=args.val_interval,
+            eval_test=args.eval_test,
         )
         print(json.dumps(res, indent=2))
 
@@ -224,6 +308,8 @@ def _run_single_phase(
                 epochs=args.epochs,
                 batch_size=args.batch_size,
                 resume=args.resume,
+                val_interval=args.val_interval,
+                eval_test=args.eval_test,
             )
         print(json.dumps(res, indent=2))
 
@@ -263,38 +349,144 @@ def _run_single_phase(
                 epochs=args.epochs,
                 batch_size=args.batch_size,
                 resume=args.resume,
+                val_interval=args.val_interval,
             )
         e6_res = evaluate_base_novel_protocol(
             cfg, backbone=backbone, ckpt_path=ckpt_p, seed=args.seed, allow_test=args.final
         )
-        student = build_student(
-            backbone_name=backbone,
-            num_classes=int(cfg["num_classes"]),
-            pretrained=False,
-            fpn_channels=int(cfg["student"]["fpn_channels"]),
-            imgsz=int(cfg["imgsz"]),
-            class_agnostic=True,
-            embed_dim=int(cfg["phase7"]["embed_dim"]),
-            cosine_scale=float(cfg["phase7"]["cosine_scale"]),
-        )
-        student.load_state_dict(load_checkpoint(ckpt_p)["student"])
-        exp_res = export_to_litert(
-            student, out_dir=kd_root / "mobile", stem=f"student_{backbone}_e6", imgsz=int(cfg["imgsz"])
-        )
-        wrapper = build_raw_export_wrapper(student, imgsz=int(cfg["imgsz"])).cpu().eval()
-        parity = verify_export_parity(
-            wrapper, exp_res["tflite_path"], imgsz=int(cfg["imgsz"]), num_images=int(cfg["phase7"]["parity_images"])
-        )
-        print(json.dumps({"e6": e6_res, "export": exp_res, "parity": parity}, indent=2))
+        export_info: dict | str
+        try:
+            student = build_student(
+                backbone_name=backbone,
+                num_classes=int(cfg["num_classes"]),
+                pretrained=False,
+                fpn_channels=int(cfg["student"]["fpn_channels"]),
+                imgsz=int(cfg["imgsz"]),
+                class_agnostic=True,
+                embed_dim=int(cfg["phase7"]["embed_dim"]),
+                cosine_scale=float(cfg["phase7"]["cosine_scale"]),
+            )
+            student.load_state_dict(load_checkpoint(ckpt_p)["student"])
+            exp_res = export_to_litert(
+                student, out_dir=kd_root / "mobile", stem=f"student_{backbone}_e6", imgsz=int(cfg["imgsz"])
+            )
+            wrapper = build_raw_export_wrapper(student, imgsz=int(cfg["imgsz"])).cpu().eval()
+            parity = verify_export_parity(
+                wrapper, exp_res["tflite_path"], imgsz=int(cfg["imgsz"]), num_images=int(cfg["phase7"]["parity_images"])
+            )
+            export_info = {"export": exp_res, "parity": parity}
+        except Exception as exc:
+            export_info = f"export_error: {type(exc).__name__}: {exc}"
+        status_path = kd_root / "results" / f"export_status_{backbone}.json"
+        status_path.parent.mkdir(parents=True, exist_ok=True)
+        status_path.write_text(json.dumps({"e6": e6_res, "litert": export_info}, indent=2), encoding="utf-8")
+        print(json.dumps({"e6": e6_res, "litert": export_info}, indent=2))
+
+    elif phase in {"all_ghostnet", "all_backbones"}:
+        _ensure_dataset_materialized(kd_root, cfg, args.kaggle_input)
+
+        def _train_job(exp: str, bb: str, bs_override: Optional[int] = None) -> List[str]:
+            cmd = [
+                "--phase",
+                "3" if exp == "E1" else "4",
+                "--backbone",
+                bb,
+                "--seed",
+                str(args.seed),
+                "--val-interval",
+                str(args.val_interval),
+                "--eval-test",
+            ]
+            if exp != "E1":
+                cmd.extend(["--exp", exp])
+            if args.epochs is not None:
+                cmd.extend(["--epochs", str(args.epochs)])
+            bs_val = bs_override if bs_override is not None else args.batch_size
+            if bs_val is not None:
+                cmd.extend(["--batch-size", str(bs_val)])
+            if args.resume:
+                cmd.append("--resume")
+            return cmd
+
+        def _e6_job(bb: str, bs_override: Optional[int] = None) -> List[str]:
+            cmd = [
+                "--phase",
+                "7",
+                "--backbone",
+                bb,
+                "--seed",
+                str(args.seed),
+                "--val-interval",
+                str(args.val_interval),
+                "--final",
+            ]
+            if args.epochs is not None:
+                cmd.extend(["--epochs", str(args.epochs)])
+            bs_val = bs_override if bs_override is not None else args.batch_size
+            if bs_val is not None:
+                cmd.extend(["--batch-size", str(bs_val)])
+            if args.resume:
+                cmd.append("--resume")
+            return cmd
+
+        def _adapt_job(bb: str) -> List[str]:
+            return [
+                "--phase",
+                "6",
+                "--exp",
+                "E4",
+                "--backbone",
+                bb,
+                "--seed",
+                str(args.seed),
+                "--final",
+            ]
+
+        if phase == "all_ghostnet":
+            bb = "ghostnet_100"
+            _warm_timm_backbones([bb], bool(cfg["student"]["backbone_pretrained"]))
+            _run_parallel_wave([_train_job("E1", bb), _train_job("E2", bb)], kd_root, cfg_path, args.kaggle_input)
+            _run_parallel_wave([_train_job("E3", bb), _train_job("E4", bb)], kd_root, cfg_path, args.kaggle_input)
+            _run_parallel_wave([_e6_job(bb), _adapt_job(bb)], kd_root, cfg_path, args.kaggle_input)
+        else:
+            _warm_timm_backbones(
+                ["mobilenetv3_large_100", "resnet18", "resnet50"],
+                bool(cfg["student"]["backbone_pretrained"]),
+            )
+            _run_parallel_wave(
+                [_train_job("E1", "mobilenetv3_large_100"), _train_job("E4", "mobilenetv3_large_100")],
+                kd_root,
+                cfg_path,
+                args.kaggle_input,
+            )
+            _run_parallel_wave(
+                [_train_job("E1", "resnet18"), _train_job("E4", "resnet18")],
+                kd_root,
+                cfg_path,
+                args.kaggle_input,
+            )
+            _run_parallel_wave(
+                [_train_job("E1", "resnet50", bs_override=8), _train_job("E4", "resnet50", bs_override=8)],
+                kd_root,
+                cfg_path,
+                args.kaggle_input,
+            )
+            _run_parallel_wave(
+                [_e6_job("resnet18"), _adapt_job("resnet18")],
+                kd_root,
+                cfg_path,
+                args.kaggle_input,
+            )
+        _run_single_phase("5", kd_root, cfg, cfg_path, args, backbone)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> None:
-    default_phases = os.environ.get("KD_PHASES", "smoke,0,1,2")
+    default_phases = os.environ.get("KD_PHASES", "all_ghostnet")
     parser = argparse.ArgumentParser(description="Kaggle runner for YOLO26s KD pipeline.")
     parser.add_argument(
         "--phase",
         default=default_phases,
-        help="Comma-separated phases to run in order (e.g. 'smoke,0,1,2').",
+        help="Comma-separated phases to run in order (e.g. 'all_ghostnet' or 'smoke,0,1,2').",
     )
     parser.add_argument("--config", default=None)
     parser.add_argument("--kaggle-input", default="/kaggle/input")
@@ -303,6 +495,8 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--batch-size", type=int, default=None)
+    parser.add_argument("--val-interval", type=int, default=2)
+    parser.add_argument("--eval-test", action="store_true")
     parser.add_argument("--tune", action="store_true")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--final", action="store_true")

@@ -59,7 +59,12 @@ def evaluate_detector(
     import torch
     from torchmetrics.detection.mean_ap import MeanAveragePrecision
 
-    metric = MeanAveragePrecision(box_format="xyxy", iou_type="bbox", class_metrics=True)
+    metric = MeanAveragePrecision(
+        box_format="xyxy",
+        iou_type="bbox",
+        class_metrics=True,
+        max_detection_thresholds=[1, 10, 300],
+    )
     neg_max_scores: List[float] = []
 
     for images, targets in dataloader:

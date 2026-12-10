@@ -32,16 +32,24 @@ def build_raw_export_wrapper(student: Any, imgsz: int = 640):
             feat_dict = self.backbone(normed)
             feats = list(feat_dict.values())
             # Raw per-level outputs concatenated or flattened for static TFLite signature
-            cls_logits = self.head.classification_head(feats)
-            bbox_regs = self.head.regression_head(feats)
+            cls_raw = self.head.classification_head(feats)
+            cls_logits = (
+                torch.cat(cls_raw, dim=1) if isinstance(cls_raw, (tuple, list)) else cls_raw
+            )
+            reg_raw = self.head.regression_head(feats)
+            outs: List[torch.Tensor] = [cls_logits]
+            if isinstance(reg_raw, (tuple, list)):
+                outs.extend(list(reg_raw))
+            else:
+                outs.append(reg_raw)
             if self.embed_branch is not None:
                 p3_p5 = feats[:3]
                 embeds = self.embed_branch(p3_p5)
                 flat_embeds = torch.cat(
                     [e.flatten(2).transpose(1, 2) for e in embeds], dim=1
                 )
-                return cls_logits, bbox_regs, flat_embeds
-            return cls_logits, bbox_regs
+                outs.append(flat_embeds)
+            return tuple(outs)
 
     return RawStudentExportWrapper(student).eval()
 
@@ -63,18 +71,29 @@ def export_to_litert(
     wrapper = build_raw_export_wrapper(student, imgsz=imgsz).cpu().eval()
     sample = torch.rand((1, 3, imgsz, imgsz), dtype=torch.float32)
 
+    with torch.no_grad():
+        n_outs = len(wrapper(sample))
+    out_names = ["cls_logits", "bbox_regs"]
+    if n_outs == 3 and student.embed_branch is None:
+        out_names.append("bbox_ctrness")
+    elif n_outs == 3:
+        out_names.append("embeddings")
+    elif n_outs >= 4:
+        out_names.extend(["bbox_ctrness", "embeddings"])
+        for extra_idx in range(4, n_outs):
+            out_names.append(f"extra_{extra_idx}")
+
     onnx_path = dst_dir / f"{stem}.onnx"
-    torch.onnx.export(
-        wrapper,
-        (sample,),
-        str(onnx_path),
-        opset_version=17,
-        input_names=["images"],
-        output_names=["cls_logits", "bbox_regs", "embeddings"]
-        if student.embed_branch is not None
-        else ["cls_logits", "bbox_regs"],
-        do_constant_folding=True,
-    )
+    onnx_kwargs = {
+        "opset_version": 17,
+        "input_names": ["images"],
+        "output_names": out_names,
+        "do_constant_folding": True,
+    }
+    try:
+        torch.onnx.export(wrapper, (sample,), str(onnx_path), dynamo=False, **onnx_kwargs)
+    except TypeError:
+        torch.onnx.export(wrapper, (sample,), str(onnx_path), **onnx_kwargs)
 
     tflite_path = dst_dir / f"{stem}_{quant}.tflite"
     converter_used = None
@@ -147,9 +166,14 @@ def verify_export_parity(
             pt_box = pt_outs[1].numpy()
             cls_diffs.append(float(np.max(np.abs(pt_cls - tfl_outs[0]))))
             box_diffs.append(float(np.max(np.abs(pt_box - tfl_outs[1]))))
-            if len(pt_outs) > 2 and len(tfl_outs) > 2:
-                a = pt_outs[2].numpy().reshape(-1, pt_outs[2].shape[-1])
-                b = tfl_outs[2].reshape(-1, tfl_outs[2].shape[-1])
+            if getattr(wrapper, "embed_branch", None) is not None and len(pt_outs) >= 3 and len(tfl_outs) >= 3:
+                pt_emb = pt_outs[-1].numpy()
+                tfl_emb = next(
+                    (arr for arr in tfl_outs if tuple(arr.shape) == tuple(pt_emb.shape)),
+                    tfl_outs[-1],
+                )
+                a = pt_emb.reshape(-1, pt_emb.shape[-1])
+                b = tfl_emb.reshape(-1, tfl_emb.shape[-1])
                 num = np.sum(a * b, axis=-1)
                 den = np.clip(np.linalg.norm(a, axis=-1) * np.linalg.norm(b, axis=-1), 1e-12, None)
                 emb_cos.append(float(np.mean(num / den)))

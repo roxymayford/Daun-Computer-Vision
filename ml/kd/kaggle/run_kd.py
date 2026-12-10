@@ -388,7 +388,7 @@ def _run_single_phase(
 
     elif phase in {"all_ghostnet", "all_backbones"}:
         _ensure_dataset_materialized(kd_root, cfg, args.kaggle_input)
-        wave_epochs = args.epochs if args.epochs is not None else (15 if phase == "all_ghostnet" else 14)
+        wave_epochs = args.epochs if args.epochs is not None else (10 if phase == "all_ghostnet" else 8)
 
         def _train_job(exp: str, bb: str, bs_override: Optional[int] = None) -> List[str]:
             cmd = [

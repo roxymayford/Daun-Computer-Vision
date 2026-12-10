@@ -10,6 +10,8 @@ import argparse
 import itertools
 import json
 import math
+import os
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set
 
@@ -233,11 +235,12 @@ def train_experiment(
         class_agnostic=is_e6,
     )
     pin_mem = device.type == "cuda"
+    dl_workers = int(os.environ.get("KD_NUM_WORKERS", cfg["train"]["num_workers"]))
     train_loader = DataLoader(
         train_ds,
         batch_size=bs,
         shuffle=True,
-        num_workers=int(cfg["train"]["num_workers"]),
+        num_workers=dl_workers,
         collate_fn=detection_collate_fn,
         pin_memory=pin_mem,
         drop_last=False,
@@ -246,7 +249,7 @@ def train_experiment(
         val_ds,
         batch_size=bs,
         shuffle=False,
-        num_workers=int(cfg["train"]["num_workers"]),
+        num_workers=dl_workers,
         collate_fn=detection_collate_fn,
         pin_memory=pin_mem,
     )
@@ -335,8 +338,10 @@ def train_experiment(
 
     interval = max(1, int(val_interval))
     epochs_since_val = 0
+    best_score = best_map50_95 if best_map50_95 >= 0.0 else (best_map50 if best_map50 > 0.0 else -1.0)
 
     for epoch in range(start_epoch, n_epochs):
+        ep_t0 = time.perf_counter()
         student.train()
         kd_loss_fn.train()
         running = {"loss_total": 0.0, "loss_det": 0.0, "loss_feat": 0.0, "loss_logit": 0.0}
@@ -354,7 +359,8 @@ def train_experiment(
             t_feats, t_logits = (None, None)
             if teacher is not None:
                 batch_tensor = torch.stack(dev_imgs, dim=0)
-                t_feats, t_logits = teacher.extract(batch_tensor)
+                with torch.amp.autocast("cuda", enabled=use_amp):
+                    t_feats, t_logits = teacher.extract(batch_tensor)
 
             optimizer.zero_grad(set_to_none=True)
             with torch.amp.autocast("cuda", enabled=use_amp):
@@ -398,7 +404,9 @@ def train_experiment(
             val_m50_str = val_m50
             val_m95_str = val_m95
 
-            if val_m95 > best_map50_95:
+            val_score = val_m95 if val_m95 >= 0.0 else val_m50
+            if val_score > best_score or not best_ckpt.is_file():
+                best_score = val_score
                 best_map50_95 = val_m95
                 best_map50 = val_m50
                 no_improve = 0
@@ -434,6 +442,16 @@ def train_experiment(
                 "lr": round(optimizer.param_groups[0]["lr"], 7),
             },
         )
+        ep_sec = time.perf_counter() - ep_t0
+        rem_min = ((n_epochs - (epoch + 1)) * ep_sec) / 60.0
+        print(
+            f"[{exp}/{backbone} s{seed}] Epoch {epoch + 1}/{n_epochs} | "
+            f"loss={running['loss_total'] / denom:.4f} | "
+            f"val_m50={val_m50_str if val_m50_str != '' else '-'} | "
+            f"val_m95={val_m95_str if val_m95_str != '' else '-'} | "
+            f"{ep_sec:.0f}s/ep | ETA {rem_min:.0f}m",
+            flush=True,
+        )
 
         save_checkpoint(
             {
@@ -450,6 +468,21 @@ def train_experiment(
         )
         if should_val and no_improve >= patience:
             break
+
+    if not best_ckpt.is_file():
+        save_checkpoint(
+            {
+                "epoch": max(0, n_epochs - 1),
+                "student": student.state_dict(),
+                "kd_loss": kd_loss_fn.state_dict(),
+                "best_map50": best_map50,
+                "best_map50_95": best_map50_95,
+                "backbone": backbone,
+                "exp": exp,
+                "seed": seed,
+            },
+            best_ckpt,
+        )
 
     if teacher is not None:
         teacher.close()
@@ -477,7 +510,7 @@ def train_experiment(
             test_ds,
             batch_size=bs,
             shuffle=False,
-            num_workers=int(cfg["train"]["num_workers"]),
+            num_workers=dl_workers,
             collate_fn=detection_collate_fn,
             pin_memory=pin_mem,
         )

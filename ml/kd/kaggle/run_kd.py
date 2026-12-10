@@ -62,6 +62,8 @@ def _run_parallel_wave(
             for slot, job_args in enumerate(batch):
                 env = os.environ.copy()
                 env["CUDA_VISIBLE_DEVICES"] = str(slot)
+                env["KD_NUM_WORKERS"] = "2"
+                env["PYTHONUNBUFFERED"] = "1"
                 cmd = [
                     sys.executable,
                     runner,
@@ -72,7 +74,7 @@ def _run_parallel_wave(
                     kaggle_input,
                     *job_args,
                 ]
-                print(f"[GPU {slot}] Launching: {' '.join(job_args)}")
+                print(f"[GPU {slot}] Launching: {' '.join(job_args)}", flush=True)
                 procs.append((slot, job_args, subprocess.Popen(cmd, env=env, cwd=str(kd_root))))
 
             failures = []
@@ -85,6 +87,8 @@ def _run_parallel_wave(
                 raise RuntimeError("; ".join(failures))
         else:
             for job_args in batch:
+                env = os.environ.copy()
+                env["PYTHONUNBUFFERED"] = "1"
                 cmd = [
                     sys.executable,
                     runner,
@@ -95,8 +99,8 @@ def _run_parallel_wave(
                     kaggle_input,
                     *job_args,
                 ]
-                print(f"[Sequential] Running: {' '.join(job_args)}")
-                subprocess.check_call(cmd, cwd=str(kd_root))
+                print(f"[Sequential] Running: {' '.join(job_args)}", flush=True)
+                subprocess.check_call(cmd, env=env, cwd=str(kd_root))
                 sync_outputs_to_kaggle_working(kd_root)
 
 
@@ -384,6 +388,7 @@ def _run_single_phase(
 
     elif phase in {"all_ghostnet", "all_backbones"}:
         _ensure_dataset_materialized(kd_root, cfg, args.kaggle_input)
+        wave_epochs = args.epochs if args.epochs is not None else (15 if phase == "all_ghostnet" else 14)
 
         def _train_job(exp: str, bb: str, bs_override: Optional[int] = None) -> List[str]:
             cmd = [
@@ -393,14 +398,14 @@ def _run_single_phase(
                 bb,
                 "--seed",
                 str(args.seed),
+                "--epochs",
+                str(wave_epochs),
                 "--val-interval",
                 str(args.val_interval),
                 "--eval-test",
             ]
             if exp != "E1":
                 cmd.extend(["--exp", exp])
-            if args.epochs is not None:
-                cmd.extend(["--epochs", str(args.epochs)])
             bs_val = bs_override if bs_override is not None else args.batch_size
             if bs_val is not None:
                 cmd.extend(["--batch-size", str(bs_val)])
@@ -416,12 +421,12 @@ def _run_single_phase(
                 bb,
                 "--seed",
                 str(args.seed),
+                "--epochs",
+                str(wave_epochs),
                 "--val-interval",
                 str(args.val_interval),
                 "--final",
             ]
-            if args.epochs is not None:
-                cmd.extend(["--epochs", str(args.epochs)])
             bs_val = bs_override if bs_override is not None else args.batch_size
             if bs_val is not None:
                 cmd.extend(["--batch-size", str(bs_val)])
@@ -471,12 +476,6 @@ def _run_single_phase(
                 cfg_path,
                 args.kaggle_input,
             )
-            _run_parallel_wave(
-                [_e6_job("resnet18"), _adapt_job("resnet18")],
-                kd_root,
-                cfg_path,
-                args.kaggle_input,
-            )
         _run_single_phase("5", kd_root, cfg, cfg_path, args, backbone)
 
 
@@ -495,7 +494,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--batch-size", type=int, default=None)
-    parser.add_argument("--val-interval", type=int, default=2)
+    parser.add_argument("--val-interval", type=int, default=3)
     parser.add_argument("--eval-test", action="store_true")
     parser.add_argument("--tune", action="store_true")
     parser.add_argument("--resume", action="store_true")

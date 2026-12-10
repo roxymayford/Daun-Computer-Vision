@@ -63,7 +63,6 @@ def evaluate_detector(
         box_format="xyxy",
         iou_type="bbox",
         class_metrics=True,
-        max_detection_thresholds=[1, 10, 300],
     )
     neg_max_scores: List[float] = []
 

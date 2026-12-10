@@ -1,0 +1,10 @@
+model,condition,shots,split,map50,map50_95
+teacher_yolo26s,zero_shot,0,field_test,0.611731,0.334739
+E1_ghostnet_100,zero_shot,0,field_test,0.731594,0.45632
+E1_ghostnet_100,few_shot,5,field_test,0.624776,0.374578
+E1_ghostnet_100,few_shot,10,field_test,0.655693,0.406977
+E1_ghostnet_100,few_shot,20,field_test,0.636873,0.413218
+KD_ghostnet_100,zero_shot,0,field_test,0.707354,0.434313
+KD_ghostnet_100,few_shot,5,field_test,0.60351,0.362852
+KD_ghostnet_100,few_shot,10,field_test,0.579993,0.339659
+KD_ghostnet_100,few_shot,20,field_test,0.651305,0.419218

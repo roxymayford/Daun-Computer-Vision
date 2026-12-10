@@ -1,0 +1,2 @@
+exp,backbone,seed,lambda_feat,lambda_logit,temperature,best_val_map50,best_val_map50_95,test_map50,test_map50_95,neg_fpr_035,neg_fpr_065,params_m,gflops,size_mb,latency_fp32_ms,latency_fp16_ms,best_ckpt
+E2,ghostnet_100,0,1.0,1.0,2.0,0.933653,0.875102,0.953711,0.864076,0.425,0.008333,8.7329,92.9761,33.524,54.2252,26.8271,/tmp/daun_cv_repo/ml/kd/weights/E2_ghostnet_100_seed0_best.pt

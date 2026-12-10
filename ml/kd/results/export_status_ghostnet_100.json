@@ -1,0 +1,54 @@
+{
+  "e6": [
+    {
+      "backbone": "ghostnet_100",
+      "seed": 0,
+      "split": "test",
+      "shots": 1,
+      "tau": 0.9,
+      "unknown_auroc": 0.9641,
+      "add_class_ms": 16692.86,
+      "base_acc_before": 0.6608,
+      "base_acc_after": 0.6459,
+      "novel_acc": 0.0968
+    },
+    {
+      "backbone": "ghostnet_100",
+      "seed": 0,
+      "split": "test",
+      "shots": 5,
+      "tau": 0.9,
+      "unknown_auroc": 0.9641,
+      "add_class_ms": 16650.89,
+      "base_acc_before": 0.6608,
+      "base_acc_after": 0.6359,
+      "novel_acc": 0.2419
+    },
+    {
+      "backbone": "ghostnet_100",
+      "seed": 0,
+      "split": "test",
+      "shots": 10,
+      "tau": 0.9,
+      "unknown_auroc": 0.9641,
+      "add_class_ms": 16653.38,
+      "base_acc_before": 0.6608,
+      "base_acc_after": 0.591,
+      "novel_acc": 0.2984
+    }
+  ],
+  "litert": {
+    "export": {
+      "converter": "litert_torch",
+      "onnx_path": "/tmp/daun_cv_repo/ml/kd/mobile/student_ghostnet_100_e6.onnx",
+      "tflite_path": "/tmp/daun_cv_repo/ml/kd/mobile/student_ghostnet_100_e6_fp32.tflite",
+      "tflite_mb": 37.1901
+    },
+    "parity": {
+      "checked_images": 50,
+      "cls_max_abs_diff": 7.2e-05,
+      "box_max_abs_diff": 2.8e-05,
+      "embed_mean_cosine": 1.0
+    }
+  }
+}

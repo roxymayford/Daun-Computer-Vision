@@ -1,0 +1,2 @@
+exp,backbone,seed,lambda_feat,lambda_logit,temperature,best_val_map50,best_val_map50_95,test_map50,test_map50_95,neg_fpr_035,neg_fpr_065,params_m,gflops,size_mb,latency_fp32_ms,latency_fp16_ms,best_ckpt
+E4,mobilenetv3_large_100,0,1.0,1.0,2.0,0.938525,0.877077,0.947396,0.852555,0.35,0.016667,10.9694,95.0301,42.0719,53.6886,25.5611,/tmp/daun_cv_repo/ml/kd/weights/E4_mobilenetv3_large_100_seed0_best.pt

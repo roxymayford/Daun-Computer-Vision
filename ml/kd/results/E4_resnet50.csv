@@ -1,0 +1,2 @@
+exp,backbone,seed,lambda_feat,lambda_logit,temperature,best_val_map50,best_val_map50_95,test_map50,test_map50_95,neg_fpr_035,neg_fpr_065,params_m,gflops,size_mb,latency_fp32_ms,latency_fp16_ms,best_ckpt
+E4,resnet50,0,1.0,1.0,2.0,0.931747,0.860726,0.942453,0.828049,0.5,0.016667,32.1383,160.8018,122.9346,81.7806,28.081,/tmp/daun_cv_repo/ml/kd/weights/E4_resnet50_seed0_best.pt

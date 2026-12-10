@@ -1,0 +1,28 @@
+{
+  "real_domain_splits": [
+    "field_val",
+    "field_test"
+  ],
+  "synthetic_corruptions": {
+    "brightness": {
+      "factor": 0.55
+    },
+    "blur": {
+      "gaussian_radius": 2.0
+    },
+    "jpeg": {
+      "quality": 20
+    },
+    "noise": {
+      "uniform_rgb_delta": [
+        -28,
+        28
+      ]
+    }
+  },
+  "shots": [
+    5,
+    10,
+    20
+  ]
+}

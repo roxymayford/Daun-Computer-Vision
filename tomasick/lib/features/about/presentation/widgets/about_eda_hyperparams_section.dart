@@ -150,6 +150,55 @@ class AboutEdaHyperparamsSection extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.cardGap),
         _EvidenceCard(
+          key: const Key('about-kd-evidence-card'),
+          title: l10n.aboutKdSectionTitle,
+          badge: 'YOLO26s -> FCOS',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              _SubHeading(text: l10n.aboutKdBaselinesHeading),
+              const SizedBox(height: AppSpacing.sm),
+              for (final _KeyValueRow row in _kdBaselineRows)
+                _DataLine(label: row.label, value: row.value),
+              const SizedBox(height: AppSpacing.lg),
+              const Divider(height: 1, color: AppColors.divider),
+              const SizedBox(height: AppSpacing.lg),
+              _SubHeading(text: l10n.aboutKdAblationHeading),
+              const SizedBox(height: AppSpacing.sm),
+              for (final _KdMetricItem row in _kdGhostnetAblation)
+                _KdMetricBarRow(item: row, bestLabel: l10n.aboutKdBestBadge),
+              const SizedBox(height: AppSpacing.lg),
+              const Divider(height: 1, color: AppColors.divider),
+              const SizedBox(height: AppSpacing.lg),
+              _SubHeading(text: l10n.aboutKdBackboneHeading),
+              const SizedBox(height: AppSpacing.sm),
+              for (final _KdMetricItem row in _kdBackboneComparison)
+                _KdMetricBarRow(item: row, bestLabel: l10n.aboutKdBestBadge),
+              const SizedBox(height: AppSpacing.lg),
+              const Divider(height: 1, color: AppColors.divider),
+              const SizedBox(height: AppSpacing.lg),
+              _SubHeading(text: l10n.aboutKdFieldHeading),
+              const SizedBox(height: AppSpacing.sm),
+              for (final _KeyValueRow row in _kdFieldRows)
+                _DataLine(label: row.label, value: row.value),
+              const SizedBox(height: AppSpacing.lg),
+              const Divider(height: 1, color: AppColors.divider),
+              const SizedBox(height: AppSpacing.lg),
+              _SubHeading(text: l10n.aboutKdAdaptiveHeading),
+              const SizedBox(height: AppSpacing.sm),
+              for (final _KeyValueRow row in _kdAdaptiveRows)
+                _DataLine(label: row.label, value: row.value),
+              const SizedBox(height: AppSpacing.lg),
+              const Divider(height: 1, color: AppColors.divider),
+              const SizedBox(height: AppSpacing.lg),
+              _SubHeading(text: l10n.aboutKdHyperparamsHeading),
+              const SizedBox(height: AppSpacing.sm),
+              _ParamWrap(items: _kdHyperparams),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.cardGap),
+        _EvidenceCard(
           title: l10n.aboutHyperparamsSectionTitle,
           badge: 'args.yaml',
           child: Column(
@@ -181,6 +230,7 @@ class AboutEdaHyperparamsSection extends StatelessWidget {
 
 class _EvidenceCard extends StatelessWidget {
   const _EvidenceCard({
+    super.key,
     required this.title,
     required this.badge,
     required this.child,
@@ -359,6 +409,79 @@ class _DataLine extends StatelessWidget {
   }
 }
 
+class _KdMetricBarRow extends StatelessWidget {
+  const _KdMetricBarRow({required this.item, required this.bestLabel});
+
+  final _KdMetricItem item;
+  final String bestLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final double ratio = item.score.clamp(0.05, 1.0);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  item.label,
+                  style: AppTextStyles.body.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (item.isBest) ...<Widget>[
+                const SizedBox(width: AppSpacing.sm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                  ),
+                  child: Text(
+                    bestLabel,
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.onPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(item.detail, style: AppTextStyles.caption),
+          const SizedBox(height: AppSpacing.xs),
+          Container(
+            height: 6,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceMuted,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+            ),
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: ratio,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ClassCountBarRow extends StatelessWidget {
   const _ClassCountBarRow({required this.item});
 
@@ -473,6 +596,20 @@ class _ClassCount {
   final String classId;
   final int train;
   final String summary;
+}
+
+class _KdMetricItem {
+  const _KdMetricItem({
+    required this.label,
+    required this.detail,
+    required this.score,
+    this.isBest = false,
+  });
+
+  final String label;
+  final String detail;
+  final double score;
+  final bool isBest;
 }
 
 const List<_EdaPlot> _edaPlots = <_EdaPlot>[
@@ -629,4 +766,98 @@ const List<_KeyValueRow> _exportParams = <_KeyValueRow>[
     'tflite_e2e_w8a32',
     'format=litert, quantize=w8a32, imgsz=640, nms=False (2,69 MB)',
   ),
+];
+
+const List<_KeyValueRow> _kdBaselineRows = <_KeyValueRow>[
+  _KeyValueRow(
+    'Teacher · YOLO26s (val)',
+    'mAP50 0.9397 (Ultralytics 0.9519) · mAP50-95 0.7440 · FPR@0.65 3,33% · 9,96M · 19,37 MB',
+  ),
+  _KeyValueRow(
+    'Pembanding · YOLO26n (val)',
+    'mAP50 0.9275 (Ultralytics 0.9467) · mAP50-95 0.7534 · FPR@0.65 4,00% · 2,54M · 5,19 MB',
+  ),
+];
+
+const List<_KdMetricItem> _kdGhostnetAblation = <_KdMetricItem>[
+  _KdMetricItem(
+    label: 'E1 · Tanpa KD',
+    detail: 'Test mAP50 0.9531 · mAP50-95 0.8653 · FPR@0.65 0,83% · 38,1 ms',
+    score: 0.9531,
+  ),
+  _KdMetricItem(
+    label: 'E2 · Feature KD',
+    detail: 'Test mAP50 0.9537 · mAP50-95 0.8641 · FPR@0.65 0,83% · 26,8 ms',
+    score: 0.9537,
+  ),
+  _KdMetricItem(
+    label: 'E3 · Logit KD',
+    detail: 'Test mAP50 0.9624 · mAP50-95 0.8707 · FPR@0.65 0,83% · 34,7 ms',
+    score: 0.9624,
+    isBest: true,
+  ),
+  _KdMetricItem(
+    label: 'E4 · Feature + Logit KD',
+    detail: 'Test mAP50 0.9496 · mAP50-95 0.8573 · FPR@0.65 0,83% · 27,4 ms',
+    score: 0.9496,
+  ),
+];
+
+const List<_KdMetricItem> _kdBackboneComparison = <_KdMetricItem>[
+  _KdMetricItem(
+    label: 'MobileNetV3-Large (10,97M)',
+    detail: 'E1 0.9525 -> E4 0.9474 · FPR@0.65 3,33% -> 1,67% · 25,6 ms',
+    score: 0.9474,
+  ),
+  _KdMetricItem(
+    label: 'ResNet-18 (19,12M)',
+    detail: 'E1 0.9469 -> E4 0.9483 · FPR@0.65 3,33% -> 0,83% · 20,4 ms',
+    score: 0.9483,
+  ),
+  _KdMetricItem(
+    label: 'ResNet-50 (32,14M)',
+    detail: 'E1 0.9503 -> E4 0.9425 · FPR@0.65 2,50% -> 1,67% · 28,1 ms',
+    score: 0.9425,
+  ),
+];
+
+const List<_KeyValueRow> _kdFieldRows = <_KeyValueRow>[
+  _KeyValueRow('Teacher YOLO26s (zero-shot)', 'mAP50 0.6117 · mAP50-95 0.3347'),
+  _KeyValueRow('GhostNet E1 (zero-shot)', 'mAP50 0.7316 · mAP50-95 0.4563'),
+  _KeyValueRow('GhostNet KD E4 (zero-shot)', 'mAP50 0.7074 · mAP50-95 0.4343'),
+  _KeyValueRow('GhostNet KD E4 (20-shot)', 'mAP50 0.6513 · mAP50-95 0.4192'),
+];
+
+const List<_KeyValueRow> _kdAdaptiveRows = <_KeyValueRow>[
+  _KeyValueRow(
+    'Lokalisasi class-agnostic (val)',
+    'mAP50 0.9713 · mAP50-95 0.8773',
+  ),
+  _KeyValueRow(
+    'Deteksi kelas asing (unknown)',
+    'AUROC 0.9641 · ambang tau 0.9000',
+  ),
+  _KeyValueRow(
+    'Tambah 3 kelas novel (test)',
+    '1-shot 9,68% · 5-shot 24,19% · 10-shot 29,84% · base 66,08% -> 59,10%',
+  ),
+  _KeyValueRow(
+    'Ekspor LiteRT FP32 (50 uji)',
+    '37,19 MB · selisih maks cls 7.2e-5 · box 2.8e-5 · cosine 1.0000',
+  ),
+];
+
+const List<_KeyValueRow> _kdHyperparams = <_KeyValueRow>[
+  _KeyValueRow('teacher', 'yolo26s'),
+  _KeyValueRow('head', 'fcos_fpn256'),
+  _KeyValueRow('imgsz', '640'),
+  _KeyValueRow('batch', '8'),
+  _KeyValueRow('optimizer', 'sgd'),
+  _KeyValueRow('lr', '0.01'),
+  _KeyValueRow('lambda_feat', '1.0'),
+  _KeyValueRow('lambda_logit', '1.0'),
+  _KeyValueRow('temperature', '2.0'),
+  _KeyValueRow('embed_dim', '128'),
+  _KeyValueRow('cosine_scale', '16.0'),
+  _KeyValueRow('e5_pseudo', 'skipped'),
 ];

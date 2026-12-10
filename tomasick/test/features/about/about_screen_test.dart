@@ -128,6 +128,13 @@ void main() {
         expect(find.text('model: yolo26n.pt'), findsOneWidget);
         expect(find.text('cos_lr: true'), findsOneWidget);
         expect(find.text('erasing: 0.3'), findsOneWidget);
+        expect(find.byKey(const Key('about-kd-evidence-card')), findsOneWidget);
+        expect(find.text('Riset Knowledge Distillation'), findsOneWidget);
+        expect(find.text('YOLO26s -> FCOS'), findsOneWidget);
+        expect(find.text('E3 · Logit KD'), findsOneWidget);
+        expect(find.text('Terbaik'), findsOneWidget);
+        expect(find.text('AUROC 0.9641 · ambang tau 0.9000'), findsOneWidget);
+        expect(find.text('teacher: yolo26s'), findsOneWidget);
 
         // Tap EDA plot to open fullscreen InteractiveViewer dialog, then close.
         await tester.ensureVisible(
@@ -220,6 +227,11 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Raihan Shandi Adrida Meilano'), findsOneWidget);
+        await tester.ensureVisible(
+          find.byKey(const Key('about-kd-evidence-card')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Riset Knowledge Distillation'), findsOneWidget);
         await tester.ensureVisible(find.text('Hyperparameter'));
         await tester.pumpAndSettle();
         expect(find.text('erasing: 0.3'), findsOneWidget);

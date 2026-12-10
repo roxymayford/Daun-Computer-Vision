@@ -2255,6 +2255,54 @@ abstract class AppLocalizations {
   /// **'Ekspor model'**
   String get aboutHyperparamsExportHeading;
 
+  /// No description provided for @aboutKdSectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Riset Knowledge Distillation'**
+  String get aboutKdSectionTitle;
+
+  /// No description provided for @aboutKdBaselinesHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Baseline teacher dan pembanding'**
+  String get aboutKdBaselinesHeading;
+
+  /// No description provided for @aboutKdAblationHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Ablasi GhostNet-1.0 (test · 10 epoch)'**
+  String get aboutKdAblationHeading;
+
+  /// No description provided for @aboutKdBackboneHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Perbandingan lintas backbone (test · 8 epoch)'**
+  String get aboutKdBackboneHeading;
+
+  /// No description provided for @aboutKdFieldHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Uji domain lapangan nyata (field_test · 43 gambar)'**
+  String get aboutKdFieldHeading;
+
+  /// No description provided for @aboutKdAdaptiveHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Student adaptif E6 (7 base / 3 novel) dan LiteRT'**
+  String get aboutKdAdaptiveHeading;
+
+  /// No description provided for @aboutKdHyperparamsHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfigurasi distilasi'**
+  String get aboutKdHyperparamsHeading;
+
+  /// No description provided for @aboutKdBestBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Terbaik'**
+  String get aboutKdBestBadge;
+
   /// No description provided for @aboutAdaptiveModelsTitle.
   ///
   /// In id, this message translates to:

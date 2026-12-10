@@ -1229,6 +1229,33 @@ class AppLocalizationsId extends AppLocalizations {
   String get aboutHyperparamsExportHeading => 'Ekspor model';
 
   @override
+  String get aboutKdSectionTitle => 'Riset Knowledge Distillation';
+
+  @override
+  String get aboutKdBaselinesHeading => 'Baseline teacher dan pembanding';
+
+  @override
+  String get aboutKdAblationHeading => 'Ablasi GhostNet-1.0 (test · 10 epoch)';
+
+  @override
+  String get aboutKdBackboneHeading =>
+      'Perbandingan lintas backbone (test · 8 epoch)';
+
+  @override
+  String get aboutKdFieldHeading =>
+      'Uji domain lapangan nyata (field_test · 43 gambar)';
+
+  @override
+  String get aboutKdAdaptiveHeading =>
+      'Student adaptif E6 (7 base / 3 novel) dan LiteRT';
+
+  @override
+  String get aboutKdHyperparamsHeading => 'Konfigurasi distilasi';
+
+  @override
+  String get aboutKdBestBadge => 'Terbaik';
+
+  @override
   String get aboutAdaptiveModelsTitle => 'Model deteksi dan kelas tambahan';
 
   @override

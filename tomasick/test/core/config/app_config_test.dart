@@ -39,7 +39,7 @@ void main() {
         expect(config.modelAsset, 'assets/models/best.tflite');
         expect(
           config.modelVersion,
-          'yolo26n-E4_merged_640-e2e-w8a32-2026-12-05',
+          'yolo26n-E4_merged_640-ep100-e2e-w8a32-2026-12-18',
         );
         expect(config.pluginConfThreshold, 0.35);
         expect(config.tierConfidentMin, 0.65);

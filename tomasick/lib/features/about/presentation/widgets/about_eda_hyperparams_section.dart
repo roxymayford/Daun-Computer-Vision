@@ -478,7 +478,7 @@ class _ClassCount {
 const List<_EdaPlot> _edaPlots = <_EdaPlot>[
   _EdaPlot(
     id: 'results',
-    title: 'Training & Val Curves · 60 epoch',
+    title: 'Training & Val Curves · 100 epoch',
     assetPath: 'assets/images/ml/results.png',
     aspectRatio: 2.0,
   ),
@@ -490,13 +490,13 @@ const List<_EdaPlot> _edaPlots = <_EdaPlot>[
   ),
   _EdaPlot(
     id: 'pr',
-    title: 'PR Curve · mAP50 0.944',
+    title: 'PR Curve · mAP50 0.950',
     assetPath: 'assets/images/ml/pr_curve.png',
     aspectRatio: 1.5,
   ),
   _EdaPlot(
     id: 'f1',
-    title: 'F1-Confidence · 0.93 @ 0.513',
+    title: 'F1-Confidence · 0.92 @ 0.706',
     assetPath: 'assets/images/ml/f1_curve.png',
     aspectRatio: 1.5,
   ),
@@ -532,27 +532,27 @@ const List<_ClassCount> _classDistribution = <_ClassCount>[
 const List<_KeyValueRow> _metricRows = <_KeyValueRow>[
   _KeyValueRow(
     'best.pt · merged_val',
-    'mAP50 0.9467 · mAP50-95 0.8943 · P 0.9609 · R 0.8995',
+    'mAP50 0.9463 · mAP50-95 0.8902 · P 0.9632 · R 0.8993',
   ),
   _KeyValueRow(
     'best.pt · merged_test',
-    'mAP50 0.9580 · mAP50-95 0.8694 · P 0.9392 · R 0.9139',
+    'mAP50 0.9645 · mAP50-95 0.8585 · P 0.9493 · R 0.9146',
   ),
   _KeyValueRow(
     'best.tflite w8a32 · merged_test',
-    'mAP50 0.9526 · mAP50-95 0.7472 · P 0.9487 · R 0.8827',
+    'mAP50 0.9591 · mAP50-95 0.7448 · P 0.9549 · R 0.8985',
   ),
   _KeyValueRow(
     'best.tflite w8a32 · v4_test',
-    'mAP50 0.9995 · mAP50-95 0.7896 · P 0.9792 · R 0.9580',
+    'mAP50 1.0000 · mAP50-95 0.7438 · P 0.9828 · R 1.0000',
   ),
   _KeyValueRow(
     'best.tflite w8a32 · field_test',
-    'mAP50 0.5904 · mAP50-95 0.3393 · P 0.5267 · R 0.5518',
+    'mAP50 0.6193 · mAP50-95 0.3345 · P 0.5543 · R 0.5894',
   ),
   _KeyValueRow(
     'Negatif FPR w8a32 (120)',
-    '8,33% @0.35 (10/120) · 5,83% @0.65 (7/120)',
+    '10,00% @0.35 (12/120) · 5,00% @0.65 (6/120)',
   ),
 ];
 
@@ -561,13 +561,13 @@ const List<_KeyValueRow> _trainingParams = <_KeyValueRow>[
   _KeyValueRow('task', 'detect'),
   _KeyValueRow('mode', 'train'),
   _KeyValueRow('model', 'yolo26n.pt'),
-  _KeyValueRow('ultralytics', '8.4.227'),
+  _KeyValueRow('ultralytics', '8.4.244'),
   _KeyValueRow('data', '/tmp/merged_dataset/data.yaml'),
   _KeyValueRow('project', '/tmp/runs'),
   _KeyValueRow('imgsz', '640'),
-  _KeyValueRow('epochs', '60'),
+  _KeyValueRow('epochs', '100'),
   _KeyValueRow('time', 'null'),
-  _KeyValueRow('patience', '12'),
+  _KeyValueRow('patience', '0'),
   _KeyValueRow('batch', '32'),
   _KeyValueRow('optimizer', 'auto'),
   _KeyValueRow('pretrained', 'true'),

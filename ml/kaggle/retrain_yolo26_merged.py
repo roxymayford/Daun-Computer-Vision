@@ -18,7 +18,7 @@ def pip_install(*pkgs: str) -> None:
     subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *pkgs])
 
 
-pip_install("ultralytics[export-litert]>=8.4.0", "onnx", "onnxslim", "onnxruntime")
+pip_install("-U", "ultralytics[export-litert]>=8.4.227", "ai-edge-litert", "onnx", "onnxslim", "onnxruntime")
 
 os.environ["WANDB_DISABLED"] = "true"
 os.environ["WANDB_MODE"] = "disabled"
@@ -582,8 +582,8 @@ def main() -> None:
 
     train_kwargs = dict(
         data=merged_yaml,
-        epochs=60,
-        patience=12,
+        epochs=100,
+        patience=0,
         imgsz=640,
         batch=32,
         amp=True,
@@ -633,6 +633,7 @@ def main() -> None:
 
     eval_dir = os.path.join(WORKING_FINAL, "evaluation")
     os.makedirs(eval_dir, exist_ok=True)
+    copy_eval_file(run_dir, ("args.yaml",), os.path.join(eval_dir, "args.yaml"))
     copy_eval_file(run_dir, ("results.csv",), os.path.join(eval_dir, "results.csv"))
     copy_eval_file(run_dir, ("results.png",), os.path.join(eval_dir, "results.png"))
     copy_eval_file(
@@ -720,6 +721,7 @@ def main() -> None:
         "run_name": RUN_NAME,
         "batch_used": train_kwargs["batch"],
         "epochs_configured": train_kwargs["epochs"],
+        "patience_configured": train_kwargs["patience"],
         "ultralytics_version": ultralytics.__version__,
         "model_sizes_bytes": {
             "best_pt": os.path.getsize(best_pt_dst),

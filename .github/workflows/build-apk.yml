@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-apk-${{ github.ref }}
@@ -163,17 +163,28 @@ jobs:
             fi
           fi
 
-          OUT_APK="build/app/outputs/flutter-apk/tomasick-v${VERSION_NAME}+build${{ github.run_number }}-universal-release.apk"
+          OUT_APK="build/app/outputs/flutter-apk/tomasick_v${VERSION_NAME}_build${{ github.run_number }}.apk"
           cp "$APK_PATH" "$OUT_APK"
           ls -lh "$OUT_APK"
 
-      - name: Upload universal APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: tomasick-apk-build-${{ github.run_number }}
-          path: tomasick/build/app/outputs/flutter-apk/tomasick-v*.apk
-          if-no-files-found: error
-          retention-days: 30
+      - name: Publish universal APK to GitHub Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BUILD_NUM="${{ github.run_number }}"
+          TAG="v${VERSION_NAME}"
+          OUT_APK="build/app/outputs/flutter-apk/tomasick_v${VERSION_NAME}_build${BUILD_NUM}.apk"
+          test -f "$OUT_APK"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$OUT_APK" --clobber
+          else
+            gh release create "$TAG" "$OUT_APK" \
+              --title "Tomasick v${VERSION_NAME} (Build ${BUILD_NUM})" \
+              --notes "Rilis resmi aplikasi Android Tomasick (Build ${BUILD_NUM}) memakai model Ultralytics YOLO26n (E4_merged_n_640, 100 epoch) dari commit ${GITHUB_SHA}." \
+              --target "${GITHUB_SHA}"
+          fi
 
       - name: Clean up signing files
         if: always()
